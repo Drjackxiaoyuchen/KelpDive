@@ -45,3 +45,9 @@ test('No implicit clearance, no extrapolation from shore to boat',()=>{
  assert.equal(c.briefDateRows({weather:{hourly:[{time:'2026-11-01T08:00Z'},{time:'2026-11-01T09:00Z'}]}},a,'2026-11-01','01:15'),null)
 })
 
+test('Point Vicente is a viewpoint only',()=>{
+ const a=c.ATLAS.find(s=>s.id==='catalog-38')
+ assert.equal(a.access,'view')
+ assert.ok(!a.free&&!a.scuba)
+ assert.equal(c.gVerdict(a,{})[0],'stop')
+})

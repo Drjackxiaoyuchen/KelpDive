@@ -34,6 +34,7 @@ let gCache={},gRefresh=0,gTimer,gMap=null;
 const gZone=a=>({sd:'740',oc:'655',la:'655',catalina:'655'})[gRegion(a)];
 function gVerdict(a,cache=gCache){
  const region=gRegion(a),p=gAccess(a),park=cache.parks?.[a.id];
+ if(a.access==='view')return ['stop',bi('仅观景 · 无海滩入口','Overlook only · No beach access'),gText(p.closure),p.urls?.at(-1)||p.url,p.checked];
  if(park?.closed)return ['stop',bi('公园关闭公告','Park closure'),bi('官网显示关闭，先改期。','Park reports closure. Postpone this visit.'),park.url,park.checked];
  if(p.closure&&(!park||a.id==='sanonofre'))return ['stop',bi('通行限制 · 先核实','Access restriction'),gText(p.closure),p.url,p.checked];
  if(a.access==='boat'){
@@ -78,7 +79,7 @@ function gCard(a){
  const s=gPoint(a),dock=a.access==='boat';
  return `<article class="gCard">
  <div class="gPhoto">${gImg(a)}${fav(a)}</div>
- <div class="gContent"><div class="gLocation">${icon('map-pin',14)} ${esc(gPlace(a))} ${s?' · '+dist(distance(s),1):''}<span>${dock?bi('船潜','Boat'):a.access==='shore'?bi('岸潜','Shore'):bi('待核实','Unverified')}</span></div>
+ <div class="gContent"><div class="gLocation">${icon('map-pin',14)} ${esc(gPlace(a))} ${s?' · '+dist(distance(s),1):''}<span>${dock?bi('船潜','Boat'):a.access==='view'?bi('崖顶观景','Bluff overlook'):a.access==='shore'?bi('岸潜','Shore'):bi('待核实','Unverified')}</span></div>
  <h2><button data-atlas="${a.id}">${esc(a.name)}</button></h2>
  <div class="gSpecs">${capBadge(a)}<span>${catDepth(a)}</span>${a.wreck?'<span>'+bi('残骸','Wreck')+'</span>':''}${a.free?'<span>'+bi('自由潜','Freedive')+'</span>':''}</div>
  <p>${esc(capGear.includes(filterSet.type)?captainRule(a).detail:tipFor(a))}</p>
@@ -109,7 +110,7 @@ function guideDetail(a){
  <div class="gLocation">${icon('map-pin',15)} ${esc(gPlace(a))} · ${catDepth(a)} · ${accessName[a.access]}</div>
  <h3>${bi('今天出发前','Before you go')} · ${date(Date.now())} PT</h3>
  <div data-daily="${a.id}" data-full>${gConditions(a,true)}</div>
- <div class="gActions">${live?`<button class="primary" data-site="${a.id}">${icon('waves')} ${bi('洋流与风浪','Currents & surf')}</button>`:''}<button data-trip="${a.id}">${icon('clipboard-check',17)} ${bi('加入行程','Add to trip')}</button><button data-compose="${a.id}">+ ${bi('发布观察','Post report')}</button></div>
+ <div class="gActions">${live?`<button class="primary" data-site="${a.id}">${icon('waves')} ${bi('洋流与风浪','Currents & surf')}</button>`:''}${a.access==="view"?"":`<button data-trip="${a.id}">${icon('clipboard-check',17)} ${bi('加入行程','Add to trip')}</button>`}<button data-compose="${a.id}">+ ${bi('发布观察','Post report')}</button></div>
  <h3>${bi('现场环境','Site overview')}</h3><p>${esc(tipFor(a))}</p>${live?`<p>${esc(live.access)} ${esc(live.caution)}</p>`:''}
  <div id="gLocator"></div><div class="gSmall">${point} · ${bi('只供辨位，不用于导航','Orientation only')}</div>
  ${gArrival(a)}

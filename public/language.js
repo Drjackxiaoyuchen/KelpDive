@@ -9,7 +9,7 @@ document.title='KelpDive · Southern California dive & surf map';
 const dict=Object.assign(Object.create(null),window.EN_TEXT,{
 '南加州潜水地图':'Southern California dive map','实报':'Reports','洋流海况':'Ocean','潜点库':'Spots','冲浪':'Surf','社区':'Community','直播':'Live','图鉴与渔规':'Fish & rules','潜店与装备':'Gear','安全知识':'Safety','日志':'Log','行程规划':'Planner','更多':'More','英制':'US','公制':'Metric','我的位置':'My location','潜友实报':'Field reports','发布实报':'Post report','查看实报':'View reports','北':'N','南':'S','东':'E','西':'W','高':'High','低':'Low','无':'None','晴':'Clear','和':'and','与':'and','请选择地点':'Choose a location','请填写至少一项现场信息':'Please enter at least one observation','发布太频繁，请稍后再试':'Please wait before posting again','能见度或浪高超出范围':'Check the visibility or wave height','照片格式不支持，请换一张 JPEG 或 PNG 再试':'Please try a different JPEG or PNG photo','暂时无法发布，请重试':'Posting unavailable. Try again.','仅接受过去 7 天内的观察':'Please choose an observation in the past week','登录':'Sign in','潜店':'Shops','潜点':'Sites','沿岸快报':'Coastal news','当前位置':'Current location','实测':'Stations','地图':'Map','今日':'Today','全部':'All'
 });
-Object.assign(dict,{'岩礁':'Reef','长板':'Longboard','码头':'Pier','沙滩':'Beach','当前未取得数据。请检查网络并重试。':'Data unavailable. Check your connection and retry.','发布观察':'Post observation','能见度与鱼讯':'Visibility & fish','查看潜友实报':'View reports'})
+Object.assign(dict,{'崖顶观景':'Bluff overlook','岩礁':'Reef','长板':'Longboard','码头':'Pier','沙滩':'Beach','当前未取得数据。请检查网络并重试。':'Data unavailable. Check your connection and retry.','发布观察':'Post observation','能见度与鱼讯':'Visibility & fish','查看潜友实报':'View reports'})
 const keys=Object.keys(dict).filter(k=>k.length>1&&/[\u3400-\u9fff]/.test(k)).sort((a,b)=>b.length-a.length);
 const matcher=new RegExp(keys.map(k=>k.replace(/[.*+?^`{}()|[\]\\$]/g,'\\$&')).join('|'),'g');
 const tr=txt=>{

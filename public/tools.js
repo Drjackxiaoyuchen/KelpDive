@@ -1,6 +1,6 @@
 const zones={oc:'橙县',la:'洛杉矶',sd:'圣迭戈',catalina:'Catalina',channel:'海峡群岛',ventura:'Ventura',central:'加州中部',mexico:'墨西哥',unknown:'待确认'};
 const fishingAccess={shore:'岸钓',boat:'船钓'};
-const accessName={shore:'岸潜',boat:'船潜',unknown:'方式待查'};
+const accessName={view:'崖顶观景',shore:'岸潜',boat:'船潜',unknown:'方式待查'};
 const experience={beginner:'基础',experienced:'有经验',warrior:'高挑战'};
 let filterSet={q:'',area:'',access:'',type:'',kind:'',level:'',fav:false},limitCount=18;
 const getLive=id=>SITES.find(s=>s.id===id);
@@ -17,7 +17,7 @@ function catalogPage(){
  const sel=(key,o)=>`<select aria-label="${o['']}" data-filter="${key}">${opts(o,filterSet[key])}</select>`;
  return `<div class="wrap inside gDirectory"><div class="pageHeading"><div><h1>${bi("潜水与钓鱼地点","Dive & fishing spots")} <small>${ATLAS.length} SITES</small></h1><p>${bi("查看潜点实景、停车和当日海况。区域预报不能代替现场判断。","Explore access, parking and today’s conditions. Check local notices before entering.")}</p></div><button class="place" data-go="home">${icon('waves')}回到洋流地图</button></div>
  ${capBar()}<section class="gFilters"><button class="gToggle" data-expand-filters aria-expanded="false">${icon("sliders-horizontal",16)} ${bi("筛选","Filters")}</button><input type="search" placeholder="搜索潜点、地形、生物" value="${esc(filterSet.q)}" aria-label="搜索潜点" data-filter="q">
- ${sel('area',{'':'所有地区',...zones})}${sel('access',{'':'岸边 / 出海',shore:'岸边',boat:'出海',unknown:'方式待查'})}${sel('rule',{'':'捕捞规定',limited:'限定例外',closed:'禁止捕捞',mixed:'跨区核界',verify:'捕捞待查'})}${sel('kind',{'':'所有类别',live:'海况已接入',wreck:'沉船与残骸',reef:'非沉船'})}
+ ${sel('area',{'':'所有地区',...zones})}${sel('access',{'':'岸边 / 出海',shore:'岸边',boat:'出海',view:bi('崖顶观景','Bluff overlook'),unknown:'方式待查'})}${sel('rule',{'':'捕捞规定',limited:'限定例外',closed:'禁止捕捞',mixed:'跨区核界',verify:'捕捞待查'})}${sel('kind',{'':'所有类别',live:'海况已接入',wreck:'沉船与残骸',reef:'非沉船'})}
  ${sel('level',{'':'水肺深度档',...Object.fromEntries([...scubaLevels,...CCRlevels].map(x=>[x,x]))})}
  <button data-kd="star" class="text">${icon('heart',16)}${filterSet.fav?'仅收藏 ✓':'仅收藏'}</button><button data-kd="all">重置</button></section>
  <details class="gMore" ${filterSet.type?'open':''}><summary>${bi('行前提示与海区规则','Planning notes & regulations')}</summary><div id="capContext">${capBrief()}</div></details><div id="catOut">${catalogResults()}</div><p class="note">资料索引参考 California Dive Guide V0.2A 的 105 条公开记录，另补 5 个海滩。包含加州中部与墨西哥资料，按地区区分。深度为资料范围，不代表实际计划或获准深度。未对所有资料独立实测。</p></div>`
@@ -140,7 +140,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- const d=b.dataset,k=d.kd;if(d.trip)setTrip(atlasItem(d.trip));if(d.atlas)atlasModal(atlasItem(d.atlas));
+ const d=b.dataset,k=d.kd;if(d.trip&&atlasItem(d.trip)?.access!=='view')setTrip(atlasItem(d.trip));if(d.atlas)atlasModal(atlasItem(d.atlas));
  if(k==='star'){filterSet.fav=!filterSet.fav;render()}
  if(k==='more'){limitCount+=24;$('#catOut').innerHTML=catalogResults()}
  if(k==='all'){capReset();render()}
