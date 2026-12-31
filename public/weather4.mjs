@@ -89,7 +89,7 @@ function ndbc(text){
     const lat=number(p[index.LAT]),lon=number(p[index.LON]),id=p[index.STN];
     if(lat==null||lon==null||!validId(id))continue;
     const named=Object.hasOwn(BUOYS,id);
-    if(!named&&!(lat>=32.43&&lat<=34.31&&lon>=-119.35&&lon<=-117))continue;
+    if(!named&&!(lat>=31.0&&lat<=38.5&&lon>=-124.5&&lon<=-117))continue;
     const raw=['YYYY','MM','DD','hh','mm'].map(k=>Number(p[index[k]]));
     const [yr,mo,d,h,m]=raw;
     const ms=Date.UTC(yr,mo-1,d,h,m);
@@ -305,4 +305,45 @@ export async function coastalOutlook(){
     try{regions[county]=doc?surf(doc,county,Date.now()):null}catch{regions[county]=null}
   }
   return {regions,checked:iso(Date.now())}
+}
+
+// Planner: a complete Pacific week including the UTC rollover. A sample is
+// a public entrance or a named offshore area, never a navigation coordinate.
+const seaWeek={wave:'wave_height',period:'wave_period',dir:'wave_direction',...SWELL,
+ flow:'ocean_current_velocity',flowDir:'ocean_current_direction',sst:'sea_surface_temperature'};
+export async function planning(site,prior={}) {
+ const now=Date.now(), lat=+site.lat.toFixed(4),lon=+site.lon.toFixed(4);
+ const coords={latitude:lat,longitude:lon,forecast_days:8,wind_speed_unit:'ms'};
+ const pointQuery=lat+','+lon;
+ const airUrl='https://api.open-meteo.com/v1/forecast?'+params({...coords,past_days:3,hourly:Object.values(AIR).join(',')+',is_day'});
+ const seaUrl='https://marine-api.open-meteo.com/v1/marine?'+params({...coords,past_days:1,hourly:Object.values(seaWeek).join(',')});
+ const tideUrl='https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?'+params({
+  product:'predictions',begin_date:ymd(now-DAY),end_date:ymd(now+8*DAY),datum:'MLLW',station:site.tide,time_zone:'gmt',units:'metric',interval:'h',format:'json'
+ });
+ const alertUrl='https://api.weather.gov/alerts/active?point='+pointQuery;
+ const get=(key,url,ttl,parse)=>prior[key] != null?prior[key]:read(url,ttl).then(parse).catch(()=>null);
+ function forecast(raw,fields,required) {
+  const rows=hours(raw,fields), offset=km(site,raw.latitude,raw.longitude);
+  if(!(offset<=55)||!rows.some(r=>number(r[required])!=null&&Date.parse(r.time)>now))return null;
+  return {km:round1(offset),hourly:rows};
+ }
+ const [weather,marine,tide,buoyObs,alerts]=await Promise.all([
+  get('weather',airUrl,600,r=>forecast(r,{...AIR,isDay:'is_day'},'wind')),
+  get('marine',seaUrl,900,r=>{
+   if(r.hourly_units.ocean_current_velocity!=='m/s')throw Error('current units');
+   return forecast(r,seaWeek,'wave')
+  }),
+  site.tide?get('tide',tideUrl,7200,r=>{
+   const rows=predictions(r,false,now);if(!rows)return null;
+   return {id:site.tide,name:site.tideName||site.tide,hourly:rows,url:'https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id='+site.tide}
+  }):null,
+  site.buoy?get('buoy',NDBC,240,rows=>{
+   const b=rows.find(x=>x.id===String(site.buoy)&&fresh(Date.parse(x.time),now,2*H)&&x.wave!=null);
+   return b?{...b,km:round1(km(site,b.lat,b.lon))}:null
+  }):null,
+  get('alerts',alertUrl,180,r=>r.features.map(x=>x.properties).filter(p=>p.status==='Actual'&&p.messageType!=='Cancel').map(p=>({
+   event:p.event,start:p.onset||p.effective,end:p.ends||p.expires,severity:p.severity
+  })))
+ ]);
+ return {site:site.id,time:iso(now),weather,marine,tide,buoy:buoyObs,alerts,alertUrl};
 }

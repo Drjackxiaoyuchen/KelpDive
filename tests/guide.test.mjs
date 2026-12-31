@@ -51,3 +51,40 @@ test('Point Vicente is a viewpoint only',()=>{
  assert.ok(!a.free&&!a.scuba)
  assert.equal(c.gVerdict(a,{})[0],'stop')
 })
+
+const samples=JSON.parse(readFileSync('public/sampling.json'))
+test('Every location has a scoped model sample and a separate approach photo',()=>{
+ for(const a of c.ATLAS){
+  const s=samples[a.id],boat=a.access==='boat',p=(boat?c.GUIDE_PORTS:c.GUIDE_ACCESS)[a.id]
+  assert.equal(s.id,a.id)
+  assert.ok(Number.isFinite(s.lat)&&Number.isFinite(s.lon)&&s.source.startsWith('https://'),a.id)
+  if(boat)assert.equal(s.kind,'area')
+  assert.ok(p.address&&p.url&&p.parking[1],a.id)
+  assert.ok(c.GUIDE_PHOTOS.some(pic=>pic[boat?'portIds':'entryIds']?.includes(a.id)||pic.aerial&&pic.ids.includes(a.id)),a.id)
+  if(a.reg==='oc')assert.ok(c.guidePicture(a).exact||c.GUIDE_SHOTS[a.id],a.id)
+ }
+})
+test('Advice follows the chosen hour and active alert interval, with no clearance for gaps',()=>{
+ const now=Date.now()
+ const start=Math.floor(now/3600000)*3600000+24*3600000
+ const when=vm.runInContext('localDay('+start+')',c),at=vm.runInContext('ptHour('+start+')',c)
+ const rows=[0,1,2].map(i=>({time:new Date(start+i*3600000).toISOString(),wind:2,gust:5,wave:.3,flow:.08,swellPeriod:12,code:1,height:.6,isDay:1}))
+ c.trip={period:'白天',date:when,at}
+ c.val=String;c.units=()=>'';c.window=c
+ const a=c.ATLAS.find(s=>s.id==='crystal'), d={site:a.id,time:new Date(now).toISOString(),alerts:[],weather:{hourly:rows},marine:{hourly:rows},tide:{hourly:rows}}
+ const pack={a,d,ok:true,index:c.indexPlan(d),cache:{regions:{OC:{risk:'High',notes:[],height:'6 ft'}}}}
+ const status=()=>c.evaluateWindow(pack,when,at).status
+ assert.equal(status(),'compare')
+ d.alerts=[{event:'High Surf',start:new Date(start-3600000).toISOString(),end:new Date(start).toISOString()}]
+ assert.equal(status(),'compare')
+ d.alerts[0].end=new Date(start+3600000).toISOString()
+ assert.equal(status(),'stop')
+ d.alerts=null
+ assert.equal(status(),'wait')
+ d.alerts=[];rows[2].wave=1.4
+ assert.equal(status(),'stop')
+ rows[2].wave=null
+ assert.equal(status(),'wait')
+ assert.equal(c.briefDateRows(d,{id:'shaws'},when,at),null)
+ assert.equal(c.evaluateWindow(pack,'2099-01-01',at).status,'wait')
+})

@@ -259,7 +259,7 @@ function render(){
  $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||page==='learn'&&key==='fish')?'active':''}" href="#${key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  $('#app').innerHTML=(['learn','fish'].includes(page)?referenceNav():'')+({about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,fish:fishPage,learn:learnPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
- if(page==='home'){initOcean();mountShore();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();
+ if(page==='home'){initOcean();mountShore();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -270,7 +270,7 @@ document.addEventListener('click',e=>{
  if(d.clearGeo!==undefined){originPoint=null;render()}
  if(d.map==='hour')$('#hourlyPane')?.scrollIntoView({behavior:'smooth'});
  if(d.map==='market')openMarket();
- if(d.go){modal.close();if(d.go==='plan'&&page==='home'&&(!trip.id||trip.id===site.id))trip.id=site.id;location.hash=d.go;scrollTo(0,0)}
+ if(d.go){modal.close();if(d.go==='plan'&&page==='home'&&trip.id!==site.id){setTrip(atlasItem(site.id));scrollTo(0,0);return}location.hash=d.go;scrollTo(0,0)}
  if(d.unit){metric=d.unit==='m';save('metric',metric);render()}
  if(d.site)select(d.site);
  if(d.fav){favorites=favorites.includes(d.fav)?favorites.filter(s=>s!==d.fav):[...favorites,d.fav];save('favorites',favorites);

@@ -1,11 +1,13 @@
+import samples from '../public/sampling.json'
 import {notices} from './notices.mjs'
 import {currents} from './current4.mjs'
-import {conditions,stations,passage} from '../public/weather4.mjs'
+import {conditions,stations,passage,planning} from '../public/weather4.mjs'
 import {feeds} from './feeds4.mjs'
 import places from './places.json'
 export function sea(req,path){
+ const ref=path.startsWith('/api/plan/')&&Object.hasOwn(samples,path.slice(10))?samples[path.slice(10)]:null;
  const spot=places.find(x=>!x.guideOnly&&path==='/api/conditions/'+x.id);
- const fn=spot?()=>conditions(spot):({'/api/outlook':notices,'/api/feeds':feeds,'/api/stations':stations,'/api/passage':passage,'/api/currents':()=>currents(req)})[path];
+ const fn=ref?()=>planning(ref):spot?()=>conditions(spot):({'/api/outlook':notices,'/api/feeds':feeds,'/api/stations':stations,'/api/passage':passage,'/api/currents':()=>currents(req)})[path];
  if(!fn)return null;
  if(req.method!=='GET')return new Response('GET only',{status:405});
  return (async()=>{

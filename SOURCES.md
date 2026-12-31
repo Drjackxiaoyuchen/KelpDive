@@ -11,7 +11,7 @@
 
 ## Assets
 
-- [94 location, vessel, type and reference photographs](public/PHOTOS.md) with original source links, individual licenses, authors and transformations. The README preview uses the Shaw’s Cove image by Vanessa Kay, Crystal Cove and Salt Creek images. See their respective entries in the credits for authors, modifications and licenses.
+- [136 location, vessel, type and reference photographs](public/PHOTOS.md) with original source links, individual licenses, authors and transformations. The README preview uses the Shaw’s Cove image by Vanessa Kay, Crystal Cove and Salt Creek images. See their respective entries in the credits for authors, modifications and licenses.
 - Fish images and attributions are linked by the field guide under `#fish`, including NOAA and Wikimedia Commons materials. See the `photo` and `credit` entries in [app.js](public/app.js). Source files may be resized. Preserve each source license and attribution.
 - [Leaflet](public/assets/leaflet-LICENSE.txt), [Lucide](public/assets/lucide-static-LICENSE.txt), [Manrope](public/assets/manrope-LICENSE.txt).
 
@@ -19,3 +19,11 @@
 
 请通过 Issues 提供地点名称、核对时间、公开出处与修改建议。外链内容和第三方数据归各自发布者所有。访客发帖、照片与个人行程未作为开发样例提供。
 
+
+## Planner and coverage · 行程数据
+
+[Forecast sampling](public/sampling.json) is keyed by guide ID. 16 entries use shore locations and 94 use area references, including 86 boat destinations. Multiple spots share a model cell. Distances refer to sampling points. A [NOAA tide station](https://tidesandcurrents.noaa.gov/) is linked to 108 spots, and 105 spots have a designated [NDBC](https://www.ndbc.noaa.gov/) buoy. The planner suppresses missing, older than two hours or distant wave readings. Sources can be temporarily unavailable. The air, sea and surface flow models come from [Open-Meteo](https://open-meteo.com/en/docs/marine-weather-api). Alerts are filtered by effective time, with [NWS](https://www.weather.gov/documentation/services-web-api) regional briefings shown separately. [OC Beachinfo](https://ocbeachinfo.com/) covers rain and water quality.
+
+[图像和入口数据](public/guideData.js)分别标注地点实景、历史资料、岸线和参考登船港。每个出发港可以服务多个目的地，须向船方确认。图集和视频属于各自的发布者。Lazy Days 的 [历史舰照](https://www.navsource.net/archives/10/15/150359.htm) 依据 [Marissa 的船史](https://marissacharters.com/sites/lazy-days) 关联。
+
+The calendar compares the selected arrival hour plus two subsequent hourly samples. The filter flags significant wave height ≥ 1 m, wind ≥ 6 m/s or gusts ≥ 9 m/s, and requests review at modeled surface current ≥ 0.5 kn. These preferences favor calmer forecasts. They do not establish safe diving limits. The comparison button ranks lower forecast wave height and wind at the same arrival time, excluding blocked and incomplete wind, wave, flow or tide windows. Confirm posted closures, local water quality, depth, exits, buddies and actual conditions.

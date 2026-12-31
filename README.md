@@ -13,7 +13,7 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 - **Ocean / 海况** — Animated HF radar surface currents with a labeled model fallback. Buoys, wind, waves, tides, surf forecasts and regional notices carry separate times and units.
 - **Spots / 地点** — 110 guide entries, including offshore wrecks and historical search areas. Photographs are marked as site, reference or archival images. A map without a pin shows an area only.
 - **Community / 社区** — Share visibility, fish sightings, waves and up to three photos at a selected spot. Public reports can be flagged and authors can remove their own posts. Your trip and dive log stay on your device.
-- **Planner / 行程** — Compare your arrival hour with available forecast data. Check the date and area of each notice. 气量试算只供受训者复核输入。请勿用它决定实际折返、减压、紧急供气或是否入水。
+- **Planner / 行程** — Select a date and time to compare seven days of hourly wind, waves, currents, tides and alerts. 选择日期与时段，自动更新简报和装备清单。 Check the date and area of each notice. 气量试算只供受训者复核输入。请勿用它决定实际折返、减压、紧急供气或是否入水。
 - **Local services / 周边服务** — 13 shops with service details and direct links. Hours are scheduled hours. Parking notes and historical demand are separate from live availability.
 
 ## Run locally · 本地开发
