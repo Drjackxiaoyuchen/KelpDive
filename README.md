@@ -8,6 +8,14 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 ![KelpDive field guide preview · 页面示例](docs/preview.jpg)
 
+## [Nearby picks · 按时间找点](https://kelpdive-socal.jackchen38652.chatgpt.site/?v=7#rank)
+
+Choose a Pacific date and arrival time, then compare shore dives, freedives, spearfishing and surf breaks separately. The week strip shows the candidate count for that time each day. Search uses optional browser location or a selected city, starting with Laguna Hills. Forecast requests use public spot IDs. The map uses OpenStreetMap tiles.
+
+最多核对半径内最近的 10 个适用地点，列表和地图展示前 5 个。数字为候选，字母只供比较。只纳入有明确鱼叉例外的渔猎岸点。实际捕捞前仍须核对保护区边界、鱼种、许可和当地规定。范围不包括船潜。
+
+The model compares three hourly samples beginning with the arrival hour. Overlapping warnings and known closures take precedence. Dive visibility observations must match the site and be no older than 24 hours at arrival to affect order. Buoy reports within two hours of now affect trips starting within three hours. Without reports, verify locally. See public/rank.js for preference weights, public/brief.js for shared planning checks and tests/rank.test.mjs for controlled cases. No score certifies safety.
+
 ## Explore · 功能
 
 - **Ocean / 海况** — Animated HF radar surface currents with a labeled model fallback. Buoys, wind, waves, tides, surf forecasts and regional notices carry separate times and units.

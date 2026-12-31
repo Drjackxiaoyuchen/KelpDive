@@ -1,0 +1,85 @@
+.rkPage{max-width:1170px}
+.rkTabs,.rkHeading,.rkInputs,.rkLine,.rkSports,.rkFoot,.rkTop,.rkShort{display:flex;align-items:center;gap:10px}
+.rkTabs{gap:3px;width:fit-content;background:#e3edf1;padding:4px;border-radius:13px;margin:0 0 20px}
+.rkTabs button,.rkLocate,.rkLink,.rkShort button,.rkAlt{font-size:13px;font-weight:750;color:#006f74;padding:10px 15px;border-radius:10px}
+.rkTabs [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 2px 6px #13334514}
+.rkHeading,.rkLine,.rkTop,.rkFoot{justify-content:space-between}
+.rkHeading h1{font-size:clamp(24px,3vw,35px);line-height:1.2;margin:0;letter-spacing:-.03em}
+.rkHeading p{margin:6px 0 0;font-size:14px;color:#4f697c}
+.rkLocate,.rkLink,.rkAlt{background:#daf2ef;flex:none}
+.rkForm,.rkPanel,.rkCard,.rkInfo{background:white;box-shadow:0 4px 14px #16374b05;border:1px solid #dce7eb;border-radius:18px;overflow:hidden}
+.rkForm{margin-top:20px;padding:16px 20px}
+.rkSports{background:#eef4f6;border-radius:12px;padding:4px;gap:4px}
+.rkSports button{flex:1;border-radius:9px;min-height:43px;font-weight:750}
+.rkSports button[aria-pressed=true]{background:#07384b;color:white}
+.rkSports button[aria-pressed=true] svg{color:#60ecce}
+.rkInputs{margin-top:12px;align-items:end;gap:12px}
+.rkInputs label{display:block;flex:1;font-size:12px;font-weight:700;color:#536d7b;min-width:0}
+.rkInputs label:first-child{flex:1.25}
+.rkInputs select,.rkInputs input{width:100%;max-width:100%;min-width:0;height:44px;padding:8px;border:1px solid #d7e4e8;background:#fff;border-radius:10px;margin-top:4px;color:var(--ink);font:650 14px Manrope,sans-serif}
+.rkShort button{background:var(--light);height:44px;line-height:1.4}
+.rkLine{margin:18px 0 12px;font-size:15px}
+.rkLine button,.rkFoot button{font-size:13px;font-weight:750;flex:none;color:#017379;min-height:36px}
+.rkLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px;align-items:start}
+.rkPanel{position:sticky;top:15px;z-index:1}
+#rkMap{width:100%;height:clamp(270px,50vh,560px);isolation:isolate;background:#c8e2ed}
+#rkLegend .rkFoot{margin:0 17px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;font-weight:650}
+.rkInfo{padding:15px 17px;font-size:13px;color:#405e71}
+.rkPanel .rkInfo{border:0;border-radius:0;box-shadow:none}
+.rkInfo p,.rkCard p{margin:5px 0}
+.rkPage summary{color:#006d73;font-weight:700}
+.rkCard{padding:17px 19px 8px;margin-bottom:14px;font-size:13px;scroll-margin:10px}
+.rkCard.rkActive{border-color:#028888;box-shadow:0 0 0 2px #0088882e}
+.rkPin,.rkCard{--rc:#007d77;--rb:#e5f6f2}
+.rkCard.stop,.rkPin.stop{--rc:#a53223;--rb:#fff1ec}
+.rkCard.wait,.rkPin.wait{--rc:#94570c;--rb:#fff5df}
+.rkPin span,.rkNum{border-radius:50%;background:var(--rc);color:#fff;display:grid;place-items:center;width:33px;height:33px;font:800 16px Manrope,sans-serif;flex:none}
+.rkPin span{width:31px;height:31px;border:2px solid #fff;box-shadow:0 1px 6px #06243666}
+.rkPin.rkActive span{outline:3px solid #10384d;transform:scale(1.1)}
+.rkTop button{font-size:19px;font-weight:800;text-align:left;line-height:1.28;gap:10px}
+.rkTop small{display:block;font-size:12px;color:#526b7a;font-weight:600;margin-top:4px}
+.rkTop>b{color:var(--rc);background:var(--rb);padding:4px 9px;border-radius:7px;font-size:12px;flex:none}
+.rkMetrics{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0;text-align:center;border-radius:11px;background:#f0f6f8;margin:13px 0 9px;font-size:12px;color:#516c7b}
+.rkMetrics div+div{border-left:1px solid #d9e5e9}
+.rkMetrics strong{display:block;font-size:15px;line-height:1.6;color:var(--ink);font-variant-numeric:tabular-nums}
+.rkWhy{color:#006d73;font-weight:750}
+.rkWarn{padding:9px 12px;margin:10px 0;color:var(--rc);background:var(--rb);border-radius:9px;font-weight:650}
+.rkWarn summary{color:inherit;font-size:12px;margin-top:4px}
+.rkObs{font-size:12px;padding:5px 0 10px}
+.rkCard .rkFoot{padding-top:4px;border-top:1px solid var(--line)}
+.rkCard .rkFoot button:last-child{margin-left:auto}
+.rkAlt{width:100%;margin-bottom:12px}
+@media(max-width:1120px){
+ .rkInputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .rkShort{grid-column:1/-1}.rkShort button{height:34px}
+ .rkLayout{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+}
+@media(max-width:820px){
+ .rkLayout{grid-template-columns:1fr}.rkPanel{position:static}#rkMap{height:260px}
+ .rkInputs{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px 10px}
+ .rkInputs input,.rkInputs select{font-size:16px;padding:5px;height:40px}
+ .rkTabs{margin-bottom:14px}.rkTabs button,.rkLocate,.rkLink{padding:8px 10px}
+ .rkForm{padding:10px;margin-top:12px}.rkSports{gap:1px}.rkSports button{flex-direction:column;gap:2px;font-size:12px;min-height:51px}
+ .rkHeading p{font-size:12px}.rkHeading{align-items:start}.rkLine{font-size:13px;margin:8px 0}
+ .rkShort button{font-size:12px;flex:1;padding:7px}
+ .rkInfo{padding:9px 13px;font-size:12px}.rkCard{padding:13px 12px 6px}.rkTop button{font-size:16px}
+ .rkMetrics strong{font-size:13px}.rkMetrics{font-size:11px}.rkCard .rkFoot button{font-size:12px}
+ .rkTop>b{font-size:11px;padding:4px 6px}.rkInputs input::-webkit-date-and-time-value{text-align:left}
+ .gDirectory .pageHeading,.cHeading>div:last-child{flex-wrap:wrap}
+}
+.rkPage details{margin:0}.rkCard .rkObs{padding:4px 0 7px}.rkFoot{flex-wrap:wrap}
+#rkWeek:not(:empty){margin-top:14px;font-size:12px;color:#4a6271;font-weight:700}
+.rkDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:5px}
+.rkDays button{background:white;border-radius:11px;border:1px solid #dbe7eb;padding:11px 1px;gap:7px}
+.rkDays b{font-size:14px;color:#13384e}.rkDays em{font-style:normal;color:#047968;font-size:11px}
+.rkDays .wait{color:#8a5206}.rkDays .stop{color:#a2392c}
+.rkDays button[aria-pressed=true]{background:#e7f6f6;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.rkDays button:disabled{opacity:.55;cursor:default}
+@media(max-width:950px){.rkDays button{flex-direction:column;gap:0;padding:4px 0}.rkDays{gap:3px}.rkDays em{font-size:10px}}
+@media(max-width:500px){.rkHeading p{max-width:185px}.rkPage .rkTabs{margin-bottom:10px}.rkShort button{font-size:11px}.rkPage .rkHeading p{line-height:1.4}.rkPage .rkTop button{font-size:15px}.rkPage .rkCard{scroll-margin-bottom:76px}}
+@media(max-width:820px){
+ html:has(.rkPage){scroll-padding-bottom:82px}
+ .rkPage .rkHeading p{max-width:unset}
+ #rkMap{scroll-margin-bottom:10px}
+ .rkPage .rkCard{scroll-margin-bottom:10px}
+}

@@ -2,7 +2,7 @@ let coastStations=[], lastStations=0, stationJob=null, surfData=null, surfPendin
 let wxStep=3, wxDay=0, wxHour=null, stationTab='wave', fixedPoint=null;
 function coastActions(){
  const acts=[['scuba','水肺','waves-ladder'],['free','自由潜','waves'],['boat','船潜','ship'],['spear','渔猎','crosshair'],['line','海钓','fishing-rod'],['lobster','龙虾','shell']];
- return acts.map(([id,t,i])=>`<button data-sport="${id}">${icon(i,17)}${t}</button>`).join('')+`<button data-go="surf">${icon('sunset',17)}冲浪</button><button data-go="live"><i class="redDot"></i>海岸直播</button><button data-go="community">${icon('radio',17)}社区快报</button>`
+ return rankLink()+acts.map(([id,t,i])=>`<button data-sport="${id}">${icon(i,17)}${t}</button>`).join('')+`<button data-go="surf">${icon('sunset',17)}冲浪</button><button data-go="live"><i class="redDot"></i>海岸直播</button><button data-go="community">${icon('radio',17)}社区快报</button>`
 }
 function currentHistory(r,p,i){
  fixedPoint=r?{r,p,i}:null;
@@ -24,7 +24,7 @@ function pickBreak(id){
 function nearestBreak(){return [...BREAKS].sort((a,b)=>distance(a)-distance(b))[0]}
 function surfPage(){
  surfId=surfId||get('break','doheny');let s=pickedBreak();
- return `<div class="wrap coastPage"><div class="cHeading"><div><span class="eyebrow3">SURF GUIDE　/　${county[s.county]}</span><h1>冲浪指南</h1></div><div><button class="cSoft" data-near-break>${icon('locate-fixed',16)}${originPoint?"最近浪点":"定位浪点"}</button> <button data-surf-cam class="primary">${icon('video',17)}海岸直播</button></div></div>
+ return `<div class="wrap coastPage"><div class="cHeading"><div><span class="eyebrow3">SURF GUIDE　/　${county[s.county]}</span><h1>冲浪指南</h1></div><div>${rankLink(true)} <button class="cSoft" data-near-break>${icon('locate-fixed',16)}${originPoint?"最近浪点":"定位浪点"}</button> <button data-surf-cam class="primary">${icon('video',17)}海岸直播</button></div></div>
  <div class="breaks3">${[...BREAKS].sort((a,b)=>distance(a)-distance(b)).map(x=>`<button class="${x.id===s.id?'on':''}" data-break-id="${x.id}"><b>${x.name}</b><small>${dist(distance(x),1)} · ${x.style.split(' · ')[0]}</small></button>`).join('')}</div>
  <div class="gSurf" data-daily="${s.id}">${gConditions(s,false)}</div><div class="surfStack"><div class="surfHero"><div id="surfMap"></div><div class="breakBadge"><span>${icon('map-pin',15)} ${s.city}</span><h2>${s.name}</h2></div><div id="breakDial"></div><div id="surfNow"></div></div>
  <section class="panel breakNote"><div class="panelHead"><h2>${icon('flag')}今日岸边</h2>${link('https://forecast.weather.gov/product.php?issuedby='+(s.county==='LA'?'LOX':'SGX')+'&product=SRF&site=NWS','NWS')}</div><div id="surfSafety"></div><h3>${s.style}</h3><p>${s.note}</p><div class="links">${link(s.url,'当地指引')} ${link(water[s.county],'水质与关闭')}<button class="text" data-feed-filter="alert" data-scope3="${s.county}">警报动态 ↗</button></div></section></div>

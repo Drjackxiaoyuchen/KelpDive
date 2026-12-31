@@ -18,11 +18,16 @@ async function readPlan(path) {
  try{const res=await fetch('/'+path,{signal:AbortSignal.timeout(11500),cache:'no-store'});if(res.ok)return await res.json()}catch{}
  return null
 }
+let samplingJob;
+function planSamples(){
+ if(!samplingJob)samplingJob=readPlan('sampling.json').then(x=>{if(!x)samplingJob=null;return x});
+ return samplingJob
+}
 async function planData(a,force=false){
  const prior=pCache.get(a.id);
  if(!force&&prior&&Date.now()-prior.at<180000)return prior.p;
  const p=(async()=>{
-  const [sampling,d]=await Promise.all([readPlan('sampling.json'),readPlan('api/plan/'+a.id)]);
+  const [sampling,d]=await Promise.all([planSamples(),readPlan('api/plan/'+a.id)]);
   const sample=sampling?.[a.id];
   if(!sample)return {};
   const raw=d?.site===a.id&&isFresh(d.time,.5)?d:null;
@@ -60,6 +65,7 @@ const pSpeed=v=>num(v)?(v*1.94384).toFixed(2)+' kn':'—';
 const pDir=v=>num(v)?' · '+Math.round(v)+'°':'';
 const pMax=(span,key,field)=>Math.max(...span.map(x=>x?.[key]?.[field]).filter(num));
 function evaluateWindow(pack,when,at){
+ const settings=pack.settings||trip,surf=settings.surf, waveLimit=surf?1.8:1;
  const {a,d,cache,index}=pack, now=Date.now(),today=localDay(now),same=today===when;
  const hold=[],review=[],flags=[], selection=briefDateRows(d,a,when,at,index);
  const {r,span=[]}=selection||{};
@@ -83,17 +89,17 @@ function evaluateWindow(pack,when,at){
  if(pMax(span,'marine','flow')*1.94384>=0.5)review.push(bi('表层流模型达到 0.5 节筛选值，向当地潜店或船长核对实际流况。','Modeled surface flow reaches the 0.5 kn review filter. Check local currents with the shop or captain.'));
  const maxWind=pMax(span,'weather','wind'),maxGust=pMax(span,'weather','gust'),maxWave=pMax(span,'marine','wave');
  if(span.some(x=>x?.weather?.code>=95))hold.push(bi('预报有雷暴。','Thunderstorms in forecast.'));
- if(maxWave>=1||maxWind>=6||maxGust>=9){
-  hold.push(bi('超出偏平静的行程筛选值','Above the calm-water planning filter')+' · '+[
-   maxWave>=1?bi('浪高 ','Wave ')+pVal(maxWave,'wave'):'',
+ if(maxWave>=waveLimit||maxWind>=6||maxGust>=9){
+  hold.push((surf?bi('超过本榜冲浪筛选值','Above surf shortlist limits'):bi('超出偏平静的行程筛选值','Above the calm-water planning filter'))+' · '+[
+   maxWave>=waveLimit?bi('浪高 ','Wave ')+pVal(maxWave,'wave'):'',
    maxWind>=6?bi('风速 ','Wind ')+pVal(maxWind,'wind'):'',
    maxGust>=9?bi('阵风 ','Gust ')+pVal(maxGust,'wind'):''].filter(Boolean).join(' / '))
  }
  if(span.some(x=>![x?.weather?.wind,x?.weather?.gust,x?.marine?.wave,x?.marine?.swellPeriod,x?.marine?.flow,x?.tide?.height,x?.weather?.code].every(num)))review.push(bi('风浪、表层流或潮位预报有缺项。','Wind, sea, current or tide data incomplete.'));
  if(a.id==='crystal'&&span.some(x=>x?.weather?.isDay===0))hold.push(bi('P-2 车场日落关闭，请调整行程或核实其他入口。','P-2 closes at sunset. Change the time or verify other access.'));
- if(span.some(x=>x?.weather?.isDay===0)&&trip.period==='白天')review.push(bi('部分时段在日落后或日出前，调整到达时间。','Part of this window is outside daylight.'));
+ if(span.some(x=>x?.weather?.isDay===0)&&settings.period==='白天')review.push(bi('部分时段在日落后或日出前，调整到达时间。','Part of this window is outside daylight.'));
  if(a.access==='shore'&&[...index.byUTC.values()].some(x=>x.ms>=begin-72*3600000&&x.ms<=end&&x.weather?.precip>0))review.push(bi('此前 72 小时或选中时段模型有降水，先核对水质和径流。','Modeled rain in the preceding 72 h or selected window. Check runoff and water quality.'));
- if(trip.gas&&when===trip.date&&at===trip.at&&window.gasReview?.().issues.length)hold.push(bi('附带的气量计划有待处理项。','Attached gas plan needs review.'));
+ if(settings.gas&&when===settings.date&&at===settings.at&&window.gasReview?.().issues.length)hold.push(bi('附带的气量计划有待处理项。','Attached gas plan needs review.'));
  return {status:hold.length?'stop':review.length?'wait':'compare',reasons:hold.concat(review),r,span}
 }
 const pLabel=status=>({stop:bi('不建议按此方案出发','Postpone or change plans'),wait:bi('先核实，再决定','Review before deciding'),compare:bi('风浪较缓，可列为候选','Calmer forecast · consider this window')})[status];

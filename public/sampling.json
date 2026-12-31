@@ -1314,5 +1314,113 @@
   "id": "jolla",
   "tideName": "La Jolla (Scripps Institution Wharf)",
   "tideKm": 2.3
+ },
+ "doheny": {
+  "lat": 33.462,
+  "lon": -117.688,
+  "name": "Doheny",
+  "kind": "site",
+  "source": "https://parks.ca.gov/?page_id=645",
+  "tide": "9410580",
+  "buoy": "46285",
+  "id": "doheny",
+  "tideName": "Newport Bay Entrance, Corona del Mar",
+  "tideKm": 23.9
+ },
+ "thalia": {
+  "lat": 33.535,
+  "lon": -117.778,
+  "name": "Thalia Street",
+  "kind": "site",
+  "source": "https://www.lagunabeachcity.net/Home/Components/FacilityDirectory/FacilityDirectory/69/319",
+  "tide": "9410580",
+  "buoy": "46285",
+  "id": "thalia",
+  "tideName": "Newport Bay Entrance, Corona del Mar",
+  "tideKm": 12.3
+ },
+ "sanc": {
+  "lat": 33.4195,
+  "lon": -117.6194,
+  "name": "San Clemente Pier",
+  "kind": "site",
+  "source": "https://www.sanclemente.gov/322/Beach-Camera-Live-Weather-Links",
+  "tide": "9410580",
+  "buoy": "46285",
+  "id": "sanc",
+  "tideName": "Newport Bay Entrance, Corona del Mar",
+  "tideKm": 31.9
+ },
+ "sanonofre": {
+  "lat": 33.373,
+  "lon": -117.565,
+  "name": "San Onofre",
+  "kind": "site",
+  "source": "https://www.parks.ca.gov/?page_id=647",
+  "tide": "9410580",
+  "buoy": "46277",
+  "id": "sanonofre",
+  "tideName": "Newport Bay Entrance, Corona del Mar",
+  "tideKm": 39.1
+ },
+ "hbpier": {
+  "lat": 33.655,
+  "lon": -118.003,
+  "name": "Huntington Pier",
+  "kind": "site",
+  "source": "https://www.surfcityusa.com/blog/stories/post/6-ways-to-get-out-on-the-water-in-huntington-beach/",
+  "tide": "9410580",
+  "buoy": "46253",
+  "id": "hbpier",
+  "tideName": "Newport Bay Entrance, Corona del Mar",
+  "tideKm": 12.5
+ },
+ "hbstate": {
+  "lat": 33.635,
+  "lon": -117.973,
+  "name": "Huntington State",
+  "kind": "site",
+  "source": "https://www.surfcityusa.com/things-to-do/beaches/huntington-state-beach/",
+  "tide": "9410580",
+  "buoy": "46253",
+  "id": "hbstate",
+  "tideName": "Newport Bay Entrance, Corona del Mar",
+  "tideKm": 9.0
+ },
+ "newportpier": {
+  "lat": 33.6069,
+  "lon": -117.929,
+  "name": "Newport Pier",
+  "kind": "site",
+  "source": "https://newportbeachca.gov/government/departments/fire-department/marine-operations-division",
+  "tide": "9410580",
+  "buoy": "46253",
+  "id": "newportpier",
+  "tideName": "Newport Bay Entrance, Corona del Mar",
+  "tideKm": 4.3
+ },
+ "manhattan": {
+  "lat": 33.884,
+  "lon": -118.414,
+  "name": "Manhattan Beach",
+  "kind": "site",
+  "source": "https://beaches.lacounty.gov/manhattan-beach/",
+  "tide": "9410840",
+  "buoy": "46221",
+  "id": "manhattan",
+  "tideName": "Santa Monica, Municipal Pier",
+  "tideKm": 15.9
+ },
+ "ljshore": {
+  "lat": 32.86,
+  "lon": -117.257,
+  "name": "La Jolla Shores",
+  "kind": "site",
+  "source": "https://www.sandiego.gov/lifeguards/beaches/shores",
+  "tide": "9410230",
+  "buoy": "46254",
+  "id": "ljshore",
+  "tideName": "La Jolla (Scripps Institution Wharf)",
+  "tideKm": 0.8
  }
 }

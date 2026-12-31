@@ -253,13 +253,13 @@ function action(key){
  }
 }
 function render(){
- cleanCoast();invalidateBrief();
+ cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
- page=location.hash.slice(1);if(![...Object.keys(routes),'learn','plan','gas'].includes(page))page='home';
+ page=location.hash.slice(1);if(![...Object.keys(routes),'learn','plan','gas','rank'].includes(page))page='home';
  $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||page==='learn'&&key==='fish')?'active':''}" href="#${key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- $('#app').innerHTML=(['learn','fish'].includes(page)?referenceNav():'')+({about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,fish:fishPage,learn:learnPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
- if(page==='home'){initOcean();mountShore();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();
+ $('#app').innerHTML=(['learn','fish'].includes(page)?referenceNav():'')+({about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
+ if(page==='home'){initOcean();mountShore();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
