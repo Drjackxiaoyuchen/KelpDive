@@ -108,8 +108,31 @@ function aboutPage(){
  <section class="panel"><h2>${bi('从 Laguna Hills 出发','Based near Laguna Hills')}</h2>
  <p>${bi('这是给南加州潜水、冲浪和钓鱼伙伴的行前工具。你可以查看沿岸实报，比较地点，补充停车和能见度信息。','A trip-planning guide for Southern California divers, anglers and surfers. Compare spots, check observations and share parking or visibility updates.')}</p>
  <div class="links"><button data-go="community" class="primary">${bi('发布现场观察','Share an observation')}</button>${link(guideBase,'GitHub')} ${link(guideBase+'/issues/new',bi('纠错或联系','Contact / correction'))}</div></section>
+ <section class="panel rednoteCard">
+ <div><small>${bi('小红书 · 联系站长','REDNOTE · CONTACT THE CREATOR')}</small>
+ <h2>崽崽的虎虎</h2>
+ <div class="rednoteId">${bi('小红书号','Rednote ID')} <strong>1076232571</strong></div>
+ <div class="rednoteActions"><button class="primary" type="button" data-copy-rednote aria-live="polite">${bi('复制小红书号','Copy ID')}</button>
+ <a href="https://r.rednote.com/m/6njGMBke031" target="_blank" rel="noopener noreferrer">${bi('打开小红书','Open Rednote')} ↗</a></div>
+ <p>${bi('扫码或在小红书搜索账号，分享潜点照片、停车变化和出行建议。','Scan or search the ID in Rednote to share spot photos, parking updates or trip tips.')}</p></div>
+ <a class="rednoteQR" href="rednote.svg" target="_blank" rel="noopener"><img src="rednote.svg" width="148" height="148" alt="${bi('放大小红书二维码','Enlarge Rednote QR code')}"></a></section>
  <section class="panel"><h2>${bi('参考资料与隐私','Sources & privacy')}</h2>
  <p>${bi('地点索引参考 James 的 California Dive Guide。点击照片查看地点详情及作者许可。摄于周边或历史时期的照片均标出。','The location index draws on James’s California Dive Guide. Open a spot for photo credits. Regional and historical images are labeled.')}</p>
  <p>${bi('行程与日志保存在本浏览器。发布到社区的昵称、照片、地点和文字公开可见。请勿公开住址或潜伴的联系方式。','Trip plans and logs stay in this browser. Published names, photos, locations and reports are public. Keep home addresses and buddy contact details private.')}</p>
  <button class="text" data-do="sources">${bi('数据来源与时效','Sources & freshness')} ↗</button>　${link(guideBase+'/blob/main/CONTRIBUTING.md',bi('参与开发','Contribute'))}</section></div>`
 }
+
+document.addEventListener('click', async event => {
+ const button = event.target.closest('[data-copy-rednote]');
+ if (!button) return;
+ const id = button.closest('.rednoteCard').querySelector('.rednoteId strong');
+ try {
+  await navigator.clipboard.writeText(id.textContent);
+  button.textContent = bi('已复制','Copied');
+ } catch {
+  const selection = window.getSelection();
+  selection?.selectAllChildren(id);
+  button.textContent = bi('请手动复制号码','Copy manually');
+ }
+ setTimeout(()=>{ button.textContent = bi('复制小红书号','Copy ID') },2600);
+});

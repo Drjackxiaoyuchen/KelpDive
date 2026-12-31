@@ -33,3 +33,13 @@
 }
 @media print{.briefPanel>button,.briefSheet button{display:none}}
 
+.gAbout .rednoteCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;background:linear-gradient(112deg,#fff 35%,#ebf7f6)}
+.rednoteCard small{font-size:11px;letter-spacing:.09em;color:#09746b;font-weight:750}
+.gAbout .rednoteCard h2{margin:9px 0 6px;font-size:24px}
+.rednoteId{font-size:14px;color:#506771}.rednoteId strong{color:#15384a;font-size:16px;letter-spacing:.04em;user-select:all}
+.rednoteActions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px;font-size:14px}.rednoteActions a{color:#066b64;font-weight:650}
+.gAbout .rednoteCard p{margin:12px 0 0;font-size:13px;color:#43606d;line-height:1.6}
+.rednoteQR{display:block;border:1px solid #dce8eb;border-radius:13px;background:white;overflow:hidden;align-self:center}
+.rednoteQR img{display:block}
+@media(max-width:570px){.gAbout .rednoteCard{position:relative;display:block;padding:18px}.rednoteQR{position:absolute;right:14px;top:16px}.rednoteQR img{width:84px;height:84px}.rednoteActions{margin-top:22px;gap:12px}.rednoteCard small{letter-spacing:.025em;font-size:10px;display:block;max-width:calc(100% - 84px)}.rednoteId{font-size:12px}.rednoteId strong{font-size:14px}.gAbout .rednoteCard h2{font-size:21px}}
+@media(max-width:365px){.rednoteQR img{width:68px;height:68px}.rednoteId strong{display:block}}
