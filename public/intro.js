@@ -17,8 +17,8 @@ function welcome(){
  </div>
  <div class="kdCopy">
  <div class="kdRegion">Southern California</div>
- <h1>${bi('岸线之外，<br><em>另一个世界。</em>','Where land ends,<br><em>a world begins.</em>')}</h1>
- <p>${bi('海洋覆盖了地球表面的 70% 以上。','Over 70% of Earth’s surface is ocean.')}</p>
+ <p>${bi('海洋覆盖了地球表面的 70%。','The ocean covers 70% of Earth’s surface.')}</p>
+ <h1>${bi('为什么我们要潜水？<br><em>因为海就在那里。</em>','Why do we dive?<br><em>Because it’s there.</em>')}</h1>
  <a href="#home" class="kdEnter">${icon('waves',21)}${bi('探索南加州海岸','Explore the coast')}</a>
  </div>
  <div class="kdBottom"><button type="button" class="kdCredit" aria-haspopup="dialog"><span>${bi('太平洋','Pacific')}<i></i>${bi('加州与夏威夷','California & Hawaiʻi')}</span><small>NOAA Fisheries · ${bi('影像来源','Film credits')}</small></button>

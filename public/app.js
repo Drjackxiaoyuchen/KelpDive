@@ -181,8 +181,8 @@ function chart(){
 }
 function heading(title,sub){return `<div class="pageHeading"><div><h1>${title}</h1><p>${sub}</p></div>${place(site)}</div>`}
 function siteRows(ss){return ss.map(s=>`<div class="siteRow ${site===s?'current':''}"><button data-site="${s.id}"><b>${s.name}</b><small>${s.city} · ${dist(distance(s))} · ${rule(s)}</small></button>${fav(s)}</div>`).join('')||'<p class="empty">没有匹配的潜点</p>'}
-const photo={calico:['Paralabrax_clathratus.jpg','Steve Lonhart / MBNMS · NOAA'],sheephead:['Sheephead.JPG','Magnus Kjærgaard',1],lobster:['California_spiny_lobster.JPG','Magnus Kjærgaard',1],garibaldi:['Hypsypops_rubicundus_adult.jpg','Stan Shebs',1],halibut:['https://www.inaturalist.org/observations/124505625','Al Kordesch / iNaturalist · #211033825'],whiteseabass:['Atractoscion_nobilis_mspc096.jpg','California Dept. of Fish and Game']};
-function credit(id){const [file,author,cc]=photo[id];if(id==='halibut')return link(file,author)+' · '+link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0');
+const photo={calico:['Paralabrax_clathratus.jpg','Steve Lonhart / MBNMS · NOAA'],sheephead:['Sheephead.JPG','Magnus Kjærgaard',1],lobster:['California_spiny_lobster.JPG','Magnus Kjærgaard',1],garibaldi:['Hypsypops_rubicundus_adult.jpg','Stan Shebs',1],halibut:['https://www.inaturalist.org/observations/124505625','Al Kordesch / iNaturalist · #211033825'],whiteseabass:['https://www.inaturalist.org/observations/132622606','Donald Davesne · iNaturalist #225839990']};
+function credit(id){const [file,author,cc]=photo[id];if(id==='whiteseabass')return link(file,author)+' · '+link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+bi(' · 已缩放或转码',' · Resized or converted');if(id==='halibut')return link(file,author)+' · '+link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0');
  return link('https://commons.wikimedia.org/wiki/File:'+file,author+' · Wikimedia Commons')+' · '+(cc?link('https://creativecommons.org/licenses/by-sa/2.5/','CC BY-SA 2.5'):'公有领域')}
 function fishPage(){
  return `<div class="wrap inside">${heading('鱼类与渔规','南加州休闲潜水 · 2026 年 12 月 31 日人工核对，出发当天请查季内变更。')}
@@ -190,7 +190,7 @@ function fishPage(){
  <div class="links">${link(mpa(site),'当地规定')}${link(boundary,'查保护区边界')}${link(south,'CDFW 南区规则')}${link(CDFW+'Fishing/Ocean/Regulations/Inseason','季内变更')}<button class="text" data-do="license">渔证与报告卡 ${icon('chevron-right',15)}</button></div></section>
  <p class="hint">以下是区域物种资料，不代表该潜点一定能见到或获准捕捞。点击查看辨识、尺寸、季节和渔法。</p>
  <div class="cards">${FISH.map(f=>`<button data-fish="${f.id}" class="panel species"><img src="assets/${f.id}.jpg" alt="${f.en}"><div><small>${f.en}</small><h2>${f.name}${icon('chevron-right',18)}</h2><p>${f.look}</p><strong>${speciesStatus(f)}</strong></div></button>`).join('')}</div>
- <details class="panel"><summary>图像来源与许可</summary>${FISH.map(f=>`<p>${f.en} · ${credit(f.id)}</p>`).join('')}</details>${speciesIndex()}</div>`;
+ <details class="panel"><summary>图像来源与许可</summary>${FISH.map(f=>`<p>${f.en} · ${credit(f.id)}</p>`).join('')}</details><div class="links"><a href="#species">${icon('book-open',18)} ${bi('浏览实拍图鉴','Browse species photos')}</a></div></div>`;
 }
 function speciesStatus(f){return f.status==='禁止捕捞'?'加州全年禁捕':site.rule==='none'?'此处禁捕 · 仅观察':site.rule==='check'?'此处许可未核实':'有条件 · 先核对边界、日期与证件'}
 function fishDetail(f){
@@ -256,10 +256,10 @@ function action(key){
 function render(){
  stopIntro?.();visClear();cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
- page=location.hash.slice(1)||'welcome';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'learn','plan','gas','rank'].includes(page))page='home';
- $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||page==='learn'&&key==='fish')?'active':''}" href="#${key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
+ page=location.hash.slice(1)||'welcome';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank'].includes(page))page='home';
+ $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||['learn','species'].includes(page)&&key==='fish')?'active':''}" href="#${key==='fish'?'species':key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- $('#app').innerHTML=(['learn','fish'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
+ $('#app').innerHTML=(['learn','fish','species'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
  if(page==='welcome')mountIntro();
  if(page==='home'){initOcean();mountShore();visHome();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
@@ -267,7 +267,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.do)action(d.do);
- if(d.moreMenu!==undefined)show('更多功能', '<div class="extraLinks">'+Object.entries(routes).slice(5).map(([k,[l,i]])=>`<button data-go="${k}">${icon(i)}${l}${icon('chevron-right',15)}</button>`).join('')+'</div>');
+ if(d.moreMenu!==undefined)show('更多功能', '<div class="extraLinks">'+Object.entries(routes).slice(5).map(([k,[l,i]])=>`<button data-go="${k==='fish'?'species':k}">${icon(i)}${l}${icon('chevron-right',15)}</button>`).join('')+'</div>');
  if(d.locate!==undefined)locate();
  if(d.clearGeo!==undefined){originPoint=null;render()}
  if(d.map==='hour')$('#hourlyPane')?.scrollIntoView({behavior:'smooth'});

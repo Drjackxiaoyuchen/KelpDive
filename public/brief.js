@@ -260,7 +260,7 @@ async function guideForecast(a){
  ${r?pGrid(planMetrics(r)):bi('暂无预报','No forecast available')}<div class="pScope">${esc(pBuoy(d))}</div>${pSources(sample,d)}`
 }
 function referenceNav(){
- return `<div class="wrap kTabs"><a href="#fish" class="${page==='fish'?'active':''}">${bi('物种与渔规','Fish & rules')}</a><a href="#learn" class="${page==='learn'?'active':''}">${bi('行前安全','Trip safety')}</a></div>`
+ return `<div class="wrap kTabs"><a href="#species" class="${page==='species'?'active':''}">${bi('实拍图鉴','Species')}</a><a href="#fish" class="${page==='fish'?'active':''}">${bi('物种与渔规','Fish & rules')}</a><a href="#learn" class="${page==='learn'?'active':''}">${bi('行前安全','Trip safety')}</a></div>`
 }
 function aboutPage(){
  return `<div class="wrap inside gAbout"><div class="rHead"><div><small>KELPDIVE / SOUTHERN CALIFORNIA</small><h1>${bi('关于与联系','About & contact')}</h1></div>${icon('waves',42)}</div>

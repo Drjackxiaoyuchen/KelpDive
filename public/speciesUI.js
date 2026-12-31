@@ -6,79 +6,41 @@ const rules={sp22:'calico',sp18:'sheephead',sp116:'halibut',sp38:'whiteseabass',
 const synonyms={sp22:'海带鲈 calico bass checkerboard bass',sp116:'加州牙鲆',sp38:'白石首鱼',sp44:'加州州鱼',sp19:'龙虾',sp57:'豹鲨',sp18:'羊头鲷',sp91:'mahi mahi dorado'};
 const state={term:'',south:false,group:'全部',max:12};
 const normal=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\s’'().-]/g,'');
-const fieldPhotos={
- "sp57": {
-  "id": "sp57",
-  "credit": "Yellowbluetofu",
-  "url": "https://www.inaturalist.org/observations/328130482",
-  "photoId": 594533135,
-  "license": "CC0 1.0",
-  "title": "Triakis semifasciata"
- },
- "sp45": {
-  "id": "sp45",
-  "credit": "laiet17",
-  "url": "https://www.inaturalist.org/observations/307220521",
-  "photoId": 554112942,
-  "license": "CC0 1.0",
-  "title": "Stereolepis gigas"
- },
- "sp142": {
-  "id": "sp142",
-  "credit": "Jon Eilers",
-  "url": "https://www.inaturalist.org/observations/300416217",
-  "photoId": 541287949,
-  "license": "CC0 1.0",
-  "title": "Gymnothorax mordax"
- },
- "sp146": {
-  "id": "sp146",
-  "credit": "Yellowbluetofu",
-  "url": "https://www.inaturalist.org/observations/328131027",
-  "photoId": 594534141,
-  "license": "CC0 1.0",
-  "title": "Octopus bimaculoides"
- },
- "sp58": {
-  "id": "sp58",
-  "credit": "Yellowbluetofu",
-  "url": "https://www.inaturalist.org/observations/328269510",
-  "photoId": 594811019,
-  "license": "CC0 1.0",
-  "title": "Myliobatis californica"
- },
- "sp137": {
-  "id": "sp137",
-  "credit": "Ben Sims",
-  "url": "https://www.inaturalist.org/observations/296326755",
-  "photoId": 533557870,
-  "license": "CC0 1.0",
-  "title": "Macrocystis pyrifera"
- },
- "sp67": {
-  "id": "sp67",
-  "credit": "Amanda Whitmire",
-  "url": "https://www.inaturalist.org/observations/351909480",
-  "photoId": 642257781,
-  "license": "CC0 1.0",
-  "title": "Mytilus californianus"
- }
-};
+// Editorial ordering for Southern California reef and shoreline visitors, not sightings.
+const feature=['sp44','sp22','sp18','sp60','sp66','sp85','sp73','sp86','sp7','sp35','sp68','sp57','sp77','sp81','sp58','sp19','sp45','sp142','sp116','sp137'];
+const catalogue=[...SPECIES].sort((a,b)=>priority(a)-priority(b));
+function priority(r){
+ const idx=feature.indexOf(r.id);
+ return idx>=0?idx:(r.regions.includes('South Coast')?100:200);
+}
 function portrait(r,large=false){
- const species=rules[r.id],pic=fieldPhotos[r.id];
- if(!species&&!pic)return '';
- const src=species?'assets/'+species+'.jpg':'assets/'+r.id+'.webp';
- const caption=species?credit(species):link(pic.url,esc(pic.credit)+' · iNaturalist #'+pic.photoId)+' · '+link('https://creativecommons.org/publicdomain/zero/1.0/',pic.license);
- return `<div class="kdsp-image${large?' kdsp-hero':''}"><img data-kdsp-img src="${src}" loading="${large?'eager':'lazy'}" alt="${esc(pic?.title||r.en)}"><span hidden>${bi('照片暂不可用','Photo unavailable')}</span></div>${large?`<small>${esc(pic?.title||r.en)} · ${caption}</small>`:''}`;
+ const pic=FIELD_PHOTOS[r.id];
+ if(!pic)return large?'':`<div class="kdsp-missing">${icon('book-open',23)}${bi('查看原站图鉴','Publisher guide')}</div>`;
+ const provider=pic.photoId?' · iNaturalist #'+pic.photoId:'';
+ const img=`<div class="kdsp-image${large?' kdsp-hero':''}"><img data-kdsp-img src="${esc(pic.file)}" loading="${large?'eager':'lazy'}" decoding="async" alt="${esc(pic.title)}"><span hidden>${bi('照片暂不可用','Photo unavailable')}</span></div>`;
+ if(!large)return img;
+ return `<figure class="kdsp-figure">${img}<figcaption>
+ <div>${bi('图中物种','Pictured')} · <i>${esc(pic.title)}</i></div>
+ <div translate="no">${link(pic.url,esc(pic.credit)+provider)} · ${link(pic.licenseUrl,esc(pic.license))}</div>
+ <small>${bi('图片经缩放或转码，缩略图可能裁切。拍摄地点可能在南加州以外。','Resized or re-encoded. Thumbnails may be cropped. Some images were taken outside Southern California.')}</small>
+ </figcaption></figure>`;
+}
+function speciesCard(r){
+ return `<button type="button" class="kdsp-item" data-kdsp-view="${r.id}">${portrait(r)}
+ <div class="kdsp-copy"><small>${esc(r.group)}</small>
+ <strong translate="no">${esc(bi(r.zh,r.en))}</strong>
+ <span translate="no">${esc(bi(r.en,r.zh))}</span>
+ <i translate="no">${esc(FIELD_PHOTOS[r.id]?.title||r.sci)}</i>
+ </div></button>`;
 }
 function results(){
- const q=normal(state.term),rows=window.SPECIES.filter(r=>(!state.south||r.regions.includes('South Coast'))&&(state.group==='全部'||r.group===state.group)&&normal(r.zh+r.en+r.sci+(synonyms[r.id]||'')).includes(q));
+ const q=normal(state.term),rows=catalogue.filter(r=>(!state.south||r.regions.includes('South Coast'))&&(state.group==='全部'||r.group===state.group)&&normal(r.zh+r.en+r.sci+(FIELD_PHOTOS[r.id]?.title||'')+(synonyms[r.id]||'')).includes(q));
  const n=Math.min(state.max,rows.length);
- return `<div class="kdsp-summary" aria-live="polite">显示 ${n} / ${rows.length} 条</div><div class="kdsp-grid">${rows.slice(0,n).map(r=>`<button type="button" class="kdsp-item" data-kdsp-view="${r.id}">${portrait(r)}<div class="kdsp-copy"><small>${esc(r.group)}</small><strong>${esc(r.zh)}</strong><span>${esc(r.en)}</span><i>${esc(r.sci)}</i></div></button>`).join('')}</div>${n===0?'<div class="kdsp-empty">没有匹配的条目。试试缩短关键词或清除筛选。</div>':''}<div class="kdsp-end">${n<rows.length?`<button type="button" data-kdsp-more>再看 ${Math.min(12,rows.length-n)} 条 ${icon('chevron-down',15)}</button>`:''}${state.term||state.south||state.group!=='全部'?'<button type="button" data-kdsp-clear>清除筛选</button>':''}</div>`;
+ return `<div class="kdsp-summary" aria-live="polite">显示 ${n} / ${rows.length} 条</div><div class="kdsp-grid">${rows.slice(0,n).map(speciesCard).join('')}</div>${n===0?'<div class="kdsp-empty">没有匹配的条目。试试缩短关键词或清除筛选。</div>':''}<div class="kdsp-end">${n<rows.length?`<button type="button" data-kdsp-more>再看 ${Math.min(12,rows.length-n)} 条 ${icon('chevron-down',15)}</button>`:''}${state.term||state.south||state.group!=='全部'?'<button type="button" data-kdsp-clear>清除筛选</button>':''}</div>`;
 }
 window.speciesIndex=function(){
- return `<section class="kdsp" id="kdsp"><div class="kdsp-top"><h2>${icon('book-open',22)}加州海洋图鉴 <span>${SPECIES.length} 条</span></h2><label class="kdsp-search">${icon('search',16)}<input type="search" id="kdsp-term" aria-label="搜索图鉴" placeholder="搜中文、英文名或学名" value="${esc(state.term)}"></label></div>
- <p>收录加州海洋物种及类群。海岸标签来自 CDFW，不代表该潜点有目击记录或允许捕捞。</p>
+ return `<section class="wrap kdsp" id="kdsp"><div class="kdsp-top"><h2>${icon('book-open',22)}${bi('加州海洋图鉴','California marine life')} <span>${SPECIES.length} ${bi('条','entries')}</span></h2><label class="kdsp-search">${icon('search',16)}<input type="search" id="kdsp-term" aria-label="搜索图鉴" placeholder="搜中文、英文名或学名" value="${esc(state.term)}"></label></div>
+ <p>${bi('南加州近岸常见种优先。点开照片查看完整画面、图中物种和作者许可。海岸标签表示分布范围，不代表实时目击或允许捕捞。','Southern California coastal species appear first. Open a card for the full photo, pictured species and credits. Regional ranges do not indicate sightings or permission to harvest.')}</p>
  <div class="kdsp-filters">${groups.map(g=>`<button type="button" data-kdsp-cat="${g}" aria-pressed="${g===state.group}">${g}</button>`).join('')}<label><input type="checkbox" id="kdsp-south" ${state.south?'checked':''}>仅南海岸</label></div>
  <div id="kdsp-list">${results()}</div><div class="kdsp-foot">${bi('分类资料','Taxonomy')} · ${link('https://marinespecies.wildlife.ca.gov/','CDFW Marine Species Portal')} · ${bi('点选条目查阅原站图鉴。本站照片署名见详情。','Open a profile for the original field guide. Photo credits appear in the details.')}</div></section>`;
 };
@@ -99,13 +61,13 @@ document.addEventListener('click',e=>{
  if(d.kdspView){
   const r=SPECIES.find(r=>r.id===d.kdspView);if(!r)return;
   const f=(window.FISH||[]).find(f=>f.id===rules[r.id]);
-  show(esc(r.zh),`${portrait(r,true)}<h4>${esc(r.en)}</h4><i>${esc(r.sci)}</i><p>${esc(r.group)} · ${r.regions.map(c=>coasts[c]).join('、')}</p>
+  show(esc(bi(r.zh,r.en)),`${portrait(r,true)}<h4 translate="no">${esc(bi(r.en,r.zh))}</h4><i>${esc(r.sci)}</i><p>${esc(r.group)} · ${r.regions.map(c=>coasts[c]).join(bi('、',', '))}</p>
   <div class="callout"><b>${esc(site.name)} · ${esc(rule(site))}</b><p>${esc(restriction(site))}</p>${f?`<button type="button" class="text" data-kdsp-reg="${f.id}">查看物种规定 ${icon('arrow-right',15)}</button>`:'<p>此条目只供观察和辨识。捕捞限制须另查官方规定。</p>'}</div>
   <div class="links">${link(r.url,bi('查看 CDFW 图鉴','View CDFW field guide'))}${link(mpa(site),'当地规定')}</div><p class="kdsp-foot">${bi('分类资料来自 CDFW Marine Species Portal。中文名仅供参考。','Taxonomy from the CDFW Marine Species Portal. Chinese names are provided for reference.')}</p>`);
   return;
  }
  if(!b.closest('#kdsp'))return;
- if('kdspMore' in d){state.max+=12;refresh();return}
+ if('kdspMore' in d){const first=state.max;state.max+=12;refresh();document.querySelectorAll('.kdsp-item')[first]?.focus({preventScroll:true});return}
  if(d.kdspCat)state.group=d.kdspCat;
  else if('kdspClear' in d){state.term='';state.south=false;state.group='全部';document.querySelector('#kdsp-term').value=''}
  else return;

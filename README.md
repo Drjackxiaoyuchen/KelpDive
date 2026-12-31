@@ -27,6 +27,8 @@ Compare the experimental clarity outlook with the latest site report. Only the s
 ## Explore · 功能
 
 - **Ocean / 海况** — Animated HF radar surface currents with a labeled model fallback. Buoys, wind, waves, tides, surf forecasts and regional notices carry separate times and units.
+- **[Live / 直播](https://kelpdive-socal.jackchen38652.chatgpt.site/#live)** — Six publisher players plus five external cameras. Select play for the two Newport Beach views.
+- **[Field guide / 图鉴](https://kelpdive-socal.jackchen38652.chatgpt.site/#species)** — 149 illustrated entries with photo credits. Multi-species groups show a representative example.
 - **Spots / 地点** — 110 guide entries, including offshore wrecks and historical search areas. Photographs are marked as site, reference or archival images. A map without a pin shows an area only.
 - **Community / 社区** — Share visibility, fish sightings, waves and up to three photos at a selected spot. Public reports can be flagged and authors can remove their own posts. Your trip and dive log stay on your device.
 - **Planner / 行程** — Select a date and time to compare seven days of hourly wind, waves, currents, tides and alerts. 选择日期与时段，自动更新简报和装备清单。 Check the date and area of each notice. 气量试算只供受训者复核输入。请勿用它决定实际折返、减压、紧急供气或是否入水。
@@ -59,3 +61,9 @@ Good first contributions include a licensed photo for a site using a reference i
 
 Each third-party asset keeps its own terms. See [photo credits](public/PHOTOS.md) and [sources](SOURCES.md). This repository does not grant a blanket license over the contents. Please contact the maintainer before redistribution or use beyond existing permissions.
 
+
+## Playback checks · 直播回归检查
+
+`npm test` checks the six official embed URLs, the five publisher-only links, default selection, photo ledger and marine-data behavior on push and pull request. To verify actual playback before and after a release, use Chrome and an optional local Playwright installation (`npm install --no-save --package-lock=false playwright`). Run `node tests/check-live.cjs` on the local server or pass the deployed site URL as an argument. The browser checks that video time advances. A failed check can also indicate an unavailable publisher or a network issue. Check the publisher link before changing a feed.
+
+发布前后分别运行浏览器测试，确认六个站内镜头实际播放。若上游停播或网络异常，先核对原站，保留其他可用的播放器和全部原站入口。

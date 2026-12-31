@@ -12,7 +12,7 @@
 ## Assets
 
 - [135 location, vessel, type and reference photographs](public/PHOTOS.md) with original source links, individual licenses, authors and transformations. The README preview uses the Shaw’s Cove image by Vanessa Kay, Crystal Cove and Salt Creek images. See their respective entries in the credits for authors, modifications and licenses.
-- [Species photos](public/PHOTOS.md) from Wikimedia Commons and iNaturalist are individually attributed. Remaining species link to CDFW profiles. External galleries and webcams retain their original rights.
+- [149 field guide photographs](public/PHOTOS.md) include iNaturalist observations, Wikimedia Commons files, NOAA plates and BOLD research specimens. Group entries show a named example. Each profile links to CDFW. Six webcams use the original publisher players and five open on the host site. External media stay with their rights holders.
 - [Leaflet](public/assets/leaflet-LICENSE.txt), [Lucide](public/assets/lucide-static-LICENSE.txt), [Manrope](public/assets/manrope-LICENSE.txt).
 
 ## Corrections · 纠错
