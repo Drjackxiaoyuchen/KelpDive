@@ -264,13 +264,10 @@ function referenceNav(){
 }
 function aboutPage(){
  return `<div class="wrap inside gAbout"><div class="rHead"><div><small>KELPDIVE / SOUTHERN CALIFORNIA</small><h1>${bi('关于与联系','About & contact')}</h1></div>${icon('waves',42)}</div>
- <section class="panel"><h2>${bi('源码公开，欢迎贡献','Public source, contributions welcome')}</h2>
- <p>${bi('我做 KelpDive，是想让南加州的潜友、冲浪者和钓友在出门前，能把水下能见度、风浪和岸边实报放在一起看。','I built KelpDive so divers, surfers and anglers in Southern California can check underwater visibility, sea conditions and local observations in one place before heading out.')}</p>
- <p>${bi('我会持续维护海况数据，更新潜点、入口和停车信息。你可以在社区发一条实报，在 GitHub 提交纠错，或一起改进代码。','I’ll keep the marine feeds working and update site, access and parking details. Share a report, flag an error on GitHub or contribute code.')}</p>
+ <section class="panel"><h2>${bi('永久免费，欢迎一起开发','Free forever. Come build it with me.')}</h2>
+ <p>${bi('我做 KelpDive，纯粹是因为喜欢潜水。每次出发前，我都想知道水下能看多远、岸边浪有多大、刚上岸的潜友看到了什么。于是，我把这些信息放在了一起。','I built KelpDive for the love of diving. Before heading out, I always want to know how far I’ll be able to see underwater, how big the waves are at the beach and what other divers just saw. So I put it all in one place.')}</p>
+ <p>${bi('我会持续更新和维护 KelpDive，从海况数据到潜点入口和停车信息。项目源码公开，欢迎大家在 GitHub 上一起开发，也欢迎在社区分享现场观察、帮忙纠错。','I’ll keep KelpDive up to date, from marine forecasts to dive site access and parking details. The source code is public. Join me on GitHub, report a correction or share what you saw in the water.')}</p>
  <div class="links"><button data-go="community" class="primary">${bi('发布现场观察','Share an observation')}</button>${link(guideBase,'GitHub')} ${link(guideBase+'/issues/new',bi('反馈与纠错','Report an issue'))}</div></section>
- <section class="panel kdAboutSupport"><h2>${bi('支持持续维护','Support ongoing maintenance')}</h2>
- <p>${bi('KelpDive 免费使用。将来如果你愿意支持网站的运行和维护，可以自愿赞助。所有人都能使用同样的功能。','KelpDive is free to use. Optional contributions will help cover hosting and maintenance. Everyone has access to the same tools.')}</p>
- <small>${bi('暂未开放收款。请勿向个人账户转账。','Sponsorships are not open yet. Please don’t send money to personal accounts.')}</small></section>
  <section class="panel rednoteCard">
  <div><small>${bi('小红书 · 联系站长','REDNOTE · CONTACT THE CREATOR')}</small>
  <h2>崽崽的虎虎</h2>

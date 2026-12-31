@@ -25,9 +25,6 @@ body.kdLanding{padding:0;background:#021727;color:white}
 .kdIntro .kdEnter:hover{background:white;text-decoration:none;transform:translateY(-2px)}
 .kdBottom span{color:#cef2f0;font-size:12px;letter-spacing:.15em;gap:17px}
 .kdBottom i{width:38px;height:1px;background:currentColor}
-.kdAboutSupport{background:#073749;color:white}
-.gAbout .kdAboutSupport :is(h2,p){color:white}
-.kdAboutSupport small{font-size:13px;color:#9ee4d7}
 @media(max-aspect-ratio:1/1){
  .kdIntro{padding:3.8vh 6.5vw max(22px,env(safe-area-inset-bottom),3vh)}
  .kdIntro:after{background:linear-gradient(#00172777,transparent 15%,transparent 29%,#01172d30 47%,#001424af 83%)}
