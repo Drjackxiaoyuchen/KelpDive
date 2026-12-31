@@ -9,11 +9,13 @@ const gAccess=a=>GUIDE_ACCESS[a.id]||GUIDE_PORTS[a.id]||{};
 const gPoint=a=>{const p=gAccess(a);return gSite(a)||(num(p.lat)&&num(p.lon)?p:null)};
 const gRegion=a=>a.reg||a.county?.toLowerCase()||'unknown';
 const gPlace=a=>gSite(a)?.city||guidePicks[a.id]||(/Palos Verdes/.test(a.name)?'Palos Verdes':zones[gRegion(a)])||bi('区域待核实','Area unverified');
-function guidePicture(a){
+function guidePicture(a,detail=false){
  const exact=GUIDE_PHOTOS.find(p=>p.ids.includes(a.id));
  if(exact)return {pic:exact,exact:true};
  const entry=GUIDE_PHOTOS.find(p=>p.entryIds?.includes(a.id));
  if(entry)return {pic:entry,exact:false};
+ const port=GUIDE_PHOTOS.find(p=>p.portIds?.includes(a.id));
+ if(port&&(detail||port.portIds.length===1))return {pic:port,exact:false};
  const specific=GUIDE_PHOTOS.find(p=>p.referenceIds?.includes(a.id));
  if(specific)return {pic:specific,exact:false};
  const type=a.access!=='boat'?null:a.wreck?/(P-38|F4U|F6F|F8F|Aircraft|Skyraider|Cessna|Helldiver|TBF|PBM|F-4|TBM|SBD)/.test(a.name)?'airwreck-':'wreck-':'reef-';
@@ -22,9 +24,9 @@ function guidePicture(a){
  return {pic:group[Math.max(0,ATLAS.indexOf(a))%group.length],exact:false};
 }
 function gImg(a,full=false){
- const {pic:p,exact}=guidePicture(a);
+ const {pic:p,exact}=guidePicture(a,full);
  if(!p)return '';
- const label=p.entryIds?.includes(a.id)?bi('入口航拍','Access aerial'):p.aerial&&exact?bi('地点航拍','Site aerial'):p.archive&&exact?bi('历史照片','Archive'):exact?bi('地点照片','Site photo'):bi('参考图','Reference');
+ const label=p.portIds?.includes(a.id)?bi('参考登船港航拍','Example departure port'):p.entryIds?.includes(a.id)?bi('入口航拍','Access aerial'):p.aerial&&exact?bi('地点航拍','Site aerial'):p.archive&&exact?bi('历史照片','Archive'):exact?bi('地点照片','Site photo'):bi('参考图','Reference');
  const cover=`<img loading="${full?'eager':'lazy'}" src="${esc(p.file)}" alt="${esc(label+' · '+p.title)}"><span class="gLabel">${icon('camera',13)} ${label}${exact||p.aerial?'':' · '+esc(p.title)}</span>`;
  return full?`<figure class="gFigure"><div class="gCover">${cover}</div><figcaption>${link(p.url,esc(p.title))} · ${esc(p.credit)} · ${bi("已缩放为 WebP，显示时可能裁切",esc(p.modification||""))} · ${link(p.licenseUrl,esc(p.license))}</figcaption></figure>`:`<button class="gCover" data-atlas="${a.id}" aria-label="${esc(a.name)}">${cover}</button>`
 }
@@ -81,7 +83,7 @@ function gReal(a,full=false){
 }
 function gExtraPhoto(a){
  const p=GUIDE_PHOTOS.find(p=>p.entryIds?.includes(a.id)||p.portIds?.includes(a.id));
- if(!p||p===guidePicture(a).pic)return '';
+ if(!p||p===guidePicture(a,true).pic)return '';
  return `<figure class="gFigure"><div class="gCover"><img loading="lazy" src="${esc(p.file)}" alt="${esc(p.title)}"><span class="gLabel">${p.portIds?bi('参考港航拍','Example port'):bi('入口航拍','Access aerial')}</span></div><figcaption>${link(p.url,esc(p.title))} · ${esc(p.credit)} · ${link(p.licenseUrl,esc(p.license))}</figcaption></figure>`
 }
 function gCard(a){

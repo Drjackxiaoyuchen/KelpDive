@@ -71,7 +71,7 @@ function evaluateWindow(pack,when,at){
  if(level==='stop'&&(same||gAccess(a).closure||a.access==='view'||cache.parks?.[a.id]?.closed))hold.push(label+' · '+note);
  if(same&&level==='unknown')review.push(label);
  if(!r||!pDays().includes(when)||!isFresh(d?.time,.5)){
-  review.push(bi('这个时段没有唯一可用的逐时预报，请在七天内另选时间。','No unambiguous hourly forecast. Choose another time within seven days.'));
+  review.push(!d||!d.weather&&!d.marine?bi('暂时取不到风浪预报，请检查网络或稍后刷新。','Forecast unavailable. Check your connection or refresh later.'):bi('这个时段缺少有效的逐时预报，请在七天内另选时间。','No valid hourly forecast. Choose another time within seven days.'));
   return {status:hold.length?'stop':'wait',reasons:hold.concat(review)}
  }
  const begin=r.ms+Number(at.slice(3))*60000,end=begin+7200000;
