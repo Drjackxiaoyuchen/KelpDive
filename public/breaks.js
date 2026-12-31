@@ -1,0 +1,11 @@
+window.BREAKS = [
+{"id":"doheny","name":"Doheny","city":"Dana Point","county":"OC","lat":33.462,"lon":-117.688,"style":"长板 · 北段","note":"从北段日用区观察排队与浪线，南段为露营区。注意 San Juan Creek 入海口，雨后先查县水质。","url":"https://parks.ca.gov/?page_id=645"},
+{"id":"thalia","name":"Thalia Street","city":"Laguna Beach","county":"OC","lat":33.535,"lon":-117.778,"style":"岩礁 · 分区","note":"冲浪在南端冲浪旗以南。塔北沙槽在大浪时有强离岸流，留意浅礁与救生员分区。","url":"https://www.lagunabeachcity.net/Home/Components/FacilityDirectory/FacilityDirectory/69/319"},
+{"id":"sanc","name":"San Clemente Pier","city":"San Clemente","county":"OC","lat":33.4195,"lon":-117.6194,"style":"码头 · 看旗","note":"先确认当日分区和旗色，再比较码头两边的浪组。浪推向桩基时离开该区域。","url":"https://www.sanclemente.gov/322/Beach-Camera-Live-Weather-Links"},
+{"id":"sanonofre","name":"San Onofre","city":"San Clemente","county":"SD","lat":33.373,"lon":-117.565,"style":"长板 · 礁底","note":"选择 Surf Beach 时先查公园的入口、停车和临时管制。Trestles 是另一段海岸，留意步行距离及返程时间。","url":"https://www.parks.ca.gov/?page_id=647"},
+{"id":"hbpier","name":"Huntington Pier","city":"Huntington Beach","county":"OC","lat":33.655,"lon":-118.003,"style":"码头 · 进阶","note":"码头两侧适合有经验的冲浪者观察。先找沿岸漂移方向，远离桩基，并给其他人留出空间。","url":"https://www.surfcityusa.com/blog/stories/post/6-ways-to-get-out-on-the-water-in-huntington-beach/"},
+{"id":"hbstate","name":"Huntington State","city":"Huntington Beach","county":"OC","lat":33.635,"lon":-117.973,"style":"沙滩 · 开放岸线","note":"长开放沙滩，沙洲会移动。确认当天游泳与冲浪分区，核对附近河口水质。","url":"https://www.surfcityusa.com/things-to-do/beaches/huntington-state-beach/"},
+{"id":"newportpier","name":"Newport Pier","city":"Newport Beach","county":"OC","lat":33.6069,"lon":-117.929,"style":"沙滩 · 码头","note":"先向救生员核实黑球旗及板类限制。沙洲、堤岸和码头附近的水流变化快，避开桩基。","url":"https://newportbeachca.gov/government/departments/fire-department/marine-operations-division"},
+{"id":"manhattan","name":"Manhattan Beach","city":"Manhattan Beach","county":"LA","lat":33.884,"lon":-118.414,"style":"沙滩 · 沙洲","note":"码头将海滩分成南北两段。各段沙洲不同，先看整组浪和离岸流，核对救生员分区。","url":"https://beaches.lacounty.gov/manhattan-beach/"},
+{"id":"ljshore","name":"La Jolla Shores","city":"San Diego","county":"SD","lat":32.86,"lon":-117.257,"style":"沙滩 · 多用途","note":"核实当天冲浪分界，避开游泳、潜水及船艇通道。北侧与海湾内的浪况可能差异很大。","url":"https://www.sandiego.gov/lifeguards/beaches/shores"}
+];

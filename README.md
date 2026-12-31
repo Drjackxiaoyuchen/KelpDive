@@ -1,0 +1,45 @@
+# KelpDive · 南加潜水与海岸指南
+
+[Open KelpDive · 打开网站](https://kelpdive-socal.jackchen38652.chatgpt.site/)  ·  [Explore spots · 潜点](https://kelpdive-socal.jackchen38652.chatgpt.site/#map)  ·  [Community · 实报](https://kelpdive-socal.jackchen38652.chatgpt.site/#community)  ·  [Contribute · 参与](CONTRIBUTING.md)
+
+KelpDive helps divers, surfers and anglers around Southern California compare coastal forecasts, plan access and share observations. Switch between English and 中文, or between metric and US units, in the header.
+
+以南加州海岸为中心的双语工具，可查风浪、潮汐、表层洋流、出入口、停车、潜店和采捕限制。目录也收录部分加州中部与墨西哥水域。欢迎一起补充实地资料与程序。
+
+![KelpDive field guide preview · 页面示例](docs/preview.jpg)
+
+## Explore · 功能
+
+- **Ocean / 海况** — Animated HF radar surface currents with a labeled model fallback. Buoys, wind, waves, tides, surf forecasts and regional notices carry separate times and units.
+- **Spots / 地点** — 110 guide entries, including offshore wrecks and historical search areas. Photographs are marked as site, reference or archival images. A map without a pin shows an area only.
+- **Community / 社区** — Share visibility, fish sightings, waves and up to three photos at a selected spot. Public reports can be flagged and authors can remove their own posts. Your trip and dive log stay on your device.
+- **Planner / 行程** — Compare your arrival hour with available forecast data. Check the date and area of each notice. 气量试算只供受训者复核输入。请勿用它决定实际折返、减压、紧急供气或是否入水。
+- **Local services / 周边服务** — 13 shops with service details and direct links. Hours are scheduled hours. Parking notes and historical demand are separate from live availability.
+
+## Run locally · 本地开发
+
+Use Node.js 22.13+ and npm. No cloud account is needed for the local preview. Run these from the project directory.
+
+```sh
+npm ci
+npm run db:init
+npm test
+npm run dev
+```
+
+Open [the local guide](http://127.0.0.1:8796/#map). Weather, map tiles, external services and cameras require network access. If you are offline, you can still inspect the catalog and edit the guide.
+
+本仓库使用本地 Worker、SQLite 和对象存储模拟环境。本地开发共用一个模拟发布者，测试照片和帖子只会写进本机的 `.wrangler/`。**不要对外暴露本地服务。** 线上版使用单独的身份验证与托管绑定，仓库不含生产密钥、账号数据、社区帖子或照片。修改本地文件或提交 PR 不会更新线上网站。
+
+The public development adapter in `local.ts` is loopback-only and uses one simulated author. It is unsuitable for deployment. Before hosting an independent instance, implement trusted authentication, access controls and storage bindings. The hosted edition uses a separate sign-in adapter. Never copy real community data into a fixture.
+
+## Contribute · 贡献
+
+Good first contributions include a licensed photo for a site using a reference image, an official parking fee update, a better bilingual name, or a test for stale marine data. [Report a correction](https://github.com/Drjackxiaoyuchen/KelpDive/issues/new/choose) or submit a pull request. See [the guide](CONTRIBUTING.md) and [data credits](SOURCES.md).
+
+**Safety / 安全** · Observations can be stale and forecasts can miss local conditions. The guide cannot clear a dive, certify an entry, provide navigation or authorize fishing. Check [local weather alerts](https://www.weather.gov/), posted closures, lifeguards, qualified operators and [CDFW](https://wildlife.ca.gov/OceanSportfishMap). 预警缺失不表示安全。出行前核对水质、关闭范围、潜伴、训练和应急安排。
+
+## Permissions · 使用范围
+
+Each third-party asset keeps its own terms. See [photo credits](public/PHOTOS.md) and [sources](SOURCES.md). This repository does not grant a blanket license over the contents. Please contact the maintainer before redistribution or use beyond existing permissions.
+

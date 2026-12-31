@@ -1,0 +1,102 @@
+body{--ink:#102b40;--teal:#007f83;--bg:#f2f5f7;font-variant-numeric:tabular-nums}
+.wrap{width:min(1340px,92%)}.bar{height:68px}.logo{font-size:25px}.logo img{width:36px}
+.bar nav{gap:clamp(13px,2.05vw,35px)}.bar nav a{font-size:14px}.bar nav a svg{display:none}
+.bar .tools{gap:14px}.bar .primary{border-radius:8px}.units button{padding:5px 10px}
+#oceanStage{position:relative;height:clamp(490px,59vh,770px);overflow:hidden;background:#082541;color:#eff8ff;isolation:isolate}
+#oceanStage.wide{position:fixed;inset:0;height:100dvh;z-index:2000}
+body:has(#oceanStage.wide){overflow:hidden}
+#oceanMap{position:absolute;inset:0;background:#06203a;z-index:0;cursor:crosshair;font-family:inherit}
+.flowCanvas{position:absolute;inset:0;z-index:405;pointer-events:none}
+.scope{position:relative;height:100%;max-width:1750px;width:94%;margin:auto;pointer-events:none}
+.glass{border:1px solid #b8f3ff33;background:rgba(5,27,48,.88);box-shadow:0 9px 30px #0002,inset 0 1px #fff1;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:14px;pointer-events:auto;position:absolute}
+.glass button:hover{color:#75f2d3}
+.station{top:28px;left:0;width:322px;padding:19px 21px 0}.stationName,.locator,.readcap,.readbig,.stationButtons,.mapbar,.playing,.siteWeather,.quick,.scaleFlow>div,.scaleFlow small,#radarTime,.bearing,.safetyLinks{display:flex;align-items:center;justify-content:space-between}
+.locator,.stationSub,.readcap,.distRead{font-size:12px;color:#b7cbd8}.locator{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.locator button{color:#78ead9;font-weight:700}.locator span{border-left:1px solid #fff3;padding-left:10px}.stationName{margin-top:8px;gap:5px}
+.stationName>button:first-child{font-size:26px;letter-spacing:-.85px;font-weight:750;line-height:1.25;text-align:left}
+.stationName .heart{width:31px;color:#e4f2fa;height:32px}.stationName .heart:hover{background:#fff1}
+.stationSub{margin-top:4px;font-size:13px}
+#reading{border-block:1px solid #bbd6f02e;margin-top:16px;padding:16px 0;color:#c6dbe5;font-size:13px}
+.readcap button{color:#e3f6fc}.readbig{font-size:14px;line-height:1.2;margin:7px 0;color:#d5ebf6}
+.readbig strong{font-size:34px;color:#68f2d4;font-weight:700;letter-spacing:-1.3px}
+.readbig small{color:#9fb7c6;font-size:12px;margin-left:5px}
+.bearing{font-size:14px;gap:6px}.bearing i{display:grid;place-items:center;color:#65efd2}
+.stationButtons button{padding:14px 0;flex:1;font-size:13px;color:#e4f7ff}.stationButtons button+button{color:#7fead6}
+.stationButtons:after{content:"";position:absolute;bottom:16px;left:50%;height:16px;width:1px;background:#a7dbe038}
+.mapbar{top:28px;right:0;padding:4px;border-radius:11px;gap:2px}
+.mapbar button{padding:8px 14px;font-size:13px;gap:6px;border-radius:7px;color:#b4c6d4}
+.mapbar button[aria-pressed=true]{background:#164757;color:#7df7df}
+.maptools{top:50%;right:0;transform:translateY(-50%);display:grid;padding:3px 6px;gap:1px;border-radius:12px}
+.maptools button{width:34px;height:40px}.maptools button+button{border-top:1px solid #fff2}
+.geoMark{border:none;background:none;white-space:nowrap}
+.geoMark>span,.myPos i,.geoMark button,.radPoint>div{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.geoMark>span{font-size:12.5px;color:#e6f3fa;font-weight:600;letter-spacing:.1px;text-shadow:0 1px 3px #03182b,0 0 6px #03182b,0 0 2px #021a30;pointer-events:none}
+.geoMark.selectedSite>span,.geoMark.myPos>span{transform:translate(22px,-50%);font-size:13px;font-weight:750;color:#fff}
+.geoMark.myPos>span{transform:translate(14px,-50%);color:#cbe5ff;font-size:12px}
+.myPos i,.spotPin button{width:13px;height:13px;border:2px solid #fff;border-radius:50%;background:#32c9bf;box-shadow:0 0 0 5px #083d5260,0 3px 7px #002b4a70}
+.spotPin button:hover{width:18px;height:18px}
+.myPos i{background:#3a8cff;box-shadow:0 0 0 7px #478dff56}
+.selectedSite button,.radPoint>div,.shopPin button{background:#fff;color:#0a4960;border:2px solid #fff;border-radius:50%;width:30px;height:30px;box-shadow:0 0 0 6px #52ffcc48,0 1px 8px #081526}
+.shopPin button{width:25px;height:25px;background:#efba65;color:#1d293c;border:1px solid #fff;box-shadow:0 2px 6px #0228}
+.radPoint>div{background:#062d47de;color:#67f6e0;border:1px solid #aaf7ed;display:grid;place-items:center;box-shadow:0 0 0 7px #68f9ec30,0 0 0 16px #68f9ec15}
+.radPoint i{display:grid}
+#radarTime{bottom:22px;left:0;right:0;min-height:78px;padding:13px 22px;gap:40px}
+#radarTime:empty{display:none}.playing{gap:13px;flex:none}.playing strong{font-size:15px;white-space:nowrap;display:block}
+.playing small{color:#a3c0d1;font-size:11.5px;display:block}
+.play{border-radius:50%;background:#5ae1c8;color:#053246;width:38px;height:38px}.play:hover{background:#cdfcf5;color:#052237!important}
+.play svg{fill:currentColor}
+.scrub{flex:1;min-width:100px;margin-top:1px}.scrub input{width:100%;margin:0;cursor:pointer;appearance:none;height:5px;border-radius:4px;background:linear-gradient(to right,#54d8cc var(--progress),#456074 var(--progress));display:block;accent-color:#72f2e1}
+.scrub input::-webkit-slider-thumb{appearance:none;border-radius:50%;height:15px;width:15px;background:#fff;border:3px solid #36cec2;box-shadow:0 0 0 4px #42e4cf35}
+.scrub>div{position:relative;height:18px;margin-top:9px}
+.scrub button{font-size:11px;color:#c0d5e0;position:absolute;transform:translateX(-50%)}
+.scaleFlow{width:162px}.scaleFlow i{display:block;height:5px;margin:5px 0 2px;border-radius:4px;background:linear-gradient(to right,#509dde,#5abcff,#33e5ee,#3ff7cf,#a6f9a0,#ffdb65,#ff9664)}.scaleFlow>div{font-size:11.5px}.scaleFlow small{font-size:10px;color:#b1c8d8}
+.dashboard{margin-top:0}.siteWeather{padding:23px 0 17px;gap:12px;flex-wrap:wrap}.siteWeather h2{font-size:24px;letter-spacing:-.6px}.siteWeather h2 span{color:#5c7283;letter-spacing:0;font-size:15px;font-weight:550;border-left:1px solid #c4d5de;line-height:1.15;padding-left:14px;margin-left:6px}
+.quick,.safetyLinks{gap:12px;font-size:13px}.quick button{font-size:13px;background:white;color:#1d465b;border:1px solid #dae6ec;padding:8px 13px;border-radius:8px;font-weight:600}
+.quick .primary{background:var(--teal);color:white}.quick .hot{background:#fff2e7;color:#ae4a11;border-color:#f2d3bc}
+.stats{padding:20px 0;border:1px solid #e3ebef;box-shadow:0 2px 6px #16364905}
+.stat strong{font-size:29px}.stat{gap:3px}.panel{border-radius:14px}.safetyLinks{justify-content:flex-start;flex-wrap:wrap;padding:0 0 25px;gap:14px 26px}
+#hourlyPane{margin-top:22px}
+.waiting{opacity:.6}
+@media(max-width:1060px){.bar nav{gap:15px}.bar nav a{font-size:13px}.bar .tools{gap:9px}.bar .primary{font-size:13px;padding:9px}.bar .units button{font-size:12px;padding:4px 6px}}
+@media(max-width:940px){.bar{height:auto}.bar nav{gap:4vw}.station{width:274px;padding:15px 15px 0}.stationName>button:first-child{font-size:22px}.readbig small{display:none}#radarTime{gap:28px;padding:12px 15px}.scaleFlow{width:114px}.siteWeather h2{font-size:20px}.siteWeather h2 span{font-size:13px}.quick{gap:6px}}
+@media(max-width:700px){
+.bar nav{justify-content:space-between;gap:14px;overflow-x:auto;scrollbar-width:none}.bar nav a{font-size:13px;flex:none}
+.bar .primary{font-size:12px}.logo{font-size:21px}.logo img{width:29px}
+#oceanStage{height:clamp(548px,74svh,720px)}.scope{width:94%}
+.station{top:12px;width:100%;padding:11px 13px 12px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:5px 10px}
+.locator{font-size:10.5px;gap:5px}.locator button{gap:3px}.locator span{padding-left:5px}
+.stationName{margin:0;justify-content:flex-start;grid-row:2;gap:2px}.stationName .heart{display:none}.stationName>button:first-child{font-size:19px;letter-spacing:-.4px;gap:5px}
+.stationSub,.stationButtons,.readcap span,.distRead svg{display:none}
+#reading{grid-column:2;grid-row:1/3;margin:0;border:0;border-left:1px solid #fff2;padding:0 0 0 12px;min-width:121px;display:flex;flex-direction:column;justify-content:center}
+.readcap,.distRead{font-size:10px;justify-content:flex-start}.readbig{margin:2px 0;gap:4px;font-size:10px}.readbig strong{font-size:20px;letter-spacing:0}.bearing{font-size:10px;gap:2px}.bearing svg{width:14px;height:14px}
+.mapbar{top:auto;bottom:100px;left:0;right:auto}.mapbar button{padding:5px 8px;font-size:11.5px;gap:4px}.mapbar svg{width:13px}
+.maptools{top:49%;padding:2px 4px}.maptools button{width:30px;height:35px}.maptools svg{width:17px}
+#radarTime{bottom:12px;padding:10px 11px;gap:16px;min-height:72px;flex-wrap:wrap}
+.playing{gap:6px}.playing strong{font-size:11px}.playing small{font-size:9px}.play{width:29px;height:29px}.play svg{width:12px;height:12px}.scrub{margin:7px 7px 0 0}.scrub button{font-size:9px}
+.scaleFlow{position:absolute;right:0;bottom:88px;width:108px;border-radius:8px;padding:4px 8px;background:#031728d9}.scaleFlow i{margin:1px 0;height:4px}.scaleFlow small,.scaleFlow>div{font-size:9px}
+.geoMark>span{font-size:11px}.geoMark.myPos>span,.geoMark.selectedSite>span{font-size:10.5px}.siteWeather{padding:16px 0 12px;gap:9px}.siteWeather h2{font-size:20px}
+.quick{width:100%;justify-content:space-between}.quick button{font-size:12px;padding:7px 9px;gap:5px}.stat strong{font-size:23px}
+}
+@media(max-width:370px){.mapbar button{padding:5px}.mapbar{gap:0}.quick button{padding:6px}.scaleFlow{width:97px}.bar nav{gap:10px}.bar nav a{font-size:12px}.stationName>button:first-child{font-size:16px}.station{gap:4px}.locator span{display:none}.scrub button:nth-child(2n){display:none}}
+body .inside{padding-top:33px}.pageHeading h1{font-size:30px}.pageHeading h1 small{letter-spacing:1px;font-weight:700;color:var(--teal);padding-left:10px}
+.filters,.tripGrid,.checks,.formgrid{display:grid;gap:16px}
+.filters{grid-template-columns:2fr repeat(5,1fr) auto auto;gap:10px;padding:18px}
+.filters input,.filters select,.trip input:not([type=checkbox]),.trip textarea,.trip select{border:1px solid #d8e3e9;width:100%;min-width:0;border-radius:8px;background:#f9fbfc;color:#1d435b;padding:9px;font:inherit;font-size:14px}
+.filters input{background:white}.filters button{font-size:14px;padding:0 5px}.filters .text{white-space:nowrap}.atlasCard{display:flex;flex-direction:column;min-height:235px;padding:18px 24px 22px;gap:6px}
+.atlasCard .panelHead{margin-top:-4px}.atlasCard h2 button{text-align:left;font-weight:750;font-size:19px}.atlasCard .links{margin-top:auto}.atlasCard p{margin:2px 0 13px}.cardInfo{color:#00787b;font-weight:600;font-size:13px}.atlasCard button:hover{color:var(--teal)}
+.more{display:flex;margin:22px auto}
+.tripGrid{grid-template-columns:minmax(300px,1fr) 2fr;align-items:start;gap:20px}
+.formgrid,.checks{grid-template-columns:1fr 1fr;gap:12px}
+.tripSettings h2{margin:12px 0}.tripSettings h2:first-child{margin:0 0 17px}.formgrid label{font-size:13px;color:#587182;min-width:0}
+.formgrid input,.formgrid select{display:block;margin-top:5px}.trip .note{margin:16px 0 22px}
+.checks{gap:16px 24px}.checks h4{margin-top:4px;margin-bottom:9px;color:#0e6470}
+.checks label{display:flex;gap:9px;cursor:pointer;font-size:13px;line-height:1.6;padding:6px 0}
+.packing input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;flex:none;margin:2px 0}
+.checks label:has(input:checked){color:#68808e;text-decoration:line-through}.packing pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.trip .callout{font-size:13px}.trip textarea{margin-top:17px;min-height:90px}.blocker{color:#a63d15;background:#fff0e3;padding:12px;border-radius:9px}
+.trip .links button:disabled{opacity:.4;cursor:not-allowed}#count{white-space:nowrap;color:var(--teal)}
+@media(max-width:1200px){.filters{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:940px){.tripGrid{grid-template-columns:1fr}.formgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.formgrid,.filters{grid-template-columns:1fr 1fr}.checks{grid-template-columns:1fr}.atlasCard{min-height:0}.filters button{padding:6px 0}.pageHeading h1{font-size:25px}.bar nav{position:fixed;bottom:0;left:0;right:0;height:auto;gap:0;padding:7px 2px max(8px,env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 8px #0325371a;border-top:1px solid #dfe9ec;z-index:3000}.bar nav a{display:flex;flex-direction:column;letter-spacing:-.2px;font-size:10.5px;height:45px;align-items:center;justify-content:center;gap:4px;flex:1}.bar nav a.active:after{display:none}.bar nav a svg{display:block;width:20px;height:20px}.bar{padding:12px 0}body{padding-bottom:64px}.bar nav a.active{font-weight:750}.geoMark.myPos>span{transform:translate(-80%,-160%)}.tripGrid{gap:12px}.trip .links{gap:10px}.trip .panelHead{gap:10px}}
+@media(max-width:355px){.bar nav a{font-size:9.5px}.bar nav a svg{width:18px}}
+@media print{header,footer,.tripSettings,.noPrint,.pageHeading .links{display:none!important}.tripGrid{display:block}.packing{padding:0!important;border:none;box-shadow:none}.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks label{font-size:10px;padding:3px 0}.tripGrid p{font-size:11px}.trip textarea{min-height:42px}body{background:white}.wrap{width:100%}.callout{padding:5px}.tripGrid input[type=checkbox]{height:12px;width:12px}.trip pre{font:11px sans-serif}.trip .pageHeading{margin:0 0 12px}}

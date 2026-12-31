@@ -1,0 +1,54 @@
+.capBar{display:flex;align-items:center;gap:7px;margin-bottom:14px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:thin;scrollbar-color:#cedce3 transparent}
+.capBar button{border-radius:30px;flex:1 0 auto;background:#fff;gap:6px;padding:11px 14px;white-space:nowrap;font-size:14px;color:#42617a;border:1px solid #dae5eb;font-weight:650}
+.capBar button[aria-pressed="true"]{background:#0b495e;color:white;border-color:#0b495e}
+.capBar button[aria-pressed="true"] svg{color:#72f1d4}
+.capBar button:hover{border-color:#108784}
+.capBrief{margin-top:14px;background:#0e354b;color:#fff;border-radius:15px;padding:20px 24px}
+.capIntro{display:flex;align-items:center;gap:16px}
+.capIntro>span{width:42px;height:42px;display:grid;place-items:center;background:#164b61;color:#65f0d6;border-radius:50%;flex:none}
+.capIntro b{font-size:16px;letter-spacing:.01em}
+.capIntro p,.capHint{margin:2px 0 0;color:#cae0ec;font-size:14px;line-height:1.75}
+.capHint{font-size:13px;padding-top:10px;margin:10px 0 0;border-top:1px solid #335468}
+.capIntro button{white-space:nowrap;margin-left:auto;color:#8ff6e5;font-size:14px;font-weight:650;gap:6px;border-radius:8px;padding:9px 12px;background:#20536a}
+.capIntro button:hover{background:#236982}
+.capBrief a{color:#89f3dc}
+.capPorts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.capPorts article{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:15px 17px;border-radius:11px;background:#19455b}
+.capPorts .text,.capPorts span{color:#deedf4;font-weight:500;font-size:13px;text-align:left}
+.capPorts .text:hover{color:#fff;text-decoration:underline}
+.capPorts small{color:#a8cbda;font-size:12px;letter-spacing:.02em}
+.capPorts b{font-size:17px;line-height:1.35;letter-spacing:-.02em}
+.capPorts .links{margin-top:auto;padding-top:8px;gap:12px}
+.capPorts .links a,.capHint a{font-size:13px}
+.capResult{margin:21px 3px 13px;display:flex;gap:15px;align-items:center;color:#597186;font-size:13px}
+.capResult b{color:#113b51;font-size:16px;flex:none}
+.capEmpty{padding:30px;text-align:center;background:#fff;border-radius:14px}
+.capChips{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.capChips span,.capTag{display:inline-flex;align-items:center;line-height:1.5;color:#41657b;font-size:12px;padding:4px 8px;background:#edf3f7;border-radius:6px;letter-spacing:.01em;font-weight:650}
+.capTag.cap-closed{background:#fff0ea;color:#a13f20}
+.capTag.cap-limited{background:#fff3d8;color:#80500d}
+.capTag.cap-mixed{background:#eeeefa;color:#4e507c}
+.atlasCard .capViz{justify-content:flex-start;gap:7px;font-size:13px;color:#47657c;text-align:left;padding:6px 0 11px;border-bottom:1px solid #edf2f5;margin:auto 0 5px}
+.atlasCard .capViz svg:last-child{margin-left:auto}
+.atlasCard .capViz+.links{margin-top:1px}
+.atlasCard h2{overflow-wrap:anywhere}
+.atlasCard h2 button{line-height:1.35}
+.capFilters input[type=search]{max-width:100%}
+@media(max-width:1080px){.capPorts{grid-template-columns:repeat(2,minmax(0,1fr))}.capBar button{font-size:13px}}
+@media(max-width:700px){
+.capBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+.capBar button{font-size:13px;padding:9px 1px;gap:5px;border-radius:10px}
+.capFilters{padding:13px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.capFilters select,.capFilters input{padding:8px;font-size:13px}
+.capBrief{padding:16px}
+.capIntro{flex-wrap:wrap;gap:8px}
+.capIntro>span{display:none}
+.capIntro b{font-size:15px}
+.capIntro p,.capHint{font-size:13px}
+.capIntro button{margin:0;padding:6px 10px;font-size:13px}
+.capResult{margin:17px 1px 10px;gap:4px;display:block}.capResult span{display:block;font-size:12px}
+.capPorts{grid-template-columns:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:9px;scrollbar-width:thin;scrollbar-color:#497789 transparent}
+.capPorts article{flex:0 0 min(92%,248px);scroll-snap-align:start}
+}
+@media(max-width:350px){.capBar button{font-size:12px}.capBar button svg{width:14px}}
+@media print{.capViz,.capBar,.capFilters{display:none}}

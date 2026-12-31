@@ -1,0 +1,13 @@
+{
+  "name":"kelpdive",
+  "private":true,
+  "version":"5.0.0",
+  "type":"module",
+  "engines":{"node":">=22.13"},
+  "scripts":{
+    "dev":"wrangler dev --local --ip 127.0.0.1 --port 8796",
+    "db:init":"wrangler d1 migrations apply DB --local",
+    "test":"node --test tests/*.test.mjs"
+  },
+  "devDependencies":{"wrangler":"4.92.0"}
+}

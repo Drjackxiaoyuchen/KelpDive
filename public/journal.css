@@ -1,0 +1,37 @@
+.jl-intro,.jl-summary,.jl-actions,.jl-tools,.jl-top,.jl-picker,.jl-tags,.jl-keep,.jl-detail span{display:flex;align-items:center;gap:12px}
+.jl-intro,.jl-tools,.jl-top{justify-content:space-between;flex-wrap:wrap}
+.jl-intro{gap:22px}.jl-summary{gap:clamp(18px,4vw,60px)}
+.jl-summary strong{display:block;font-size:clamp(18px,2.2vw,27px);font-weight:750;letter-spacing:-.6px}
+.jl-actions{gap:15px}.jl-secondary,.jl-picker{border:1px solid var(--line);border-radius:10px;background:white}
+.jl-secondary{padding:10px 15px;font-size:14px;font-weight:650;color:var(--teal)}
+.jl button:disabled{cursor:default;opacity:.45}
+.jl-tools{margin:22px 0 16px}.jl-picker{gap:0;padding:3px}.jl-picker button{padding:8px}
+.jl-picker input,.jl-form :is(input:not([type=checkbox]),select,textarea){font:inherit;color:var(--ink);background:#fff;border:1px solid #ccdae0;padding:9px 10px;border-radius:9px;min-width:0;max-width:100%;font-size:14px}
+.jl-picker input{padding:4px;border:none}.jl-picker button:hover,.jl-actions button:not(.primary):hover{color:var(--teal)}
+.jl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.jl-card{overflow-wrap:anywhere}.jl-card h2{margin-top:4px}.jl-top>div:first-child{flex:1;min-width:0}
+.jl-card .jl-actions{color:var(--gray);font-size:13px;gap:12px}.jl-card .jl-actions button{padding:6px 0}
+.jl-tags{margin:13px 0;gap:6px;flex-wrap:wrap}.jl-tags span{color:var(--teal);background:var(--light);border-radius:6px;font-size:12px;padding:3px 9px}
+.jl-card dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:13px 0;border-block:1px solid var(--line);gap:10px;margin:16px 0}
+.jl-card dt{font-size:12px;color:var(--gray)}.jl-card dd{margin:3px 0;font-size:16px;font-weight:700}
+.jl-detail{display:grid;grid-template-columns:90px 1fr;font-size:14px;gap:6px;align-items:start;padding:5px 0}
+.jl-detail span{color:var(--gray);gap:7px}.jl-detail div{white-space:pre-wrap;min-width:0}
+.jl-blank{display:flex;flex-direction:column;align-items:center;text-align:center;padding:55px 18px}.jl-blank>svg{color:var(--teal);margin:10px 0 14px}
+.jl-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:end}
+.jl-wide{grid-column:1/-1}
+.jl-form label{font-size:13px;font-weight:600;min-width:0}
+.jl-form :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;margin-top:5px;font-weight:500;min-height:41px}
+.jl-form textarea{resize:vertical}.jl-form .jl-keep{gap:8px}
+.jl-form input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px}
+.jl-form .jl-keep:has(:disabled){opacity:.55}
+.jl-form .jl-actions,#jl-error+.jl-actions{justify-content:flex-end;gap:24px;margin-top:4px}
+#jl-error{font-size:13px;color:#b44423}#jl-error:empty{display:none}
+@media(max-width:850px){.jl-grid{grid-template-columns:1fr}}
+@media(max-width:540px){
+ .jl-summary{width:100%;justify-content:space-between;gap:8px}.jl-intro .jl-actions{width:100%;justify-content:space-between;gap:6px}
+ .jl-summary strong{font-size:17px}.jl-card dd{font-size:14px}.jl-form{gap:10px}
+ .jl-form :is(input:not([type=checkbox]),select,textarea){font-size:16px;padding:8px 5px}
+ .jl-picker button{padding:7px 5px}.jl-picker input{font-size:13px}.jl-tools{gap:6px}
+ .jl-intro .jl-actions button{font-size:13px;padding-inline:10px}.jl-card dl{grid-template-columns:1fr 1fr}
+}
+@media(max-width:370px){.jl-form{grid-template-columns:minmax(0,1fr)}}

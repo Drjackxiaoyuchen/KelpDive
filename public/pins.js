@@ -1,0 +1,1 @@
+window.USER_SPOTS=[{"id":"pv-trail","name":"Palos Verdes Coastline Trail","lat":33.7975278,"lon":-118.4065278,"county":"LA"},{"id":"cabrillo-pin","name":"Cabrillo Beach · Pin","lat":33.7081111,"lon":-118.2778333,"county":"LA"},{"id":"catalog-98","name":"Leo Carrillo State Park","lat":34.044214,"lon":-118.934523,"county":"LA"}];
