@@ -27,3 +27,9 @@
 [图像和入口数据](public/guideData.js)分别标注地点实景、历史资料、岸线和参考登船港。每个出发港可以服务多个目的地，须向船方确认。图集和视频属于各自的发布者。Lazy Days 的 [历史舰照](https://www.navsource.net/archives/10/15/150359.htm) 依据 [Marissa 的船史](https://marissacharters.com/sites/lazy-days) 关联。
 
 The calendar compares the selected arrival hour plus two subsequent hourly samples. The filter flags significant wave height ≥ 1 m, wind ≥ 6 m/s or gusts ≥ 9 m/s, and requests review at modeled surface current ≥ 0.5 kn. These preferences favor calmer forecasts. They do not establish safe diving limits. The comparison button ranks lower forecast wave height and wind at the same arrival time, excluding blocked and incomplete wind, wave, flow or tide windows. Confirm posted closures, local water quality, depth, exits, buddies and actual conditions.
+
+### Opening film · 首页影片
+
+[Virtual dive with sea lions in Channel Islands National Marine Sanctuary](https://sanctuaries.noaa.gov/vr/channel-islands/sea-lion-encouter/) · Robert Schwemmer / NOAA, cinematography. Directed, stitched and edited by Nick Zachar / NOAA. Produced by Kate Thompson / NOAA. [NOAA media guidance](https://sanctuaries.noaa.gov/news/media/). The Channel Islands sea lion, kelp, reef fish and scuba sequences use the video track only. Excerpts were reframed from 360° for mobile and desktop, retimed, color graded, crossfaded and compressed. Posters are frames of this edit. No endorsement is implied. Credit the original creators and check the original terms before reuse.
+
+[NOAA Ocean Service](https://oceanservice.noaa.gov/facts/oceanwater.html) documents ocean coverage of Earth's surface.

@@ -246,9 +246,13 @@ function referenceNav(){
 }
 function aboutPage(){
  return `<div class="wrap inside gAbout"><div class="rHead"><div><small>KELPDIVE / SOUTHERN CALIFORNIA</small><h1>${bi('关于与联系','About & contact')}</h1></div>${icon('waves',42)}</div>
- <section class="panel"><h2>${bi('从 Laguna Hills 出发','Based near Laguna Hills')}</h2>
- <p>${bi('这是给南加州潜水、冲浪和钓鱼伙伴的行前工具。你可以查看沿岸实报，比较地点，补充停车和能见度信息。','A trip-planning guide for Southern California divers, anglers and surfers. Compare spots, check observations and share parking or visibility updates.')}</p>
- <div class="links"><button data-go="community" class="primary">${bi('发布现场观察','Share an observation')}</button>${link(guideBase,'GitHub')} ${link(guideBase+'/issues/new',bi('纠错或联系','Contact / correction'))}</div></section>
+ <section class="panel"><h2>${bi('源码公开，欢迎贡献','Public source, contributions welcome')}</h2>
+ <p>${bi('我做 KelpDive，是想让南加州的潜友、冲浪者和钓友在出门前，能把水下能见度、风浪和岸边实报放在一起看。','I built KelpDive so divers, surfers and anglers in Southern California can check underwater visibility, sea conditions and local observations in one place before heading out.')}</p>
+ <p>${bi('我会持续维护海况数据，更新潜点、入口和停车信息。你可以在社区发一条实报，在 GitHub 提交纠错，或一起改进代码。','I’ll keep the marine feeds working and update site, access and parking details. Share a report, flag an error on GitHub or contribute code.')}</p>
+ <div class="links"><button data-go="community" class="primary">${bi('发布现场观察','Share an observation')}</button>${link(guideBase,'GitHub')} ${link(guideBase+'/issues/new',bi('反馈与纠错','Report an issue'))}</div></section>
+ <section class="panel kdAboutSupport"><h2>${bi('支持持续维护','Support ongoing maintenance')}</h2>
+ <p>${bi('KelpDive 免费使用。将来如果你愿意支持网站的运行和维护，可以自愿赞助。所有人都能使用同样的功能。','KelpDive is free to use. Optional contributions will help cover hosting and maintenance. Everyone has access to the same tools.')}</p>
+ <small>${bi('暂未开放收款。请勿向个人账户转账。','Sponsorships are not open yet. Please don’t send money to personal accounts.')}</small></section>
  <section class="panel rednoteCard">
  <div><small>${bi('小红书 · 联系站长','REDNOTE · CONTACT THE CREATOR')}</small>
  <h2>崽崽的虎虎</h2>
@@ -258,6 +262,7 @@ function aboutPage(){
  <p>${bi('扫码或在小红书搜索账号，分享潜点照片、停车变化和出行建议。','Scan or search the ID in Rednote to share spot photos, parking updates or trip tips.')}</p></div>
  <a class="rednoteQR" href="rednote.svg" target="_blank" rel="noopener"><img src="rednote.svg" width="148" height="148" alt="${bi('放大小红书二维码','Enlarge Rednote QR code')}"></a></section>
  <section class="panel"><h2>${bi('参考资料与隐私','Sources & privacy')}</h2>
+ <p>${bi('首页实拍来自美国国家海洋和大气管理局（NOAA）海峡群岛国家海洋保护区，摄影 Robert Schwemmer。本站将 360° 画面重新取景、调色并剪为静音循环。','Opening footage from Channel Islands National Marine Sanctuary, filmed by Robert Schwemmer / NOAA. Reframed from 360°, color graded and edited into a silent loop.')} ${link('https://sanctuaries.noaa.gov/vr/channel-islands/sea-lion-encouter/',bi('观看原片','Original film'))}</p>
  <p>${bi('地点索引参考 James 的 California Dive Guide。点击照片查看地点详情及作者许可。摄于周边或历史时期的照片均标出。','The location index draws on James’s California Dive Guide. Open a spot for photo credits. Regional and historical images are labeled.')}</p>
  <p>${bi('行程与日志保存在本浏览器。发布到社区的昵称、照片、地点和文字公开可见。请勿公开住址或潜伴的联系方式。','Trip plans and logs stay in this browser. Published names, photos, locations and reports are public. Keep home addresses and buddy contact details private.')}</p>
  <button class="text" data-do="sources">${bi('数据来源与时效','Sources & freshness')} ↗</button>　${link(guideBase+'/blob/main/CONTRIBUTING.md',bi('参与开发','Contribute'))}</section></div>`

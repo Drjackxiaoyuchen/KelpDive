@@ -3,12 +3,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="/assets/mark.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#04263e"><link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/leaflet.css"><link rel="stylesheet" href="style.css">
-<link rel="preload" href="assets/bight.png" as="image">
+<link rel="stylesheet" href="intro.css">
+<script>if(!location.hash||location.hash==='#welcome'){document.documentElement.classList.add('kdOpening');const still=document.createElement('link');still.rel='preload';still.as='image';still.href='/media/channel-'+(matchMedia('(max-aspect-ratio: 4/5)').matches?'tall':'wide')+'.jpg';document.head.append(still)}</script>
 <link rel="stylesheet" href="workspace.css">
 <link rel="stylesheet" href="journal.css"><link rel="stylesheet" href="gas.css"><link rel="stylesheet" href="species.css"><link rel="stylesheet" href="hourly.css">
 </head><body>
 <header><div class="wrap bar">
-<a href="#home" class="logo" aria-label="KelpDive 首页"><img src="assets/mark.svg" alt="">Kelp<span>Dive</span></a>
+<a href="#welcome" class="logo" aria-label="KelpDive 首页"><img src="assets/mark.svg" alt="">Kelp<span>Dive</span></a>
 <nav></nav><aside class="tools"><button id="language" translate="no" aria-label="Language 语言">EN</button><div class="units" aria-label="单位制"><button data-unit="m">公制</button><button data-unit="ft">英制</button></div>
 <button class="primary" data-go="plan"><i data-icon="clipboard-check"></i>行程规划</button></aside></div></header>
 <main id="app"></main><footer><div class="wrap"><b>KelpDive &nbsp; / &nbsp; 南加州潜水地图</b><span>仅供行前参考，遵从当地公告与救生员指示。紧急情况请拨 911。</span><button data-do="sources">数据来源与说明 ↗</button></div></footer>
@@ -25,6 +26,6 @@
 <script src="currents.js"></script>
 <link rel="stylesheet" href="cams.css"><link rel="stylesheet" href="captain.css"><link rel="stylesheet" href="coast.css">
 <script src="breaks.js"></script><script src="captain.js"></script><script src="cams.js"></script><script src="bulletin.js"></script><script src="coast.js"></script>
-<link rel="stylesheet" href="reports.css"><link rel="stylesheet" href="lafish4.css"><script>window.EN_TEXT={}</script><script src="pins.js"></script><script src="lafish4.js"></script><script src="en-main.js"></script><script src="en-tools.js"></script><script src="en-fish.js"></script><script src="language.js"></script><script src="guideData.js"></script><script src="reports.js"></script><link rel="stylesheet" href="guide.css"><script src="guide.js"></script><script src="brief.js"></script><link rel="stylesheet" href="rank.css"><script src="rank.js"></script><script src="app.js"></script>
+<link rel="stylesheet" href="reports.css"><link rel="stylesheet" href="lafish4.css"><script>window.EN_TEXT={}</script><script src="pins.js"></script><script src="lafish4.js"></script><script src="en-main.js"></script><script src="en-tools.js"></script><script src="en-fish.js"></script><script src="language.js"></script><script src="guideData.js"></script><script src="reports.js"></script><link rel="stylesheet" href="guide.css"><script src="guide.js"></script><script src="brief.js"></script><link rel="stylesheet" href="rank.css"><script src="rank.js"></script><script src="intro.js"></script><script src="app.js"></script>
 
 </body></html>

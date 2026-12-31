@@ -253,12 +253,13 @@ function action(key){
  }
 }
 function render(){
- cleanCoast();invalidateBrief();clearRanking();
+ stopIntro?.();cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
- page=location.hash.slice(1);if(![...Object.keys(routes),'learn','plan','gas','rank'].includes(page))page='home';
+ page=location.hash.slice(1)||'welcome';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'learn','plan','gas','rank'].includes(page))page='home';
  $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||page==='learn'&&key==='fish')?'active':''}" href="#${key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- $('#app').innerHTML=(['learn','fish'].includes(page)?referenceNav():'')+({about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
+ $('#app').innerHTML=(['learn','fish'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
+ if(page==='welcome')mountIntro();
  if(page==='home'){initOcean();mountShore();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
 document.addEventListener('click',e=>{
@@ -288,4 +289,4 @@ let resize;window.onresize=()=>{clearTimeout(resize);resize=setTimeout(chart,100
 $$('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon,18));render();if(page==='home')load();
 setInterval(()=>{if(!document.hidden&&!loading&&page==='home')load()},300000);
 setInterval(()=>{if(!document.hidden&&data&&(!isFresh(data.time,.5)||data.buoy&&!isFresh(data.buoy.time,2)||data.weather&&!isFresh(data.weather.current.time,1)))update()},30000);
-document.onvisibilitychange=()=>{if(!document.hidden&&!loading&&(!data||!isFresh(data.time,5/60)))load()};
+document.onvisibilitychange=()=>{if(page==='home'&&!document.hidden&&!loading&&(!data||!isFresh(data.time,5/60)))load()};

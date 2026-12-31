@@ -15,6 +15,7 @@ export function sea(req,path){
   const cached=await caches.default.match(key).catch(()=>null);
   if(cached)return cached;
   const payload=await fn();
+  if(path==='/api/currents'&&!payload.frames?.length)return Response.json(payload,{headers:{'Cache-Control':'no-store'}});
   const ttl=path==='/api/feeds'?60:120;
   const res=Response.json(payload,{headers:{'Cache-Control':'public, max-age='+ttl}});
   await caches.default.put(key,res.clone()).catch(()=>{});

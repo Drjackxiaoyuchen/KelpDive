@@ -32,16 +32,37 @@ const mapPlaces=[
 ];
 function radarHelp(){
  show('如何读洋流图',`<p>${link('https://hfradar.ndbc.noaa.gov/','NOAA NDBC 高频雷达')} · 西海岸约 6 km 网格，代表上层约 2.4 m 水体。每小时一帧，发布时间有延迟。最新观测超过 4 小时即停用。</p>
- <h4>观测不足时</h4><p>雷达最新有效场超过 4 小时或无法获取时，改用 © ${link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo / Météo-France SMOC')} 的约 8 km 模型。地图注明模型与有效时间，发布时刻未知。两类数据不会混合。</p><h4>方向与速度</h4><p>点击海面选择附近的有效格点。最近有效格点可能随时次改变，回放时请留意采样位置。读数直接取格点的东西和南北分量，箭头指水流的去向。流线用相邻有效点在局部插值，颜色表示节数，动画加速仅为展示。空白表示缺测或没有覆盖，不能当作静水。</p>
+ <h4>观测不足时</h4><p>雷达最新有效场超过 4 小时或无法获取时，改用 © ${link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo / Météo-France SMOC')} 的约 8 km 模型。地图注明模型与有效时间，发布时刻未知。两类数据不会混合。</p><p>${bi('雷达在所选地点附近缺测时也会尝试模型。服务器没有可用数据时，浏览器直接查询固定海域网格，不发送个人定位。','If radar coverage is missing near your site, we try the model. If the server lacks data, your browser requests a fixed ocean grid without sending your GPS position.')}</p><h4>方向与速度</h4><p>点击海面选择附近的有效格点。最近有效格点可能随时次改变，回放时请留意采样位置。读数直接取格点的东西和南北分量，箭头指水流的去向。流线用相邻有效点在局部插值，颜色表示节数，动画加速仅为展示。空白表示缺测或没有覆盖，不能当作静水。</p>
  <h4>近岸限制</h4><p>这不是入水路线或漂移轨迹。岸边离岸流、潮道、底流及岩礁附近流况可能完全不同。请同时查看区域碎浪和离岸流预报。</p>
  <h4>地图与隐私</h4><p>${link('https://github.com/tilezen/joerd/blob/master/docs/data-sources.md','Mapzen Terrain Tiles')} · 地形与海底高程仅供辨位，不作航海图。浏览器定位需主动授权，坐标仅在本页内存使用。默认用 Laguna Hills 的市区参考点。</p>`)
 }
+function currentCoverage(data,target){
+ const last=data?.frames?.at(-1);
+ return !!last?.points?.length&&isFresh(last.time,4)&&last.points.some(p=>kmBetween(target,{lat:p[0],lon:p[1]})<=40)
+}
 async function readRadar(force=false){
- if(!force&&radar&&Date.now()-lastRadarCheck<600000&&isFresh(radar.frames.at(-1)?.time,4))return radar;
- if(!radarJob)radarJob=fetch('/api/currents',{cache:'no-store',signal:AbortSignal.timeout(20000)}).then(r=>r.json()).then(data=>{
-  if(!data.frames?.length||!isFresh(data.frames.at(-1).time,4))throw Error('stale');
-  radar=data;lastRadarCheck=Date.now();return data;
- }).catch(()=>null).finally(()=>radarJob=null);
+ if(!force&&Date.now()-lastRadarCheck<600000&&currentCoverage(radar,site))return radar;
+ if(!radarJob)radarJob=(async()=>{
+  let data=null;
+  try{
+   const res=await fetch('/api/currents',{cache:'no-store',signal:AbortSignal.timeout(10500)});
+   if(res.ok)data=await res.json()
+  }catch{}
+  if(!currentCoverage(data,site)){
+   // A regional HF feed may be fresh far from the selected cove.
+   // Never blend a measurement with a modeled vector.
+   try{
+    const model=await import('./ocean-grid.mjs');
+    const alt=await model.directModel();
+    if(currentCoverage(alt,site))data=alt
+   }catch{}
+  }
+  if(currentCoverage(data,site)){
+   radar=data;lastRadarCheck=Date.now();return radar
+  }
+  if(currentCoverage(radar,site))return {...radar,cached:true};
+  return data?.frames?.at(-1)?.points?.length&&isFresh(data.frames.at(-1).time,4)?data:null
+ })().finally(()=>radarJob=null);
  return radarJob
 }
 function initOcean(){
@@ -174,7 +195,7 @@ function initOcean(){
   let d=b.dataset,k=d.map;
   if(d.layer){const l=d.layer;layers[l]=!layers[l];b.setAttribute('aria-pressed',String(layers[l]));drawSites();if(r)setFrame()}
   if(d.frame){if(timer)toggleTimer();frameNo=+d.frame;setFrame()}
-  if(k==='time')toggleTimer();if(k==='animate'){animating=!animating;drawTime()}
+  if(k==='time'&&r)toggleTimer();if(k==='animate'){animating=!animating;drawTime()}
   if(k==='nearest'){sample=null;readPoint();base()}
   if(k==='info')radarHelp();if(k==='retry')fetchMap(true);
   if(k==='in')ocean.zoomIn(.75);if(k==='out')ocean.zoomOut(.75);
@@ -183,10 +204,11 @@ function initOcean(){
  }
  function escMap(e){if(e.key==='Escape'&&stage.classList.contains('wide')){stage.classList.remove('wide');ocean.invalidateSize()}}
  async function fetchMap(force){
+  if(!r&&force)$('#reading').textContent=bi('正在重新获取洋流…','Checking surface currents…');
   let fresh=await readRadar(force);if(stopped)return;
   if(timer)toggleTimer();
   r=fresh;frameNo=r?r.frames.length-1:-1;
-  if(r)setFrame();else{view=null;rebuild();radMark.clearLayers();$('#reading').innerHTML='近 4 小时洋流数据不可用';$('#radarTime').innerHTML='<button data-map="retry">重新获取洋流</button><button data-map="info">查看来源</button>'}
+  if(r)setFrame();else{currentHistory(null);view=null;rebuild();radMark.clearLayers();$('#reading').innerHTML='近 4 小时洋流数据不可用';$('#radarTime').innerHTML='<button data-map="retry">重新获取洋流</button><button data-map="info">查看来源</button>'}
  }
  drawSites();overlay.on('load',rebuild);
  ocean.on('movestart',()=>{running=false;canvas.style.visibility='hidden'}).on('moveend',()=>{if(stopped)return;running=true;drawSites();rebuild();canvas.style.visibility='visible'});
