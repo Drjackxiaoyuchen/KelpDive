@@ -26,8 +26,8 @@ function surfPage(){
  surfId=surfId||get('break','doheny');let s=pickedBreak();
  return `<div class="wrap coastPage"><div class="cHeading"><div><span class="eyebrow3">SURF GUIDE　/　${county[s.county]}</span><h1>冲浪指南</h1></div><div>${rankLink(true)} <button class="cSoft" data-near-break>${icon('locate-fixed',16)}${originPoint?"最近浪点":"定位浪点"}</button> <button data-surf-cam class="primary">${icon('video',17)}海岸直播</button></div></div>
  <div class="breaks3">${[...BREAKS].sort((a,b)=>distance(a)-distance(b)).map(x=>`<button class="${x.id===s.id?'on':''}" data-break-id="${x.id}"><b>${x.name}</b><small>${dist(distance(x),1)} · ${x.style.split(' · ')[0]}</small></button>`).join('')}</div>
- <div class="gSurf" data-daily="${s.id}">${gConditions(s,false)}</div><div class="surfStack"><div class="surfHero"><div id="surfMap"></div><div class="breakBadge"><span>${icon('map-pin',15)} ${s.city}</span><h2>${s.name}</h2></div><div id="breakDial"></div><div id="surfNow"></div></div>
- <section class="panel breakNote"><div class="panelHead"><h2>${icon('flag')}今日岸边</h2>${link('https://forecast.weather.gov/product.php?issuedby='+(s.county==='LA'?'LOX':'SGX')+'&product=SRF&site=NWS','NWS')}</div><div id="surfSafety"></div><h3>${s.style}</h3><p>${s.note}</p><div class="links">${link(s.url,'当地指引')} ${link(water[s.county],'水质与关闭')}<button class="text" data-feed-filter="alert" data-scope3="${s.county}">警报动态 ↗</button></div></section></div>
+ <div class="gSurf" data-daily="${s.id}">${gConditions(s,false)}</div><div class="surfStack"><div class="surfHero"><div id="surfMap"></div><div class="breakBadge"><span>${icon('map-pin',15)} ${s.city}</span><h2>${s.name}</h2></div><button class="sfFlowBtn" type="button"></button><div id="breakDial"></div><div id="surfNow"></div></div>
+ <section class="panel breakNote"><div class="panelHead"><h2>${icon('flag')}今日岸边</h2>${link('https://forecast.weather.gov/product.php?issuedby='+(s.county==='LA'?'LOX':'SGX')+'&product=SRF&site=NWS','NWS')}</div><div id="surfSafety"></div><p class="surfFlowNote">${bi("地图箭头指向表层流的去向，不能判断岸边离岸流。","Flow arrows show where surface water moves. Check rip risk separately.")} <button class="text" data-sf-info>${bi("来源","Sources")}</button></p><h3>${s.style}</h3><p>${s.note}</p><div class="links">${link(s.url,'当地指引')} ${link(water[s.county],'水质与关闭')}<button class="text" data-feed-filter="alert" data-scope3="${s.county}">警报动态 ↗</button></div></section></div>
  <div id="spotNews"></div><section class="panel">${gArrival(s)}</section><div id="wxPanel"></div><div id="stationPanel"></div>
  <section class="panel brief3"><h2>${icon('book-open')} 在岸上先看什么</h2><div><p><b>01　先看分区和旗色</b>核对救生员公告、开放范围和水质。大浪、雷暴、强离岸流也会威胁冲浪者，取消潜水并不意味着适合换板下水。</p><p><b>02　比较风和浪组</b>看阵风相对平均风的变化，再比较涌浪来向和周期。区域碎浪、浮标有效浪高与实际浪面高度各有不同。</p><p><b>03　找退路</b>从岸上观察多个浪组、沿岸漂移和桩基。先确认起乘区和回岸路线，超出经验范围就留在岸上。${link('https://www.weather.gov/safety/dangerous-currents','NWS 水流指引')}</p></div></section></div>`
 }
@@ -37,7 +37,8 @@ function mountSurf(){
  if(!map){
  map=L.map('surfMap',{attributionControl:false,scrollWheelZoom:false,zoomControl:false,minZoom:9,maxZoom:12,zoomAnimation:false}).setView([s.lat,s.lon],10);
  const m=map;
- L.imageOverlay('assets/bight.png',[m.unproject([170*256,406*256],10),m.unproject([182*256,417*256],10)]).addTo(m);
+ const bathymetry=L.imageOverlay('assets/bight.png',[m.unproject([170*256,406*256],10),m.unproject([182*256,417*256],10)]).addTo(m);
+ mountBreakFlow(m,bathymetry,s);
  const p=m.project([s.lat,s.lon]);m.setView(m.unproject(p.subtract([m.getSize().x*.04,-18])),10);
  for(let x of [...BREAKS.filter(x=>x!==s),s])L.circleMarker([x.lat,x.lon],{radius:x===s?9:6,fillOpacity:1,fillColor:x===s?'#54f3d8':'#ffb260',weight:2,color:'white'}).addTo(m).bindTooltip(x.name).on('click',()=>pickBreak(x.id));
  L.control.zoom({position:'bottomleft'}).addTo(m);
@@ -55,7 +56,9 @@ async function refreshBreak(){
 }
 function drawBreak(){
  if(page!=='surf')return;
- const d=surfData,s=pickedBreak(),w=d?.weather?.current||{},f=d?.surf,b=d?.buoy,r=d?.marine?.hourly?.find(x=>time(x.time)<=Date.now()&&time(x.time)>Date.now()-hour)||{};
+ const d=surfData,s=pickedBreak(),w=d?.weather?.current||{},f=d?.surf,b=d?.buoy;
+ const sea=d?.marine?.hourly?.find(x=>time(x.time)<=Date.now()&&time(x.time)>Date.now()-hour);
+ const r=num(sea?.swell)?sea:surfForecast?.get(Math.floor(Date.now()/hour)*hour)||{};
  const k=surfPending?'载入中…':'待核实';
  $('#breakDial').innerHTML=`<div class="dial3"><span>N</span><span>E</span><span>S</span><span>W</span>${[[w.dir,'#9aee86'],[r.swellDir,'#4de3fe']].map(([dir,c],i)=>num(dir)?`<i style="--length:${i?37:28}%;background:${c};transform:rotate(${dir}deg)"></i>`:'').join('')}<b></b></div><small>风 · <em>涌浪</em> 来向</small>`;
  $('#surfNow').innerHTML=`<div><small>模型风 · ${direction(w.dir)||'—'}</small><b>${val(w.wind,'wind')} ${units('wind')}</b><small>阵风 ${val(w.gust,'wind')}</small></div><div><small>涌浪 · ${direction(r.swellDir)||'—'}</small><b>${val(r.swell,'wave')} ${units('wave')}</b><small>周期 ${signed(r.swellPeriod)} s</small></div><div><small>水温 · 浮标</small><b>${val(b?.water,'water')} ${units('water')}</b><small>${b?dist(b.km,1)+' · '+clock(b.time):k}</small></div>`;
@@ -72,6 +75,12 @@ function wxRender(){
   if(day(t)!==target||Number(clock(t).slice(0,2))%wxStep)continue;
   const x=bag.get(t)||{t};x[key]=r;bag.set(t,x)
  }
+ if(surf&&surfForecast)for(const [t,model] of surfForecast){
+  if(day(t)!==target||Number(clock(t).slice(0,2))%wxStep)continue;
+  const row=bag.get(t)||{t};
+  if(!num(row.marine?.swell))row.marine=model;
+  bag.set(t,row)
+ }
  let rows=Array.from(bag.values()).sort((a,b)=>a.t-b.t);
  let i=rows.findIndex(x=>x.t===wxHour);
  if(i<0)i=wxDay===0?Math.max(0,rows.filter(x=>x.t<=Date.now()).length-1):0;
@@ -85,6 +94,10 @@ function wxRender(){
  ['阵风',units('wind'),x=>x.weather?.gust,24,'wind'],
  ['涌浪',units('wave'),x=>x.marine?.swell,3,'wave'],
  ['涌浪周期','s',x=>x.marine?.swellPeriod,18,'period'],
+ ...(surf?[
+ [bi('模型表层流','Modeled flow'),'kn',x=>{const n=surfForecast?.get(x.t)?.flow;return num(n)?(n*1.94384).toFixed(2):'—'}],
+ [bi('流去向','Flow to'),'°',x=>{const n=surfForecast?.get(x.t)?.flowDir;return num(n)?arrow3(n)+Math.round(n)%360+'°':'—'}]
+ ]:[]),
  ['潮位',units('height'),x=>x.tide?.height,2.5,'height'],
  ['降水','mm',x=>x.weather?.precip,5],
  ['云量','%',x=>x.weather?.cloud,100],
@@ -96,7 +109,7 @@ function wxRender(){
  const v=read(x),heat=max&&num(v)?Math.min(1,Math.max(0,v/max)):0,cl=heat>.74?'#ffbb83':heat>.49?'#ffe0a1':heat>.25?'#abe9df':'#dcf2fa';
  return `<td class="${i===j?'sel3':''}" data-wcell="${x.t}" style="background:${max&&num(v)?cl:''}">${typeof v==='string'?v:num(v)?val(v,type,type==='height'?2:['hPa','%'].includes(u)?0:1):'—'}</td>`
  }).join('')}</tr>`).join('')}</tbody></table></div>
- <div class="cNotes">${link('https://open-meteo.com/en/docs/gfs-api','NOAA / NCEP 天气模型')} · ${link('https://open-meteo.com/en/docs/marine-weather-api','Météo-France 涌浪')} · ${d?.tide?link(d.tide.url,esc(d.tide.name)+(d.tide.cached?' 存档':'')):'潮位缺测'} · 颜色按各行数值分级，不作安全评分。大气视距与水下视距不同。</div></section>`;
+ <div class="cNotes">${surf?bi('表层流为逐时模型，箭头指流去向。与上方最新海域流场的时间和来源可能不同。','Hourly modeled flow points downstream. Map time and source may differ.')+' '+link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo')+' · ':''}${link('https://open-meteo.com/en/docs/gfs-api','NOAA / NCEP 天气模型')} · ${link('https://open-meteo.com/en/docs/marine-weather-api',surf?bi('涌浪 · Météo-France / Open-Meteo','Swell · Météo-France / Open-Meteo'):'Météo-France 涌浪')} · ${d?.tide?link(d.tide.url,esc(d.tide.name)+(d.tide.cached?' 存档':'')):'潮位缺测'} · 颜色按各行数值分级，不作安全评分。大气视距与水下视距不同。</div></section>`;
  const scroll=root.querySelector('.wxScroll'),col=scroll.querySelector('.sel3');
  scroll.scrollLeft=Math.max(0,col.offsetLeft-scroll.clientWidth/2)
 }
@@ -133,7 +146,7 @@ document.addEventListener('click',e=>{
  if("surfCam"in d)pickCoastCam(({doheny:"dana",thalia:"laguna",sanc:"sanc",sanonofre:"sanc",hbpier:"hbn",hbstate:"hbs",newportpier:"newpier",manhattan:"smp",ljshore:"shores"})[surfId]);if(d.sport)openDiscipline(d.sport);
  if(d.breakId)pickBreak(d.breakId);
  if("nearBreak"in d){if(originPoint)pickBreak(nearestBreak().id);else locate()}
- if('wxRefresh'in d){if(page==='surf')refreshBreak();else load()}
+ if('wxRefresh'in d){if(page==='surf'){refreshBreak();surfFlowRefresh?.(true)}else load()}
  if(d.wday||d.step3||d.hour3||d.wcell){
   if(d.wday){wxDay=+d.wday;wxHour=null}
   if(d.step3)wxStep=+d.step3;
@@ -181,3 +194,59 @@ async function showZone3(id){
 }
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.zone3)showZone3(d.zone3);if(d?.camRetry!==undefined)camWeather()});
 
+
+let stopBreakFlow,surfFlowRefresh,surfForecast;
+function mountBreakFlow(m,overlay,spot){
+ const el=m.getContainer(),btn=$('.sfFlowBtn'),canvas=L.DomUtil.create('canvas','flowCanvas',el);
+ const brush=flowPainter(el,m,overlay,canvas);
+ let active=true,moving=false,enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let frameId,last=0,fieldData=null,reading='',latest=0,turn=0;
+ surfForecast=null;
+ function paint(){
+  if(!active)return;
+  brush.rebuild(fieldData,fieldData?.frames.length-1)
+ }
+ function animate(t){
+  if(!active||!enabled||!fieldData)return;
+  if(t-last>=32){if(!moving)brush.advance(Math.min(.05,(t-last)/1000));last=t}
+  frameId=requestAnimationFrame(animate)
+ }
+ function redraw(){
+  cancelAnimationFrame(frameId);
+  btn.innerHTML=reading+(fieldData?icon(enabled?'pause':'play',14):icon('refresh-cw',14));
+  btn.setAttribute('aria-pressed',String(!!fieldData&&enabled));
+  btn.dataset.ready=fieldData?'yes':'no';
+  btn.title=fieldData?(enabled?bi('暂停表层流动画','Pause surface flow'):bi('播放表层流动画','Animate surface flow')):bi('重新获取','Retry');
+  if(fieldData&&enabled)frameId=requestAnimationFrame(animate)
+ }
+ async function refresh(force=false){
+  const mark=++turn;
+  if(!fieldData){reading=bi('读取表层流…','Loading currents…');redraw()}
+  planData(spot,force).then(({d})=>{
+   if(!active||turn!==mark)return;
+   surfForecast=new Map((isFresh(d?.time,.5)?d.marine?.hourly||[]:[]).map(row=>[time(row.time),row]));
+   drawBreak()
+  });
+  const fresh=await readRadar(force,spot);
+  if(!active||mark!==turn)return;
+  latest=Date.now();
+  fieldData=currentCoverage(fresh,spot)?fresh:null;
+  if(!fieldData)reading=bi('表层流缺测 · 重试','No flow data · Retry');
+  else{
+   const frame=fieldData.frames.at(-1);
+   const pts=frame.points.map(p=>({p,km:kmBetween(spot,{lat:p[0],lon:p[1]})})).sort((a,b)=>a.km-b.km);
+   const {p,km}=pts[0],speed=Math.hypot(p[2],p[3]),degrees=(Math.atan2(p[2],p[3])*180/Math.PI+360)%360;
+   const src=fieldData.kind==='model'?bi('SMOC 模型','SMOC model'):bi('HF 雷达','HF radar');
+   reading=`<span><b>${bi('表层流','Surface')} · ${(speed*1.94384).toFixed(2)} kn ${speed?arrow3(degrees)+Math.round(degrees)%360+'°':''}</b><small>${src} · ${clock(frame.time)} PT · ${dist(km,1)}</small></span>`
+  }
+  paint();redraw()
+ }
+ btn.onclick=()=>{if(!fieldData){refresh(true);return}enabled=!enabled;redraw()};
+ overlay.on('load',paint);
+ m.on('movestart',()=>{moving=true;canvas.style.visibility='hidden'}).on('moveend resize',()=>{moving=false;paint();canvas.style.visibility='visible'});
+ const check=()=>{if(!document.hidden&&(Date.now()-latest>=600000||!currentCoverage(fieldData,spot)))refresh(true)};
+ const timer=setInterval(check,90000);document.addEventListener('visibilitychange',check);
+ stopBreakFlow=()=>{active=false;clearInterval(timer);cancelAnimationFrame(frameId);document.removeEventListener('visibilitychange',check);surfForecast=null;stopBreakFlow=surfFlowRefresh=null};
+ surfFlowRefresh=refresh;refresh()
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-sf-info]'))radarHelp()})

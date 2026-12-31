@@ -13,7 +13,7 @@ const siteOptions=id=>ports.map(x=>`<option value="${x.id}" ${id===x.id?'selecte
 const words={水肺:'Scuba',自由潜:'Freediving',浮潜:'Snorkeling',渔猎:'Spearfishing',钓鱼:'Fishing',冲浪:'Surfing',岸边观察:'From shore',平静:'Calm',小浪:'Small',中浪:'Moderate',大浪:'Large',涌动强:'Strong surge'};
 const choice=w=>bi(w,words[w]||w);
 const shoreDate=t=>new Intl.DateTimeFormat(KD_EN?'en-US':'zh-CN',{timeZone:PT,month:'short',day:'numeric'}).format(t)+' · '+clock(t)+' PT';
-function cleanCoast(){rgen++;clearInterval(rjob);rmap?.remove();rmap=null;rmarkers=null;rloading=false}
+function cleanCoast(){stopBreakFlow?.();rgen++;clearInterval(rjob);rmap?.remove();rmap=null;rmarkers=null;rloading=false}
 function cleanComposer(){if(modal.open&&$('#rForm'))return;rpicker?.remove();rpicker=null;rphotos.forEach(x=>URL.revokeObjectURL(x.url));rphotos=[]}
 function bulletinPage(){
 return `<div class="wrap inside rpt"><div class="rHead"><div><small>KELPDIVE &nbsp; / &nbsp; SOCAL</small><h1>${bi('海岸社区','Coast community')}</h1></div><button class="primary" data-compose="${rspot||site.id}">${icon('plus')}${bi('发布实报','Post report')}</button></div>
@@ -62,7 +62,7 @@ drawReports();
 if(location.search.includes('compose=1')){
 history.replaceState(null,'','/#community');
 if(d.signedIn)openReport(get('postingAt',site.id))}
-}else{field?.drawSites();renderSpotReports()}
+}else{visHomeReports();field?.drawSites();renderSpotReports()}
 }catch(e){if(gen===rgen){const out=$('#rPosts')||$('#spotNews');if(out)out.innerHTML=`<button class="text" data-rrefresh>${bi('实报读取失败，点此重试','Reports unavailable · Retry')}</button>`;console.warn(e)}}
 finally{if(gen===rgen)rloading=false}}
 function groupReports(rows){

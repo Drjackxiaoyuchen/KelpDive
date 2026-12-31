@@ -253,14 +253,14 @@ function action(key){
  }
 }
 function render(){
- stopIntro?.();cleanCoast();invalidateBrief();clearRanking();
+ stopIntro?.();visClear();cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
  page=location.hash.slice(1)||'welcome';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'learn','plan','gas','rank'].includes(page))page='home';
  $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||page==='learn'&&key==='fish')?'active':''}" href="#${key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  $('#app').innerHTML=(['learn','fish'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
  if(page==='welcome')mountIntro();
- if(page==='home'){initOcean();mountShore();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
+ if(page==='home'){initOcean();mountShore();visHome();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;

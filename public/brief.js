@@ -160,6 +160,23 @@ function paintBrief(pack){
  const out=$('#briefOut');if(!out||page!=='plan'||pack.a.id!==tripSite().id)return;
  const {a,d,sample,cache}=pack;
  const v=evaluateWindow(pack,trip.date,trip.at),same=trip.date===localDay(Date.now());
+ const opticsTime=v.r?.ms;
+ const visKey=num(opticsTime)?visDay(opticsTime):null;
+ const lens=pack.sample?.kind==='site'&&a.access==='shore'&&visKey;
+ if(lens&&pack.opticsDay!==visKey){
+  pack.opticsDay=visKey;pack.optics=null;
+  visOptics(pack.sample,opticsTime).then(result=>{
+   if(pack!==activePack||pack.opticsDay!==visKey||page!=='plan')return;
+   pack.optics=result;paintBrief(pack)
+  })
+ }
+ const outlook=lens&&pack.optics?visForecast(pack,v.r):null;
+ const latest=rankViz(cache.posts,a.id,Date.now()),arrival=opticsTime+Number(trip.at.slice(3))*60000;
+ if(lens&&!pack.optics&&v.status==='compare'){v.status='wait';v.reasons.push(bi('正在核对水体透明度。','Checking water clarity.'))}
+ if(outlook?.grade===0||latest&&arrival-latest.observed<=86400000&&arrival>=latest.observed&&latest.visibility<3){
+  if(v.status==='compare')v.status='wait';
+  v.reasons.push(bi('能见度预期偏浑或近期同点实报不足 3 米。请复核。','Murky outlook or a recent report below 3 m. Verify before travel.'))
+ }
  const point=cache.posts?.find(x=>x.spot===a.id&&!x.hidden&&num(x.visibility)&&x.observed<=Date.now()&&localDay(x.observed)===localDay(Date.now()));
  const viz=point?pVal(point.visibility,'height')+' · '+shoreDate(point.observed):bi('暂无今日同点水下能见度实报','No underwater visibility report here today');
  const sourceTime=d?.time?shoreDate(time(d.time)):'—';
@@ -180,6 +197,7 @@ function paintBrief(pack){
  <p>${context}</p></div>${calmerWindow(pack,v)}
  <div class="pCaption">${stamp} <span>${num(v.r?.weather?.code)?sky(v.r.weather.code)[0]:''}</span></div><div class="pScope">${esc(scope)}</div>
  ${pGrid(metricRows)}${timeChart(pack)}
+ ${lens?pack.optics?`<div class="viRank">${visPair(outlook,latest,cache.posts,null,arrival)}${visDetails(outlook,a)}</div>`:`<p>${bi('核对水体透明度…','Checking water clarity…')}</p>`:''}
  <div class="pScope">${rules}</div>
  <div class="pCaption">${bi('当前观测与通报','Current reports')} · ${same?bi('今天','Today'):bi('不代表出行日','Not your trip date')}</div>
  <div class="pNow"><div>${esc(pBuoy(d))}</div><div>${esc(viz)}</div>
@@ -188,14 +206,14 @@ function paintBrief(pack){
  ${gArrival(a)}${gExtraPhoto(a)}<ul>${reminders.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>
  <div class="pSources">${extra?link(extra,bi('水质与关闭','Water quality & closures')):''}
  <button class="text" data-atlas="${a.id}">${bi('潜点详情','Site details')} ↗</button>
- ${pack.ok?`<button class="text" data-kd="export">${bi('下载方案','Download brief')} ↓</button>`:''}</div>
+ ${pack.ok&&(!lens||pack.optics)?`<button class="text" data-kd="export">${bi('下载方案','Download brief')} ↓</button>`:''}</div>
  <div class="pScope">${bi('查询于','Checked')} ${esc(sourceTime)}</div>${pSources(sample,d)}`;
  const gasText=$('.packing pre');if(gasText)gasText.textContent=gasSummary();
  const sc=out.querySelector('.pScroll'),active=sc?.querySelector('[aria-pressed=true]');
  if(active)sc.scrollLeft=active.offsetLeft-sc.clientWidth/2+active.clientWidth/2;
- briefKey=briefInputs();
+ briefKey=lens&&!pack.optics?'':briefInputs();
  const parking=GUIDE_PORTS[a.id]||gAccess(a);
- briefCopy=[subtitle,pLabel(v.status),...v.reasons,context,scope,stamp,...metricRows.map(row=>row.join(' · ')),rules,
+ briefCopy=[subtitle,pLabel(v.status),...v.reasons,context,scope,stamp,...(lens?[bi('实验性能见度预期 ','Experimental visibility outlook ')+visLabel(outlook)]:[]),...metricRows.map(row=>row.join(' · ')),rules,
  bi('当前报告，非出行日预报','Current reports, not a trip forecast'),sourceTime,pBuoy(d),viz,label,note,url||'',
  parking.address,gParkingLine(a),gText(parking.hours),gText(parking.parking),...reminders].filter(Boolean).join('\n');
 }

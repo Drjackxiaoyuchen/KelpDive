@@ -25,7 +25,7 @@ function currentHome(){
  <aside class="maptools glass"><button aria-label="定位到我的位置" title="定位并选择最近潜点" data-locate>${icon('locate-fixed')}</button><button title="放大" data-map="in">${icon('plus')}</button><button title="缩小" data-map="out">${icon('minus')}</button><button title="回到所选潜点" data-map="reset">${icon('crosshair')}</button><button title="全屏地图" data-map="expand">${icon('maximize')}</button></aside>
  <div class="mapbar glass"><button data-layer="flow" aria-pressed="true">${icon('waves',17)}洋流</button><button data-layer="sites" aria-pressed="true">${icon('map-pin',16)}潜点</button><button data-layer="store" aria-pressed="false">${icon('store',16)}潜店</button><button data-layer="wx" aria-pressed="false">${icon('wind',16)}实测</button><button data-layer="surf" aria-pressed="false">${icon('waves-ladder',16)}浪点</button><button data-layer="posts" aria-pressed="true">${icon("messages-square",16)}实报</button></div>
  <div id="radarTime" class="glass"></div></div></section>
- <div class="wrap under"><div id="spotNews"></div><div id="coastActions">${coastActions()}</div><div class="siteWeather"><h2>${site.name}<span>天气与海况</span></h2><div class="quick"><button data-do="surf" id="riskTop">海滩预报</button><button data-map="hour">${icon('table-2',16)}逐小时</button><button data-trip="${site.id}" class="primary">加入行程 ${icon('arrow-right',16)}</button></div></div></div>`
+ <div class="wrap under"><section id="viHome" class="panel"></section><div id="spotNews"></div><div id="coastActions">${coastActions()}</div><div class="siteWeather"><h2>${site.name}<span>天气与海况</span></h2><div class="quick"><button data-do="surf" id="riskTop">海滩预报</button><button data-map="hour">${icon('table-2',16)}逐小时</button><button data-trip="${site.id}" class="primary">加入行程 ${icon('arrow-right',16)}</button></div></div></div>`
 }
 const mapPlaces=[
  [33.767,-118.19,'Long Beach'],[33.835,-117.915,'Anaheim'],[33.69,-117.82,'Irvine'],[33.65,-117.994,'Huntington Beach'],[33.617,-117.901,'Newport Beach'],[33.567,-117.783,'Laguna Beach'],[33.467,-117.688,'Dana Point'],[33.424,-117.603,'San Clemente'],[33.34,-118.34,'SANTA CATALINA'],[33.996,-118.44,'Santa Monica'],[33.82,-118.36,'Redondo Beach'],[33.164,-117.324,'Carlsbad'],[33.212,-117.368,'Oceanside'],[33.038,-117.262,'Encinitas'],[32.87,-117.22,'La Jolla'],[32.742,-117.146,'San Diego'],[33.905,-117.52,'Corona'],[33.29,-117.32,'Camp Pendleton'],[33.53,-117.25,'Temecula'],[33.602,-117.89,'Balboa'],[33.746,-117.857,'Santa Ana'],[33.796,-118.11,'Seal Beach'],[33.76,-118.32,'San Pedro'],[33.77,-117.39,'Lake Elsinore'],[33.127,-118.515,'SAN CLEMENTE ISLAND']
@@ -40,27 +40,31 @@ function currentCoverage(data,target){
  const last=data?.frames?.at(-1);
  return !!last?.points?.length&&isFresh(last.time,4)&&last.points.some(p=>kmBetween(target,{lat:p[0],lon:p[1]})<=40)
 }
-async function readRadar(force=false){
- if(!force&&Date.now()-lastRadarCheck<600000&&currentCoverage(radar,site))return radar;
+async function readRadar(force=false,target=site){
+ if(!force&&Date.now()-lastRadarCheck<600000&&currentCoverage(radar,target))return radar;
+ if(radarJob){
+  const running=await radarJob;
+  if(currentCoverage(running,target)||!running||running.kind==='model')return running
+ }
  if(!radarJob)radarJob=(async()=>{
   let data=null;
   try{
    const res=await fetch('/api/currents',{cache:'no-store',signal:AbortSignal.timeout(10500)});
    if(res.ok)data=await res.json()
   }catch{}
-  if(!currentCoverage(data,site)){
+  if(!currentCoverage(data,target)){
    // A regional HF feed may be fresh far from the selected cove.
    // Never blend a measurement with a modeled vector.
    try{
     const model=await import('./ocean-grid.mjs');
     const alt=await model.directModel();
-    if(currentCoverage(alt,site))data=alt
+    if(currentCoverage(alt,target))data=alt
    }catch{}
   }
-  if(currentCoverage(data,site)){
+  if(currentCoverage(data,target)){
    radar=data;lastRadarCheck=Date.now();return radar
   }
-  if(currentCoverage(radar,site))return {...radar,cached:true};
+  if(currentCoverage(radar,target))return {...radar,cached:true};
   return data?.frames?.at(-1)?.points?.length&&isFresh(data.frames.at(-1).time,4)?data:null
  })().finally(()=>radarJob=null);
  return radarJob
@@ -69,9 +73,9 @@ function initOcean(){
  const stage=$('#oceanStage'),el=$('#oceanMap');
  const ocean=L.map(el,{zoomControl:false,scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.75,attributionControl:false,minZoom:9,maxZoom:12.5,zoomAnimation:false,fadeAnimation:false,maxBounds:[[32.1,-119.8],[34.45,-116.6]],maxBoundsViscosity:1});
  const overlay=L.imageOverlay('assets/bight.png',[ocean.unproject([170*256,406*256],10),ocean.unproject([182*256,417*256],10)],{interactive:false}).addTo(ocean);
- const canvas=L.DomUtil.create('canvas','flowCanvas',el),g=canvas.getContext('2d');
+ const canvas=L.DomUtil.create('canvas','flowCanvas',el);
  const markers=L.layerGroup().addTo(ocean),radMark=L.layerGroup().addTo(ocean);
- let stopped=false,running=true,timer=null,frameNo=-1,r=null,sample=null,view=null,particles=[],gr=null,raf,last=0,animating=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let stopped=false,running=true,timer=null,frameNo=-1,r=null,sample=null,raf,last=0,animating=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const layers={posts:true,flow:true,sites:true,store:false,wx:false,surf:false};
  const base=()=>{let z=el.clientWidth>900?10.5:el.clientWidth>620?10.25:9.75;
  const p=ocean.project([site.lat,site.lon],z);ocean.setView(ocean.unproject(p.subtract([el.clientWidth*(el.clientWidth>700?.115:.03),-el.clientHeight*(el.clientWidth>700?.145:.155)]),z),z,{animate:false})};
@@ -84,7 +88,7 @@ function initOcean(){
   markers.clearLayers();const origin=locationOrigin(),sp=pt(site),op=pt(origin),reserved=[sp,op];let pins=[];
   const near=(a,b,dx=90,dy=28)=>Math.abs(a.x-b.x)<dx&&Math.abs(a.y-b.y)<dy;
   if(layers.sites){
-   mark(markers,site.lat,site.lon,'selectedSite',`<button class="pinSite" aria-label="${site.name}">${icon('map-pin',19)}</button><span>${site.name}</span>`,()=>action('details'),910,site.name);
+   mark(markers,site.lat,site.lon,'selectedSite',`<button class="pinSite" aria-label="${site.name}">${icon('map-pin',19)}</button><span>${site.name}${visPin(site)}</span>`,()=>action('details'),910,site.name);
    pins.push(sp);
    for(const s of SITES)if(s!==site){
     const p=pt(s);if(pins.some(a=>near(a,p,22,22)))continue;
@@ -133,11 +137,48 @@ function initOcean(){
   if(!r)return;
   if(controls)drawTime();readPoint();rebuild()
  }
+ const painter=flowPainter(el,ocean,overlay,canvas);
+ function rebuild(){if(!stopped)painter.rebuild(layers.flow?r:null,frameNo)}
+ function tick(t){if(stopped)return;if(t-last>=32){if(running&&animating&&layers.flow)painter.advance(Math.min(.05,(t-last)/1000));last=t}raf=requestAnimationFrame(tick)}
+ function toggleTimer(){if(timer){clearInterval(timer);timer=null}else{const next=()=>{frameNo=(frameNo+1)%r.frames.length;setFrame()};timer=setInterval(next,1500);next()}drawTime()}
+ function control(e){
+  let b=e.target.closest('button');if(!b)return;
+  let d=b.dataset,k=d.map;
+  if(d.layer){const l=d.layer;layers[l]=!layers[l];b.setAttribute('aria-pressed',String(layers[l]));drawSites();if(r)setFrame()}
+  if(d.frame){if(timer)toggleTimer();frameNo=+d.frame;setFrame()}
+  if(k==='time'&&r)toggleTimer();if(k==='animate'){animating=!animating;drawTime()}
+  if(k==='nearest'){sample=null;readPoint();base()}
+  if(k==='info')radarHelp();if(k==='retry')fetchMap(true);
+  if(k==='in')ocean.zoomIn(.75);if(k==='out')ocean.zoomOut(.75);
+  if(k==='reset'){sample=null;base();readPoint()}
+  if(k==='expand'){stage.classList.toggle('wide');ocean.invalidateSize();base()}
+ }
+ function escMap(e){if(e.key==='Escape'&&stage.classList.contains('wide')){stage.classList.remove('wide');ocean.invalidateSize()}}
+ async function fetchMap(force){
+  if(!r&&force)$('#reading').textContent=bi('正在重新获取洋流…','Checking surface currents…');
+  let fresh=await readRadar(force);if(stopped)return;
+  if(timer)toggleTimer();
+  r=fresh;frameNo=r?r.frames.length-1:-1;
+  if(r)setFrame();else{currentHistory(null);rebuild();radMark.clearLayers();$('#reading').innerHTML='近 4 小时洋流数据不可用';$('#radarTime').innerHTML='<button data-map="retry">重新获取洋流</button><button data-map="info">查看来源</button>'}
+ }
+ drawSites();overlay.on('load',rebuild);
+ ocean.on('movestart',()=>{running=false;canvas.style.visibility='hidden'}).on('moveend',()=>{if(stopped)return;running=true;drawSites();rebuild();canvas.style.visibility='visible'});
+ ocean.on('click',e=>{sample={lat:e.latlng.lat,lon:e.latlng.lng};readPoint()});
+ stage.addEventListener('click',control);document.addEventListener('keydown',escMap);
+ raf=requestAnimationFrame(tick);fetchMap(false);
+ const wake=()=>{if(!document.hidden&&(!r||!isFresh(r.frames.at(-1)?.time,4)||Date.now()-lastRadarCheck>=600000))fetchMap(true)};
+ const id=setInterval(wake,60000);document.addEventListener('visibilitychange',wake);
+ field={drawSites,remove(){stopped=true;clearInterval(timer);clearInterval(id);document.removeEventListener('visibilitychange',wake);document.removeEventListener('keydown',escMap);cancelAnimationFrame(raf);ocean.remove()}}
+}
+
+function flowPainter(el,ocean,overlay,canvas){
+ const g=canvas.getContext('2d');
+ let view=null,particles=[];
  const col=['#509dde','#5abcff','#33e5ee','#3ff7cf','#a6f9a0','#ffdb65','#ff9664'];
- function rebuild(){if(stopped)return;
+ function rebuild(r,frameNo){
   let w=el.clientWidth,h=el.clientHeight,dpr=Math.min(devicePixelRatio,2);if(!w||!h)return;
   canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';g.setTransform(dpr,0,0,dpr,0,0);
-  view=null;particles=[];if(!r||!layers.flow)return;
+  view=null;particles=[];if(!r)return;
   const fr=r.frames[frameNo],P=fr.points,lat=P[0][0],lon=P[0][1],key=(i,j)=>i*128+j,points=new Map;
   for(const p of P)points.set(key(Math.round((p[0]-lat)/r.dLat),Math.round((p[1]-lon)/r.dLon)),p);
   const step=5,n=Math.ceil(w/step),m=Math.ceil(h/step),field=new Array(n*m),valid=[];
@@ -188,34 +229,5 @@ function initOcean(){
   g.lineWidth=1.18;g.lineCap='round';g.globalAlpha=.85;
   paths.forEach((path,i)=>{g.strokeStyle=col[i];g.stroke(path)});g.globalAlpha=1;
  }
- function tick(t){if(stopped)return;if(t-last>=32){if(running&&animating&&layers.flow)advance(Math.min(.05,(t-last)/1000));last=t}raf=requestAnimationFrame(tick)}
- function toggleTimer(){if(timer){clearInterval(timer);timer=null}else{const next=()=>{frameNo=(frameNo+1)%r.frames.length;setFrame()};timer=setInterval(next,1500);next()}drawTime()}
- function control(e){
-  let b=e.target.closest('button');if(!b)return;
-  let d=b.dataset,k=d.map;
-  if(d.layer){const l=d.layer;layers[l]=!layers[l];b.setAttribute('aria-pressed',String(layers[l]));drawSites();if(r)setFrame()}
-  if(d.frame){if(timer)toggleTimer();frameNo=+d.frame;setFrame()}
-  if(k==='time'&&r)toggleTimer();if(k==='animate'){animating=!animating;drawTime()}
-  if(k==='nearest'){sample=null;readPoint();base()}
-  if(k==='info')radarHelp();if(k==='retry')fetchMap(true);
-  if(k==='in')ocean.zoomIn(.75);if(k==='out')ocean.zoomOut(.75);
-  if(k==='reset'){sample=null;base();readPoint()}
-  if(k==='expand'){stage.classList.toggle('wide');ocean.invalidateSize();base()}
- }
- function escMap(e){if(e.key==='Escape'&&stage.classList.contains('wide')){stage.classList.remove('wide');ocean.invalidateSize()}}
- async function fetchMap(force){
-  if(!r&&force)$('#reading').textContent=bi('正在重新获取洋流…','Checking surface currents…');
-  let fresh=await readRadar(force);if(stopped)return;
-  if(timer)toggleTimer();
-  r=fresh;frameNo=r?r.frames.length-1:-1;
-  if(r)setFrame();else{currentHistory(null);view=null;rebuild();radMark.clearLayers();$('#reading').innerHTML='近 4 小时洋流数据不可用';$('#radarTime').innerHTML='<button data-map="retry">重新获取洋流</button><button data-map="info">查看来源</button>'}
- }
- drawSites();overlay.on('load',rebuild);
- ocean.on('movestart',()=>{running=false;canvas.style.visibility='hidden'}).on('moveend',()=>{if(stopped)return;running=true;drawSites();rebuild();canvas.style.visibility='visible'});
- ocean.on('click',e=>{sample={lat:e.latlng.lat,lon:e.latlng.lng};readPoint()});
- stage.addEventListener('click',control);document.addEventListener('keydown',escMap);
- raf=requestAnimationFrame(tick);fetchMap(false);
- const wake=()=>{if(!document.hidden&&(!r||!isFresh(r.frames.at(-1)?.time,4)||Date.now()-lastRadarCheck>=600000))fetchMap(true)};
- const id=setInterval(wake,60000);document.addEventListener('visibilitychange',wake);
- field={drawSites,remove(){stopped=true;clearInterval(timer);clearInterval(id);document.removeEventListener('visibilitychange',wake);document.removeEventListener('keydown',escMap);cancelAnimationFrame(raf);ocean.remove()}}
+ return {advance,rebuild}
 }

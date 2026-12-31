@@ -72,7 +72,21 @@ function usable(record,model){
 }
 
 export async function directModel(){
+ // Reuse the fixed public grid across page reloads for ten minutes at most.
+ const key='kd:smocGrid1';
+ try{
+  const item=JSON.parse(sessionStorage.getItem(key));
+  const age=Date.now()-item?.at;
+  if(age>=0&&age<600000){
+   const frames=usable(item,true);
+   if(frames.length&&frames.every(f=>new Date(f.time).toISOString().replace('.000Z','Z')===f.time&&
+    f.points.length<=340&&f.points.every(p=>Array.isArray(p)&&p.length===4&&p.every(finite)&&p[0]>=32&&p[0]<=34&&p[1]>=-119&&p[1]<=-117&&Math.hypot(p[2],p[3])<10))){
+     return {...SMOC,frames,cached:true,error:null}
+   }
+  }
+ }catch{}
  const frames=usable({frames:await loadModel()},true);
+ if(frames.length)try{sessionStorage.setItem(key,JSON.stringify({frames,at:Date.now()}))}catch{}
  return frames.length?{...SMOC,frames,cached:false,error:null}:null
 }
 export {SMOC,loadModel,usable,read};

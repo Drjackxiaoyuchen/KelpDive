@@ -10,7 +10,7 @@ const c={document:{addEventListener(){}},KD_EN:true,num:Number.isFinite,bi:(_,en
  isFresh:(t,h)=>(now-Date.parse(t))<3600000*h, getLive:id=>c.SITES.find(x=>x.id===id)}
 c.window=c
 vm.createContext(c)
-for(const name of ['catalog','sites','breaks','pins','guideData','captain','guide','brief','currents','rank']){
+for(const name of ['catalog','sites','breaks','pins','guideData','captain','guide','brief','currents','clarity','rank']){
  vm.runInContext(readFileSync('public/'+name+'.js','utf8'),c)
 }
 const st={sport:'scuba',when:'2026-08-11',at:'08:00'}
@@ -65,4 +65,59 @@ test('Surface conditions have activity-specific effects and no hold can outrank 
  assert.equal(c.rankSort([{...dive,score:9999},c.rankWindow(q,st)])[0].status,'compare')
  q.d.marine.hourly[0].flow=.29
  assert.equal(c.rankWindow(q,{...st,sport:'free'}).status,'wait')
+})
+
+function opticsPack(id='shaws'){
+ const p=pack(id);
+ const rows=Array.from({length:27},(_,i)=>({time:iso(i-23),isDay:1,wind:2,gust:4,wave:.4,flow:.08,height:.7,code:1,precip:0,swellPeriod:10}))
+ p.d.weather.hourly=p.d.marine.hourly=p.d.tide.hourly=rows
+ p.index=c.indexPlan(p.d)
+ p.optics={sat:{day:'2026-08-10',km:4,value:18},kd:{day:'2026-08-11',km:25,value:.062}}
+ return p
+}
+test('Optical forecast needs matching dates, an actual site, bounded proxies and complete local sea and rain data',()=>{
+ const p=opticsPack()
+ const get=()=>c.rankWindow(p,st).forecast
+ assert.equal(get().grade,2)
+ p.optics.kd.day='2026-08-12'
+ assert.equal(get().model,null)
+ p.optics.sat.km=10
+ assert.equal(get(),null)
+ p.optics.kd.day='2026-08-11'
+ assert.equal(get().limited,true)
+ p.d.marine.hourly[24].wave=null
+ assert.equal(get(),null)
+ p.d.marine.hourly[24].wave=.3
+ p.d.weather.hourly[7].precip=null
+ assert.equal(get(),null)
+ p.d.weather.hourly[7].precip=0
+ p.sample={kind:'area'}
+ assert.equal(get(),null)
+})
+test('Visibility ranks all diving modes but cannot offset a warning, low report, or influence surfing',()=>{
+ const p=opticsPack(),q=opticsPack('crystal')
+ q.optics.sat.value=5
+ q.optics.kd.value=.16
+ for(const sport of ['spear','scuba','free']){
+  const pref={...st,sport}
+  assert.ok(c.rankWindow(p,pref).score>c.rankWindow(q,pref).score)
+  assert.equal(c.rankWindow(q,pref).status,'wait')
+ }
+ assert.equal(c.rankWindow(p,{...st,sport:'surf'}).score,c.rankWindow(q,{...st,sport:'surf'}).score)
+ p.cache.posts=[{observed:now,spot:'shaws',visibility:0}]
+ const x=c.rankWindow(p,st)
+ assert.equal(x.status,'wait')
+ assert.match(c.visMatch(x.forecast,x.viz,x.arrival),/murkier/)
+ assert.equal(c.visMatch(x.forecast,x.viz,x.arrival+3600000),'')
+ p.d.alerts=[{event:'High surf',start:iso(1),end:iso(2)}]
+ assert.equal(c.rankWindow(p,st).status,'stop')
+})
+test('No estimate from weather alone. Rain and swell lower an optical outlook independently of reports',()=>{
+ const p=opticsPack(),a=c.rankWindow(p,st)
+ p.d.weather.hourly[14].precip=15
+ p.d.marine.hourly[21].wave=2
+ const b=c.rankWindow(p,st)
+ assert.ok(b.forecast.score<a.forecast.score)
+ p.optics=null
+ assert.equal(c.rankWindow(p,st).forecast,null)
 })
