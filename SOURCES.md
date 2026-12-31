@@ -7,12 +7,12 @@
 - [NWS](https://www.weather.gov/documentation/services-web-api), [NOAA NDBC](https://www.ndbc.noaa.gov/), [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/), [Aviation Weather Center](https://aviationweather.gov/), [Open-Meteo](https://open-meteo.com/en/docs/marine-weather-api) and its model providers supply observations and forecasts. Credit model providers and follow [Open-Meteo terms](https://open-meteo.com/en/terms) and the [CC BY 4.0 attribution terms](https://creativecommons.org/licenses/by/4.0/) for their data. A surface cell may be many kilometers offshore. The model is not an underwater current meter.
 - [CDFW ocean fishing map](https://wildlife.ca.gov/OceanSportfishMap), [Southern California regulations](https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/Southern) and [in-season notices](https://wildlife.ca.gov/Fishing/Ocean/Regulations/Inseason). The app displays dated summaries and links. Always check current rules.
 - The dive checklist and gas worksheet support discussion with trained buddies. Review [DAN safety resources](https://dan.org/safety-prevention/). No decompression model or individualized clearance is provided.
-- Relief based on [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md) and their contributing elevation providers. Interactive location tiles © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+- Relief based on [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md) and [regional contributors](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) · ETOPO1 — NOAA · 3DEP, GMTED2010 & SRTM — USGS · Mexico — INEGI, Continental relief, 2016. Interactive location tiles © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 
 ## Assets
 
-- [136 location, vessel, type and reference photographs](public/PHOTOS.md) with original source links, individual licenses, authors and transformations. The README preview uses the Shaw’s Cove image by Vanessa Kay, Crystal Cove and Salt Creek images. See their respective entries in the credits for authors, modifications and licenses.
-- Fish images and attributions are linked by the field guide under `#fish`, including NOAA and Wikimedia Commons materials. See the `photo` and `credit` entries in [app.js](public/app.js). Source files may be resized. Preserve each source license and attribution.
+- [135 location, vessel, type and reference photographs](public/PHOTOS.md) with original source links, individual licenses, authors and transformations. The README preview uses the Shaw’s Cove image by Vanessa Kay, Crystal Cove and Salt Creek images. See their respective entries in the credits for authors, modifications and licenses.
+- [Species photos](public/PHOTOS.md) from Wikimedia Commons and iNaturalist are individually attributed. Remaining species link to CDFW profiles. External galleries and webcams retain their original rights.
 - [Leaflet](public/assets/leaflet-LICENSE.txt), [Lucide](public/assets/lucide-static-LICENSE.txt), [Manrope](public/assets/manrope-LICENSE.txt).
 
 ## Corrections · 纠错
@@ -30,7 +30,7 @@ The calendar compares the selected arrival hour plus two subsequent hourly sampl
 
 ### Opening film · 首页影片
 
-[Virtual dive with sea lions in Channel Islands National Marine Sanctuary](https://sanctuaries.noaa.gov/vr/channel-islands/sea-lion-encouter/) · Robert Schwemmer / NOAA, cinematography. Directed, stitched and edited by Nick Zachar / NOAA. Produced by Kate Thompson / NOAA. [NOAA media guidance](https://sanctuaries.noaa.gov/news/media/). The Channel Islands sea lion, kelp, reef fish and scuba sequences use the video track only. Excerpts were reframed from 360° for mobile and desktop, retimed, color graded, crossfaded and compressed. Posters are frames of this edit. No endorsement is implied. Credit the original creators and check the original terms before reuse.
+Footage courtesy of NOAA Fisheries. This silent Pacific montage includes sea lions off Santa Barbara Island and dolphins, reef fish and a turtle in the Northwestern Hawaiian Islands. [Sources, excerpt timings, license notices and edits](public/PHOTOS.md). The source B-roll packages are marked public domain in the US. Preserve the agency credit. No endorsement is implied.
 
 [NOAA Ocean Service](https://oceanservice.noaa.gov/facts/oceanwater.html) documents ocean coverage of Earth's surface.
 

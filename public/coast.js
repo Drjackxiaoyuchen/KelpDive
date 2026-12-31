@@ -42,7 +42,7 @@ function mountSurf(){
  const p=m.project([s.lat,s.lon]);m.setView(m.unproject(p.subtract([m.getSize().x*.04,-18])),10);
  for(let x of [...BREAKS.filter(x=>x!==s),s])L.circleMarker([x.lat,x.lon],{radius:x===s?9:6,fillOpacity:1,fillColor:x===s?'#54f3d8':'#ffb260',weight:2,color:'white'}).addTo(m).bindTooltip(x.name).on('click',()=>pickBreak(x.id));
  L.control.zoom({position:'bottomleft'}).addTo(m);
- L.control.attribution({prefix:false,position:'topright'}).addTo(m).addAttribution('<a href="https://github.com/tilezen/joerd/blob/master/docs/data-sources.md" target="_blank" rel="noopener">Mapzen</a>');
+ L.control.attribution({prefix:false,position:'topright'}).addTo(m).addAttribution('<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen</a>');
  }
  fetchStations();renderStations(s);refreshBreak()
 }

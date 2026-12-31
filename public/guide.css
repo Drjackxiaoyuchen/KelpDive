@@ -112,3 +112,5 @@
 .trip .pSide .pConfig{margin:0;padding:0;border:0;background:transparent}
 .pActual{background:#e7f5f3;padding:7px 10px;border-radius:8px;font-weight:600;align-self:flex-start}.pActual a{line-height:1.55}.pSide .pActual{display:flex;width:max-content;max-width:100%}
 @media(max-width:880px){.pSide .pActual{margin:0 0 8px}}
+
+.gFigure figcaption{font-size:13px}

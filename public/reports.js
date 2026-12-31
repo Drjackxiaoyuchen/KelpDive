@@ -28,7 +28,7 @@ ${coastMode==='sources'?sourcePage():`<div class="rCols"><section><div class="rB
 <div id="rAuth"></div></section></div>`}</div>`}
 function reportMap(id,center,zoom){
 const m=L.map(id,{scrollWheelZoom:false}).setView(center,zoom);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(m);
 return m}
 function mountBulletin(){
 if(coastMode==='sources'){mountSources();return}
@@ -129,7 +129,7 @@ show(bi('发布现场实报','New field report'),`<form id="rForm">
 <label>${bi('现场记录','Field notes')}<textarea maxlength="800" rows="3" name="body" placeholder="${bi('水深、潮流、出入水情况或现场提醒…','Depth, currents, shore access or hazards…')}"></textarea></label>
 <label class="rAdd">${icon('camera',18)} ${bi('添加照片 · 最多 3 张','Photos · Up to 3')}<input type="file" accept="image/*" multiple id="rFiles"></label>
 <div class="rPhotos" id="rPreview"></div>
-<small>${bi('内容和地点将公开。请只上传有权分享的照片，避开人脸和私人信息。照片将压缩并移除定位元数据。','Public post and location. Only share photos you have rights to. Avoid faces and personal details. Images are compressed and location metadata is removed.')}</small>
+<small>${bi('内容和地点将公开。请只上传有权公开分享的照片，避开人脸与私人信息。发布即允许 KelpDive 存储、压缩、移除定位信息并在本站公开展示照片。你可删除自己的实报。','Public post and location. Share only photos you have the right to publish. Avoid faces and private details. By posting, you allow KelpDive to store, compress, strip location metadata from and publicly display these images on this site. You can delete your report.')}</small>
 <div role="alert" id="rError"></div><button type="submit" class="primary">${bi('公开发布','Publish publicly')} ${icon('arrow-right',16)}</button></form>`);
 const f=$('#rForm'),err=$('#rError'),send=f.querySelector('[type="submit"]'),upload=$('#rFiles');
 let coords=null;

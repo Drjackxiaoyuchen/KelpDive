@@ -1,21 +1,19 @@
 // KelpDive · public webcam directory. Only publisher players are framed.
 // Positions refer to the observed stretch of coast, not a camera or put-in.
 (() => {
-const oz=id=>'https://relay.ozolio.com/pub.api?cmd=embed&oid='+id;
 const blackies='https://blackiesbar.com/pages/surf-cams';
-const ip=n=>'https://g1.ipcamlive.com/player/player.php?alias=blackiessurfcam'+n+'&skin=white';
 const cams=[
- ['laguna','OC','Laguna Beach','Surf & Sand',33.5296,-117.7742,'Surf & Sand Resort','https://www.surfandsandresort.com/live-laguna-beach-cam',oz('EMB_WQYS000009DA'),'酒店沿岸视角，观察礁石附近的白浪和岸边浪组。Shaw’s Cove 在另一处海湾。'],
- ['newport','OC','Newport Beach','Blackie’s · 海滩',33.6092,-117.9305,'Blackie’s By The Sea',blackies,ip(1),'正对沙滩与外海。点画面中央播放后再核对左上角时间，封面可能较旧。'],
- ['newpier','OC','Newport Beach','Blackie’s · 码头',33.6089,-117.9306,'Blackie’s By The Sea',blackies,ip(2),'以 Newport Pier 为参照观察浪线。点画面中央播放，核对左上角时间。'],
- ['sanc','OC','San Clemente','市政沙滩镜头',33.4197,-117.6225,'City of San Clemente','https://www.sanclemente.gov/322/Beach-Camera-Live-Weather-Links','https://www.youtube.com/embed/2c7NV66YzKA?autoplay=1&mute=1&playsinline=1','市政府发布的海滩镜头，视角会转动。若视频结束，前往市政页面寻找新直播。'],
+ ['laguna','OC','Laguna Beach','Surf & Sand',33.5296,-117.7742,'Surf & Sand Resort','https://www.surfandsandresort.com/live-laguna-beach-cam','','酒店沿岸视角，观察礁石附近的白浪和岸边浪组。Shaw’s Cove 在另一处海湾。'],
+ ['newport','OC','Newport Beach','Blackie’s · 海滩',33.6092,-117.9305,'Blackie’s By The Sea',blackies,'','正对沙滩与外海。点画面中央播放后再核对左上角时间，封面可能较旧。'],
+ ['newpier','OC','Newport Beach','Blackie’s · 码头',33.6089,-117.9306,'Blackie’s By The Sea',blackies,'','以 Newport Pier 为参照观察浪线。点画面中央播放，核对左上角时间。'],
+ ['sanc','OC','San Clemente','市政沙滩镜头',33.4197,-117.6225,'City of San Clemente','https://www.sanclemente.gov/322/Beach-Camera-Live-Weather-Links','https://www.youtube-nocookie.com/embed/2c7NV66YzKA?autoplay=1&mute=1&playsinline=1','市政府发布的海滩镜头，视角会转动。若视频结束，前往市政页面寻找新直播。'],
  ['monarch','OC','Dana Point','Monarch Bay',33.4828,-117.7321,'Monarch Bay Beach Club · HDOnTap','https://hdontap.com/stream/621213/monarch-bay-beach-club-live-webcam/','','海湾与沙滩全景，靠近 Salt Creek。来源页可能需要播放广告或手动启动。'],
  ['dana','OC','Dana Point','Dana Point Harbor',33.4625,-117.69,'Laguna Cliffs Resort · HDOnTap','https://hdontap.com/stream/994481/dana-point-harbor-laguna-cliffs-resort-live-webcam/','','可观察港湾、岸线和天空。港内水面有遮挡，不能据此推断外海状况。'],
  ['hbn','OC','Huntington Beach','码头北侧',33.6552,-118.003,'HBcams · Kite Connection','https://hbcams.com/webcams-huntington-beach-north-of-pier/','','在原站点播放键看码头以北的海面。留意画面内时间及镜头水雾。'],
  ['hbs','OC','Huntington Beach','码头南侧',33.6545,-118.0021,'HBcams','https://hbcams.com/webcams-huntington-beach-south-of-pier/','','在原站点播放键查看码头南侧，可与北侧视角对照。'],
- ['scripps','SD','La Jolla','Scripps Inn',32.843,-117.2809,'Scripps Inn','https://www.scrippsinn.com/live-webcam',oz('EMB_UFJR00000F0C'),'从旅馆看 La Jolla 岩岸。这是岸上全景，无法判断水下能见度。'],
+ ['scripps','SD','La Jolla','Scripps Inn',32.843,-117.2809,'Scripps Inn','https://www.scrippsinn.com/live-webcam','','从旅馆看 La Jolla 岩岸。这是岸上全景，无法判断水下能见度。'],
  ['shores','SD','La Jolla','La Jolla Shores',32.8575,-117.2574,'HDOnTap','https://hdontap.com/stream/532541/la-jolla-shores-live-surf-cam/','','沙滩与近岸浪线。此处与 La Jolla Cove 的朝向和遮挡不同。'],
- ['smp','LA','Santa Monica','Pacific Park · 码头',34.0086,-118.4972,'Pacific Park','https://pacpark.com/santa-monica-pier-live-cams/pier/',oz('EMB_DDLQ00000228'),'码头和海岸全景，可核对沿岸天气。视角可能在游乐场与外海之间切换。']
+ ['smp','LA','Santa Monica','Pacific Park · 码头',34.0086,-118.4972,'Pacific Park','https://pacpark.com/santa-monica-pier-live-cams/pier/','','码头和海岸全景，可核对沿岸天气。视角可能在游乐场与外海之间切换。']
 ].map(([id,county,city,title,lat,lon,source,url,player,note])=>({id,county,city,title,lat,lon,source,url,player,note}));
 let active='',mode='all',sortBy='site',lastSite='',stars=[];
 const regions={all:'全部',OC:'橙县',LA:'洛杉矶',SD:'圣迭戈',saved:'已收藏'};
@@ -46,8 +44,8 @@ window.camHTML=function(){
  stars=get('cameraStars',[]);
  if(!Array.isArray(stars))stars=[];
  if(site.id!==lastSite){lastSite=site.id;mode='all';active='';sortBy='site'}
- const options=sorted();if(!options.some(c=>c.id===active))active=(options.find(c=>c.player)||options[0])?.id||'';
- return `<div class="wrap kdc" id="kdc"><div class="kdc-head"><div><h1>海滩实况</h1><p>南加州沿岸 · ${cams.length} 个镜头，${cams.filter(c=>c.player).length} 个支持站内播放</p></div>${place(site)}</div>
+ const options=sorted();if(!options.some(c=>c.id===active))active=options[0]?.id||'';
+ return `<div class="wrap kdc" id="kdc"><div class="kdc-head"><div><h1>海滩实况</h1><p>${bi('南加州沿岸 · '+cams.length+' 个镜头 · 原站直播与官方播放器','Southern California · '+cams.length+' cams · Publisher links and official players')}</p></div>${place(site)}</div>
  <div class="kdc-grid"><section class="kdc-spot">${player(cams.find(c=>c.id===active))}</section>
  <section class="kdc-list"><div class="kdc-filter">${Object.entries(regions).map(([k,t])=>`<button type="button" data-kdc-group="${k}" aria-pressed="${mode===k}">${t}</button>`).join('')}</div>
  <div class="kdc-sort"><label>按直线距离排列<select aria-label="距离起点" id="kdc-origin"><option value="site">当前潜点</option><option value="me"${sortBy==='me'?' selected':''}>${esc(locationOrigin().name)}</option></select></label>

@@ -8,6 +8,8 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 ![KelpDive field guide preview · 页面示例](docs/preview.jpg)
 
+Preview photos · Cropped for display · [Shaw’s Cove](public/PHOTOS.md) by Vanessa Kay (CC BY 3.0), Crystal Cove by Norbert Nagel (CC BY-SA 4.0), Salt Creek by Don Graham (CC BY-SA 2.0), via Wikimedia Commons. [Original titles, licenses and film credits · 影像来源与许可](public/PHOTOS.md).
+
 ## [Nearby picks · 按时间找点](https://kelpdive-socal.jackchen38652.chatgpt.site/#rank)
 
 Choose a Pacific date and arrival time, then compare shore dives, freedives, spearfishing and surf breaks separately. The week strip shows the candidate count for that time each day. Search uses optional browser location or a selected city, starting with Laguna Hills. Forecast requests use public spot IDs. The map uses OpenStreetMap tiles.

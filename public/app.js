@@ -181,8 +181,9 @@ function chart(){
 }
 function heading(title,sub){return `<div class="pageHeading"><div><h1>${title}</h1><p>${sub}</p></div>${place(site)}</div>`}
 function siteRows(ss){return ss.map(s=>`<div class="siteRow ${site===s?'current':''}"><button data-site="${s.id}"><b>${s.name}</b><small>${s.city} · ${dist(distance(s))} · ${rule(s)}</small></button>${fav(s)}</div>`).join('')||'<p class="empty">没有匹配的潜点</p>'}
-const photo={calico:['Paralabrax_clathratus.jpg','Steve Lonhart / MBNMS · NOAA'],sheephead:['Sheephead.JPG','Magnus Kjærgaard',1],lobster:['California_spiny_lobster.JPG','Magnus Kjærgaard',1],garibaldi:['Hypsypops_rubicundus_adult.jpg','Stan Shebs',1],halibut:['Halibut_300.jpg','NOAA'],whiteseabass:['Atractoscion_nobilis_mspc096.jpg','California Dept. of Fish and Game']};
-function credit(id){const [file,author,cc]=photo[id];return link('https://commons.wikimedia.org/wiki/File:'+file,author)+' · '+(cc?link('https://creativecommons.org/licenses/by-sa/2.5/','CC BY-SA 2.5'):'公有领域')}
+const photo={calico:['Paralabrax_clathratus.jpg','Steve Lonhart / MBNMS · NOAA'],sheephead:['Sheephead.JPG','Magnus Kjærgaard',1],lobster:['California_spiny_lobster.JPG','Magnus Kjærgaard',1],garibaldi:['Hypsypops_rubicundus_adult.jpg','Stan Shebs',1],halibut:['https://www.inaturalist.org/observations/124505625','Al Kordesch / iNaturalist · #211033825'],whiteseabass:['Atractoscion_nobilis_mspc096.jpg','California Dept. of Fish and Game']};
+function credit(id){const [file,author,cc]=photo[id];if(id==='halibut')return link(file,author)+' · '+link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0');
+ return link('https://commons.wikimedia.org/wiki/File:'+file,author+' · Wikimedia Commons')+' · '+(cc?link('https://creativecommons.org/licenses/by-sa/2.5/','CC BY-SA 2.5'):'公有领域')}
 function fishPage(){
  return `<div class="wrap inside">${heading('鱼类与渔规','南加州休闲潜水 · 2026 年 12 月 31 日人工核对，出发当天请查季内变更。')}
  ${laFishHTML()}<section class="panel notice"><h2>${badge(site)}${site.name} · ${area(site)}</h2><p>${restriction(site)}</p>

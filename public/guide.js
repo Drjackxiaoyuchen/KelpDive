@@ -28,7 +28,7 @@ function gImg(a,full=false){
  if(!p)return '';
  const label=p.portIds?.includes(a.id)?bi('参考登船港航拍','Example departure port'):p.entryIds?.includes(a.id)?bi('入口航拍','Access aerial'):p.aerial&&exact?bi('地点航拍','Site aerial'):p.archive&&exact?bi('历史照片','Archive'):exact?bi('地点照片','Site photo'):bi('参考图','Reference');
  const cover=`<img loading="${full?'eager':'lazy'}" src="${esc(p.file)}" alt="${esc(label+' · '+p.title)}"><span class="gLabel">${icon('camera',13)} ${label}${exact||p.aerial?'':' · '+esc(p.title)}</span>`;
- return full?`<figure class="gFigure"><div class="gCover">${cover}</div><figcaption>${link(p.url,esc(p.title))} · ${esc(p.credit)} · ${bi("已缩放为 WebP，显示时可能裁切",esc(p.modification||""))} · ${link(p.licenseUrl,esc(p.license))}</figcaption></figure>`:`<button class="gCover" data-atlas="${a.id}" aria-label="${esc(a.name)}">${cover}</button>`
+ return full?`<figure class="gFigure"><div class="gCover">${cover}</div><figcaption>${link(p.url,esc(p.originalTitle||p.title))} · ${esc(p.credit)}${p.url.startsWith('https://commons.wikimedia.org/')&&!p.credit.includes('Wikimedia Commons')?' · Wikimedia Commons':''} · ${bi("已缩放为 WebP，显示时可能裁切",esc(p.modification||""))} · ${link(p.licenseUrl,esc(p.license))}</figcaption></figure>`:`<button class="gCover" data-atlas="${a.id}" aria-label="${esc(a.name)}">${cover}</button>`
 }
 let gCache={},gRefresh=0,gTimer,gMap=null;
 const gZone=a=>({sd:'740',oc:'655',la:'655',catalina:'655'})[gRegion(a)];
@@ -84,7 +84,7 @@ function gReal(a,full=false){
 function gExtraPhoto(a){
  const p=GUIDE_PHOTOS.find(p=>p.entryIds?.includes(a.id)||p.portIds?.includes(a.id));
  if(!p||p===guidePicture(a,true).pic)return '';
- return `<figure class="gFigure"><div class="gCover"><img loading="lazy" src="${esc(p.file)}" alt="${esc(p.title)}"><span class="gLabel">${p.portIds?bi('参考港航拍','Example port'):bi('入口航拍','Access aerial')}</span></div><figcaption>${link(p.url,esc(p.title))} · ${esc(p.credit)} · ${link(p.licenseUrl,esc(p.license))}</figcaption></figure>`
+ return `<figure class="gFigure"><div class="gCover"><img loading="lazy" src="${esc(p.file)}" alt="${esc(p.title)}"><span class="gLabel">${p.portIds?bi('参考港航拍','Example port'):bi('入口航拍','Access aerial')}</span></div><figcaption>${link(p.url,esc(p.originalTitle||p.title))} · ${esc(p.credit)}${p.url.startsWith('https://commons.wikimedia.org/')&&!p.credit.includes('Wikimedia Commons')?' · Wikimedia Commons':''} · ${link(p.licenseUrl,esc(p.license))}</figcaption></figure>`
 }
 function gCard(a){
  const s=gPoint(a),dock=a.access==='boat';

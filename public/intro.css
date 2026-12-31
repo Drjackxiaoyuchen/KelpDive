@@ -49,9 +49,9 @@ body.kdLanding{padding:0;background:#021727;color:white}
 .kdIntro video{object-fit:cover;object-position:70% center}
 .kdIntro .kdCredit{align-items:flex-start;flex-direction:column;gap:4px}
 .kdCredit small{font-size:12px;letter-spacing:.05em;color:#d2e2e7;opacity:.9;font-weight:450}
-.kdIntro a.kdCredit:hover{text-decoration:none}.kdCredit:hover small{text-decoration:underline}
+.kdIntro .kdCredit:hover{text-decoration:none}.kdCredit:hover small{text-decoration:underline}
 @media(max-aspect-ratio:4/5){.kdIntro video{object-position:center 36%}}
-@media(min-aspect-ratio:4/5) and (max-aspect-ratio:1/1){.kdIntro video{object-position:95% center}}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:1/1){.kdIntro video{object-position:center center}}
 @media(max-height:650px) and (orientation:portrait){.kdCopy{padding:20vh 0 17px}.kdCopy p{margin-bottom:16px}.kdIntro h1{font-size:9vw}}
 .kdIntro:after{background:linear-gradient(90deg,#00182cbb 0%,#00162a77 35%,#01182c05 72%),linear-gradient(#01142783,transparent 18%,transparent 68%,#001524a6)}
 .kdIntroHead a,.kdRegion,.kdCopy p{text-shadow:0 1px 8px #001b2dc9}
@@ -59,3 +59,9 @@ body.kdLanding{padding:0;background:#021727;color:white}
  .kdIntro:after{background:linear-gradient(#0015279e,transparent 22%,#03182a12 33%,#001b3080 49%,#001324d4 81%,#001423e3)}
 }
 @media(max-width:360px){.kdBottom span{letter-spacing:.04em;gap:5px}.kdBottom i{width:20px}.kdIntroHead>div:last-child{gap:8px}.kdIntroHead .logo{font-size:19px}}
+
+.kdIntro .kdCredit{display:flex;padding:4px 0;text-align:left;background:none;border:0;text-shadow:0 1px 5px #011421}
+.kdCredit small{color:#fff;font-size:13px}
+@media(max-width:420px){.kdBottom span{gap:7px;letter-spacing:.055em}.kdBottom i{width:20px}}
+@media(max-width:365px){.kdBottom span{font-size:11px;letter-spacing:0}.kdBottom i{width:12px}}
+.kdLanding #modal{color:#102e41}

@@ -73,6 +73,7 @@ function initOcean(){
  const stage=$('#oceanStage'),el=$('#oceanMap');
  const ocean=L.map(el,{zoomControl:false,scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.75,attributionControl:false,minZoom:9,maxZoom:12.5,zoomAnimation:false,fadeAnimation:false,maxBounds:[[32.1,-119.8],[34.45,-116.6]],maxBoundsViscosity:1});
  const overlay=L.imageOverlay('assets/bight.png',[ocean.unproject([170*256,406*256],10),ocean.unproject([182*256,417*256],10)],{interactive:false}).addTo(ocean);
+ L.control.attribution({prefix:false,position:'bottomright'}).addTo(ocean).addAttribution('<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen</a>');
  const canvas=L.DomUtil.create('canvas','flowCanvas',el);
  const markers=L.layerGroup().addTo(ocean),radMark=L.layerGroup().addTo(ocean);
  let stopped=false,running=true,timer=null,frameNo=-1,r=null,sample=null,raf,last=0,animating=!matchMedia('(prefers-reduced-motion: reduce)').matches;

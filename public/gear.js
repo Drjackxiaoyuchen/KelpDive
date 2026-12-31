@@ -122,7 +122,7 @@ const kdGear=(()=>{
   // If the user is far away, keep the shop cluster readable.
   if(!group.length||group[0].km<75)viewBounds.push([o.lat,o.lon]);
   map.fitBounds(viewBounds,{padding:[34,36],maxZoom:14,animate:false});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).on('tileerror',()=>{if(leaf===map&&getEl('ge-status'))getEl('ge-status').textContent='部分地图暂不可用，仍可通过店址导航。'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).on('tileerror',()=>{if(leaf===map&&getEl('ge-status'))getEl('ge-status').textContent='部分地图暂不可用，仍可通过店址导航。'}).addTo(map);
   L.circleMarker([o.lat,o.lon],{radius:7,fillOpacity:1,fillColor:'#2e72d6',color:'#fff',weight:3}).bindTooltip(esc(o.name),{direction:'top',permanent:true}).addTo(map);
   group.forEach((s,i)=>{
    const mark=L.marker([s.lat,s.lon],{title:s.name,icon:L.divIcon({className:'ge-dot',iconSize:[30,30],html:String(i+1)})}).addTo(map);

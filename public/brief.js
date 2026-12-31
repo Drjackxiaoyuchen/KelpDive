@@ -280,7 +280,10 @@ function aboutPage(){
  <p>${bi('扫码或在小红书搜索账号，分享潜点照片、停车变化和出行建议。','Scan or search the ID in Rednote to share spot photos, parking updates or trip tips.')}</p></div>
  <a class="rednoteQR" href="rednote.svg" target="_blank" rel="noopener"><img src="rednote.svg" width="148" height="148" alt="${bi('放大小红书二维码','Enlarge Rednote QR code')}"></a></section>
  <section class="panel"><h2>${bi('参考资料与隐私','Sources & privacy')}</h2>
- <p>${bi('首页实拍来自美国国家海洋和大气管理局（NOAA）海峡群岛国家海洋保护区，摄影 Robert Schwemmer。本站将 360° 画面重新取景、调色并剪为静音循环。','Opening footage from Channel Islands National Marine Sanctuary, filmed by Robert Schwemmer / NOAA. Reframed from 360°, color graded and edited into a silent loop.')} ${link('https://sanctuaries.noaa.gov/vr/channel-islands/sea-lion-encouter/',bi('观看原片','Original film'))}</p>
+ <details><summary>${bi('首页影片与署名','Opening film and credits')} · NOAA Fisheries</summary>${filmSources()}</details>
+ <p>${link(guideBase+'/blob/main/public/PHOTOS.md',bi('全部照片、作者与许可','Photo credits and licenses'))} · ${link('https://github.com/tilezen/joerd/blob/master/docs/attribution.md',bi('地形来源','Terrain credits'))}</p>
+ <p>Mapzen Terrain Tiles · ETOPO1 — NOAA · 3DEP, GMTED2010 & SRTM — USGS · Mexico — INEGI, Continental relief, 2016</p>
+ <p>${bi('外部直播和图鉴由原站提供。社区照片归相应权利人所有。如需更正署名或申请移除，请通过上方小红书私信发送页面链接、作品信息和权属说明。','External webcams and species profiles are provided by their publishers. Contributors and other rights holders retain their rights. For credit corrections or removal, send the page URL, work identification and rights information privately via Rednote above.')}</p>
  <p>${bi('地点索引参考 James 的 California Dive Guide。点击照片查看地点详情及作者许可。摄于周边或历史时期的照片均标出。','The location index draws on James’s California Dive Guide. Open a spot for photo credits. Regional and historical images are labeled.')}</p>
  <p>${bi('行程与日志保存在本浏览器。发布到社区的昵称、照片、地点和文字公开可见。请勿公开住址或潜伴的联系方式。','Trip plans and logs stay in this browser. Published names, photos, locations and reports are public. Keep home addresses and buddy contact details private.')}</p>
  <button class="text" data-do="sources">${bi('数据来源与时效','Sources & freshness')} ↗</button>　${link(guideBase+'/blob/main/CONTRIBUTING.md',bi('参与开发','Contribute'))}</section></div>`

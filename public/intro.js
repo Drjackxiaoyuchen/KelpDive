@@ -1,4 +1,12 @@
 'use strict';
+function filmSources(){
+ return `<p>${bi('太平洋野生动物 · 加州圣巴巴拉岛与夏威夷西北群岛实拍。','Pacific wildlife filmed around Santa Barbara Island, California, and the Northwestern Hawaiian Islands.')}</p>
+ <p><strong>Footage courtesy of NOAA Fisheries</strong></p>
+ <ul><li>${link('https://videos.fisheries.noaa.gov/detail/videos/b-roll-packages---all/video/4084857759001/b-roll%3A-california-sea-lions',bi('圣巴巴拉岛 · 加州海狮','Santa Barbara Island · California sea lions'))}</li>
+ <li>${link('https://videos.fisheries.noaa.gov/detail/video/5211554378001/b-roll%3A-spinner-dolphins-in-nw-hawaiian-islands',bi('库雷环礁 · 飞旋海豚','Kure Atoll · Spinner dolphins'))}</li>
+ <li>${link('https://videos.fisheries.noaa.gov/detail/video/897665702001/b-roll%3A-northwestern-hawaiian-islands-research-and-wildlife',bi('夏威夷西北群岛 · 礁鱼与海龟','Northwestern Hawaiian Islands · Reef fish and turtle'))}</li></ul>
+ <p>${bi('原始素材包标注为美国公有领域。KelpDive 对画面做了剪辑、调色与裁切，制成静音循环和封面。画面不代表实时海况。NOAA 未为本站背书。','The original B-roll packages are marked public domain in the US. KelpDive edited, graded and cropped the footage for the silent loop and posters. The footage does not show live conditions. No NOAA endorsement is implied.')}</p>`
+}
 let stopIntro;
 function welcome(){
  return `<section class="kdIntro" translate="no">
@@ -13,13 +21,14 @@ function welcome(){
  <p>${bi('海洋覆盖了地球表面的 70% 以上。','Over 70% of Earth’s surface is ocean.')}</p>
  <a href="#home" class="kdEnter">${icon('waves',21)}${bi('探索南加州海岸','Explore the coast')}</a>
  </div>
- <div class="kdBottom"><a class="kdCredit" href="https://sanctuaries.noaa.gov/vr/channel-islands/sea-lion-encouter/" target="_blank" rel="noopener noreferrer"><span>${bi('海峡群岛','Channel Islands')}<i></i>${bi('加利福尼亚','California')}</span><small>Robert Schwemmer / NOAA</small></a>
+ <div class="kdBottom"><button type="button" class="kdCredit" aria-haspopup="dialog"><span>${bi('太平洋','Pacific')}<i></i>${bi('加州与夏威夷','California & Hawaiʻi')}</span><small>NOAA Fisheries · ${bi('影像来源','Film credits')}</small></button>
  <button id="kdMotion"></button></div>
  </section>`
 }
 
 function mountIntro(){
  const film=$('#kdFilm'),motion=$('#kdMotion');
+ $('.kdCredit').onclick=()=>show(bi('首页影像来源','Opening film credits'),filmSources());
  $('#kdLocale').onclick=()=>$('#language').click();
  const mobile=matchMedia('(max-aspect-ratio: 4/5)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let auto=!reduce.matches&&!navigator.connection?.saveData,closed=false;
@@ -34,7 +43,7 @@ function mountIntro(){
   film.play().catch(()=>{if(!closed)update()})
  }
  function select(){
-  const path='/media/channel-'+(mobile.matches?'tall':'wide');
+  const path='/media/pacific-'+(mobile.matches?'tall':'wide');
   film.poster=path+'.jpg';film.dataset.url=path+'.mp4';
   film.muted=true;film.removeAttribute('src');film.load();sync()
  }

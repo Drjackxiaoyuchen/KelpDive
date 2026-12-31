@@ -905,7 +905,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/woods.webp",
   "title": "Woods Cove access stairs, Laguna Beach",
-  "credit": "ZacharyCrespin",
+  "credit": "ZacharyCrespin · © 2026 Zachary Crespin",
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Overlooking_steps_to_Woods_Cove.jpg",
@@ -923,7 +923,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/crystal.webp",
   "title": "Crystal Cove State Beach",
-  "credit": "NorbertNagel",
+  "credit": "Norbert Nagel / Wikimedia Commons",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Crystal_Cove_State_Beach_-_01.jpg",
@@ -1051,7 +1051,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/hbpier.webp",
   "title": "Huntington Beach Pier",
-  "credit": "Mcclane2010",
+  "credit": "© 2014 Mcclane2010",
   "license": "CC BY-SA 3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "url": "https://commons.wikimedia.org/wiki/File:Surfer_at_Huntington_Beach_Pier.jpg",
@@ -1105,7 +1105,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/sanc.webp",
   "title": "San Clemente Pier",
-  "credit": "Don Ramey Logan",
+  "credit": "Photograph by Don Ramey Logan",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "url": "https://commons.wikimedia.org/wiki/File:San_Clemente_Pier_by_Don_Ramey_Logan.jpg",
@@ -1123,7 +1123,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/sanonofre.webp",
   "title": "San Onofre State Beach",
-  "credit": "Downclouding",
+  "credit": "Downclouding · © 2016 André J. Ausseresses",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Dreaming_Ocean.jpg",
@@ -1265,17 +1265,17 @@ window.GUIDE_PHOTOS = [
   "referenceIds": []
  },
  {
-  "file": "media/santa-barbara-island.webp",
-  "title": "Santa Barbara Island",
-  "credit": "Uncredited",
-  "license": "Public domain",
-  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "url": "https://commons.wikimedia.org/wiki/File:Santabarbara_300.jpg",
+  "file": "media/sbi-sea-lions.webp",
+  "title": "Sea lions off Santa Barbara Island",
+  "credit": "NOAA Fisheries",
+  "license": "Public domain (US)",
+  "licenseUrl": "https://videos.fisheries.noaa.gov/detail/videos/b-roll-packages---all/video/4084857759001/b-roll%3A-california-sea-lions",
+  "url": "https://videos.fisheries.noaa.gov/detail/videos/b-roll-packages---all/video/4084857759001/b-roll%3A-california-sea-lions",
   "ids": [
    "catalog-39"
   ],
-  "originalTitle": "Santabarbara 300.jpg",
-  "modification": "Resized and converted to WebP; display may be cropped",
+  "originalTitle": "B-Roll · California Sea Lions · Santa Barbara Island",
+  "modification": "Frame at 04:50.2 converted to WebP. Display may be cropped.",
   "archive": false,
   "areas": [
    "channel"
@@ -1415,7 +1415,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/sunset-cliffs.webp",
   "title": "Sunset Cliffs, Point Loma",
-  "credit": "Rob Reviewer, http://www.ReviewerPhoto.com",
+  "credit": "© 2007 Rob Reviewer · ReviewerPhoto.com",
   "license": "CC BY 3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
   "url": "https://commons.wikimedia.org/wiki/File:Sunsetcliffswikibyreviewer.jpg",
@@ -1523,9 +1523,9 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/moody.webp",
   "title": "USS Moody, archival ship photograph",
-  "credit": "Unknown photographer",
-  "license": "Public domain",
-  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "credit": "Unknown photographer / U.S. Naval History, NH 45725",
+  "license": "Public domain (US)",
+  "licenseUrl": "https://commons.wikimedia.org/wiki/File:Uss_moody_dd277.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Uss_moody_dd277.jpg",
   "ids": [
    "catalog-13"
@@ -1539,7 +1539,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/yukon.webp",
   "title": "HMCS Yukon, archival ship photograph",
-  "credit": "Unknown photographer, Royal Canadian Navy",
+  "credit": "PO Ernie W. Charles / Royal Canadian Navy",
   "license": "Public domain",
   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
   "url": "https://commons.wikimedia.org/wiki/File:HMCS_Yukon_Crowsnest_Jun_1963.jpg",
@@ -1931,20 +1931,6 @@ window.GUIDE_PHOTOS = [
   "referenceIds": []
  },
  {
-  "file": "media/sheephead.webp",
-  "title": "California sheephead in kelp and reef habitat",
-  "credit": "Kristin Riser",
-  "license": "Public domain",
-  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "url": "https://commons.wikimedia.org/wiki/File:Fishy_fishy.jpg",
-  "ids": [],
-  "originalTitle": "Fishy fishy.jpg",
-  "modification": "Resized and converted to WebP; display may be cropped",
-  "archive": false,
-  "areas": [],
-  "referenceIds": []
- },
- {
   "file": "media/garibaldi.webp",
   "title": "Garibaldi off Santa Catalina Island",
   "credit": "Clark Anderson / Aquaimages",
@@ -2039,7 +2025,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/wreck-redsea.webp",
   "title": "SS Carnatic wreck, Red Sea, Egypt",
-  "credit": "W.Strickling",
+  "credit": "W.Strickling · © Dr. Wolfgang Strickling",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Ship_wreck_Carnatic_2017-04-22_Egypt-7947.jpg",
@@ -2116,7 +2102,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/type-c414.webp",
   "title": "Cessna 414 N414RD at Palm Springs, type reference",
-  "credit": "Piemags Aviation",
+  "credit": "Piemags Aviation · © Paul Fearn",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "url": "https://commons.wikimedia.org/wiki/File:N414RD_Cessna_414_landing_at_Palm_Springs,_March_2023.jpg",
@@ -2132,7 +2118,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/type-f6f.webp",
   "title": "F6F-3 Hellcat over California, type reference",
-  "credit": "Uncredited",
+  "credit": "U.S. Navy photo 80-G-K-605 (NARA 179036464)",
   "license": "Public domain",
   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
   "url": "https://commons.wikimedia.org/wiki/File:Grumman_F6F-3_Hellcat_of_VF-1_in_flight_over_California_(USA),_in_1943_(80-G-K-605).jpg",
@@ -2370,7 +2356,7 @@ window.GUIDE_PHOTOS = [
  {
   "file": "media/reef-sealions.webp",
   "title": "Sea lions in the kelp off San Miguel Island",
-  "credit": "Claire Fackler / CINMS / NOAA",
+  "credit": "Claire Fackler, CINMS, NOAA · NOAA/NOS/NMS/CINMS, National Marine Sanctuaries Media Library",
   "license": "Public domain",
   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
   "url": "https://commons.wikimedia.org/wiki/File:California_sea_lions_in_the_kelp_forest_off_San_Miguel_Island.jpg",
