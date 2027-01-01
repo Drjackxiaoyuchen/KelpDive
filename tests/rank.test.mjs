@@ -121,3 +121,11 @@ test('No estimate from weather alone. Rain and swell lower an optical outlook in
  p.optics=null
  assert.equal(c.rankWindow(p,st).forecast,null)
 })
+test('guest visibility is display-only and does not displace member observations in ranking',()=>{
+ const guest={spot:'shaws',visibility:12,observed:now,guest:1}
+ const member={spot:'shaws',visibility:2,observed:now-5000}
+ assert.equal(c.rankViz([guest,member],'shaws',now),member)
+ assert.equal(c.rankViz([guest,member],'shaws',now,true),guest)
+ assert.equal(c.rankViz([{...guest,hidden:2}],'shaws',now,true),undefined)
+ assert.equal(c.rankViz([guest],'shaws',now),undefined)
+})

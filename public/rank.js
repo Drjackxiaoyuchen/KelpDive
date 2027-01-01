@@ -45,8 +45,8 @@ function rankPool(sport,origin,radius){
  const pool=sport==='surf'?BREAKS:ATLAS.filter(a=>a.access==='shore'&&!a.wreck&&(sport==='spear'?a.free&&captainRule(a).state==='limited'&&capMatches(a,'spear'):a[sport]));
  return pool.map(a=>({a,point:gPoint(a)})).filter(x=>x.point).map(x=>({...x,km:kmBetween(origin,x.point)})).filter(x=>x.km<=radius).sort((a,b)=>a.km-b.km)
 }
-function rankViz(posts,id,now){
- return posts?.filter(x=>!x.hidden&&x.spot===id&&num(x.visibility)&&x.visibility>=0&&x.visibility<=100&&num(x.observed)&&x.observed<=now&&now-x.observed<=86400000).sort((a,b)=>b.observed-a.observed)[0]
+function rankViz(posts,id,now,includeGuests=false){
+ return posts?.filter(x=>!x.hidden&&(includeGuests||!x.guest)&&x.spot===id&&num(x.visibility)&&x.visibility>=0&&x.visibility<=100&&num(x.observed)&&x.observed<=now&&now-x.observed<=86400000).sort((a,b)=>b.observed-a.observed)[0]
 }
 // Weights describe preferences only. A high score can never override a hold.
 function rankWindow(pack,st){

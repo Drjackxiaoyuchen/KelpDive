@@ -17,7 +17,7 @@ function cleanCoast(){stopBreakFlow?.();rgen++;clearInterval(rjob);rmap?.remove(
 function cleanComposer(){if(modal.open&&$('#rForm'))return;rpicker?.remove();rpicker=null;rphotos.forEach(x=>URL.revokeObjectURL(x.url));rphotos=[]}
 function bulletinPage(){
 return `<div class="wrap inside rpt"><div class="rHead"><div><small>KELPDIVE &nbsp; / &nbsp; SOCAL</small><h1>${bi('海岸社区','Coast community')}</h1></div><button class="primary" data-compose="${rspot||site.id}">${icon('plus')}${bi('发布实报','Post report')}</button></div>
-<div class="rBar"><button data-rmode="reports" aria-pressed="${coastMode==='reports'}">${bi('潜友实报','Field reports')}</button><button data-rmode="sources" aria-pressed="${coastMode==='sources'}">${bi('沿岸快报','Coastal news')}</button></div>
+<div id="rAccount"></div><div class="rBar"><button data-rmode="reports" aria-pressed="${coastMode==='reports'}">${bi('潜友实报','Field reports')}</button><button data-rmode="sources" aria-pressed="${coastMode==='sources'}">${bi('沿岸快报','Coastal news')}</button></div>
 ${coastMode==='sources'?sourcePage():`<div class="rCols"><section><div class="rBox rGeo"><div id="rMap"></div>
 <div class="rKey"><span>● ${bi('潜点与浪点','Dive & surf')}</span><b>⚑ ${bi('潜友标点','Shared pins')}</b><strong>● ${bi('有实报','Reports')}</strong></div>
 <div class="rPins">${USER_SPOTS.map(s=>`<button data-reports-at="${s.id}">${icon('map-pin',17)} ${s.name} ${icon('arrow-right',16)}</button>`).join('')}</div>
@@ -58,7 +58,7 @@ if(more){d.posts=[...rdata.posts,...d.posts];d.expanded=true}
 rdata=d;
 if(page==='community'){
 if(key&&!port(key)?.lat&&d.posts.length&&!more)rmap.setView([d.posts[0].lat,d.posts[0].lon],11);
-drawReports();
+rAccountLinks(d);drawReports();
 if(location.search.includes('compose=1')){
 history.replaceState(null,'','/#community');
 if(d.signedIn)openReport(get('postingAt',site.id))}
@@ -76,7 +76,7 @@ function renderSpotReports(){
 const box=$('#spotNews');if(!box)return;
 const s=page==='surf'?pickedBreak():site;
 const a=rdata.posts.filter(x=>x.spot===s.id&&!x.hidden&&day(x.observed)===day(Date.now()));
-box.innerHTML=`<div class="rBox rMini"><div><b>${s.name} · ${bi('今日实报','Today’s reports')} (${a.length})</b>${a.length?reportStats(a[0])+`<small>${shoreDate(a[0].observed)} · ${bi('潜友自报','Community observation')}</small>`:`<small>${bi('尚无今日水下能见度或现场观察','No observations here today')}</small>`}</div><div>${page==='home'?`<button class="text" data-atlas="${s.id}">${bi('照片与停车','Photos & parking')}</button>`:''}<button class="text" data-reports-at="${s.id}">${bi('查看实报','All reports')} ↗</button><button class="primary" data-compose="${s.id}">+ ${bi('发布','Post')}</button></div></div>`}
+box.innerHTML=`<div class="rBox rMini"><div><b>${s.name} · ${bi('今日实报','Today’s reports')} (${a.length})</b>${a.length?(a[0].guest?bi('游客实报 · 未核实','Guest · Unverified'):'')+reportStats(a[0])+`<small>${shoreDate(a[0].observed)} · ${bi('潜友自报','Community observation')}</small>`:`<small>${bi('尚无今日水下能见度或现场观察','No observations here today')}</small>`}</div><div>${page==='home'?`<button class="text" data-atlas="${s.id}">${bi('照片与停车','Photos & parking')}</button>`:''}<button class="text" data-reports-at="${s.id}">${bi('查看实报','All reports')} ↗</button><button class="primary" data-compose="${s.id}">+ ${bi('发布','Post')}</button></div></div>`}
 function drawReports(){
 if(!rdata||!rmap)return;
 const rows=rdata.posts.filter(p=>(rperiod==='all'||(rperiod==='0'?day(p.observed)===day(Date.now()):Date.now()-p.observed<168*hour))&&(!rtopic||(rtopic==='fish'?p.fish:rtopic==='vis'?num(p.visibility):p.sea||num(p.swell))));
@@ -89,15 +89,15 @@ if(on)dot.bringToFront().openTooltip()}
 const selected=port(rspot);
 $('#rInfo').innerHTML=`<div class="rLine"><span>${rows.length} ${bi('条 · 现场自报，未经核实',(rows.length===1?'report':'reports')+' · Unverified observations')}</span><button data-rrefresh>${icon('refresh-cw',15)} ${bi('刷新','Refresh')}</button></div>${selected?.lat?`<small>${selected.lat.toFixed(6)}, ${selected.lon.toFixed(6)} · ${link('https://www.google.com/maps?q='+selected.lat+','+selected.lon,'Google Maps')}</small>`:''}`;
 $('#rPosts').innerHTML=(rows.map(p=>`<article class="rBox rPost">
-<div class="rLine"><button class="text" data-reports-at="${p.spot}">${icon('map-pin',16)}${esc(port(p.spot)?.name)}</button><small>${choice(p.activity)}</small></div>
+<div class="rLine"><button class="text" data-reports-at="${p.spot}">${icon('map-pin',16)}${esc(port(p.spot)?.name)}</button><small>${p.guest?bi('游客实报 · 未核实','Guest · Unverified'):choice(p.activity)}</small></div>
 <small><b translate="no">${esc(p.nickname)}</b> · ${shoreDate(p.observed)} ${p.hidden?bi('已隐藏','Hidden'):''}</small>${reportStats(p)}
 <p translate="no">${esc(p.body)}</p><div class="rPhotos">${Array.from({length:p.photos},(_,i)=>`<button data-enlarge><img loading="lazy" src="/api/photo?id=${p.id}&n=${i}" alt="${esc(port(p.spot)?.name)} · ${i+1}"></button>`).join('')}</div>
 <div class="rLine"><small>${bi('发布于','Posted')} ${shoreDate(p.created)}</small>${p.mine?`<button data-rdelete="${p.id}">${bi('删除','Delete')}</button>`:rdata.signedIn?`<button data-rflag="${p.id}">${bi('举报','Flag')}</button>`:''}</div></article>`).join('')||`<div class="rBox rEmpty">${icon('waves',36)}<h3>${bi('暂无符合条件的实报','No matching reports')}</h3><p>${bi('在这里分享水下能见度、鱼种、浪高和现场照片。','Share visibility, fish sightings, waves and photos.')}</p><button class="primary" data-compose="${rspot||site.id}">${bi('发布实报','Post a report')}</button></div>`)+(rdata.more?`<button class="text" data-rmore>${bi('加载更早实报','Load older reports')}</button>`:'');
-$('#rAuth').innerHTML=`<a href="${esc(rdata.signedIn?rdata.logout:rdata.login)}">${rdata.signedIn?bi('本地开发账号','Local development identity'):bi('通过 ChatGPT 登录后发布','Sign in with ChatGPT to post')}</a>`}
+$('#rAuth').innerHTML=`<a href="${esc(rdata.signedIn?rdata.logout:rdata.login)}">${rdata.signedIn?bi('本地开发账号','Local development identity'):bi('登录 ChatGPT 上传照片和管理实报','Sign in with ChatGPT for photos and history')}</a>`}
 
 
 async function rwrite(form){
-const res=await fetch('/api/reports',{method:'POST',headers:{'X-Kelp-Write':'report'},body:form});
+const res=await fetch('/api/reports',{method:'POST',headers:{'X-Kelp-Write':'report','X-Kelp-Lang':KD_EN?'en':'zh'},body:form});
 const result=await res.json();if(!res.ok)throw Error(result.error||bi('请重试','Please retry'));return result}
 async function asJpeg(file){
 const url=URL.createObjectURL(file);try{
@@ -114,7 +114,7 @@ save('postingAt',id);
 let auth=rdata;
 if(!auth)try{auth=await (await fetch('/api/reports?spot='+id)).json()}catch{}
 if(!auth?.login){show('Community',bi('暂时无法连接，请稍后重试','Could not connect. Please try again.'));return}
-if(!auth.signedIn){show(bi('分享现场观察','Share a report'),`<h3>${esc(port(id).name)}</h3><p>${bi('公开浏览无需登录。发布实报请先用 ChatGPT 登录，社区只展示你填写的昵称。','Anyone can read reports. Sign in with ChatGPT to post under a nickname.')}</p><a class="primary" href="${esc(auth.login)}">${bi('登录并继续','Sign in to continue')} ↗</a>`);return}
+if(!auth.signedIn)return guestComposer(id,auth);
 const opts=a=>a.map(x=>`<option value="${x}">${choice(x)}</option>`).join(''),u=units('wave');
 show(bi('发布现场实报','New field report'),`<form id="rForm">
 <label>${bi('地点','Location')}<select name="spot">${siteOptions(id)}</select></label>
@@ -132,15 +132,7 @@ show(bi('发布现场实报','New field report'),`<form id="rForm">
 <small>${bi('内容和地点将公开。请只上传有权公开分享的照片，避开人脸与私人信息。发布即允许 KelpDive 存储、压缩、移除定位信息并在本站公开展示照片。你可删除自己的实报。','Public post and location. Share only photos you have the right to publish. Avoid faces and private details. By posting, you allow KelpDive to store, compress, strip location metadata from and publicly display these images on this site. You can delete your report.')}</small>
 <div role="alert" id="rError"></div><button type="submit" class="primary">${bi('公开发布','Publish publicly')} ${icon('arrow-right',16)}</button></form>`);
 const f=$('#rForm'),err=$('#rError'),send=f.querySelector('[type="submit"]'),upload=$('#rFiles');
-let coords=null;
-function changePoint(){
-const p=port(f.elements.spot.value);
-coords=null;$('#rLocate').hidden=!!p.lat;rpicker?.remove();rpicker=null;
-if(!p.lat){
-const base=({la:[33.84,-118.52],sd:[32.88,-117.25],oc:[33.52,-117.78],catalina:[33.38,-118.45],ventura:[34.12,-119.15],channel:[34,-119.65],mexico:[31.9,-116.7]})[p.reg]||[33.55,-118.2];
-rpicker=reportMap('rPicker',base,9);
-let marker;rpicker.on('click',e=>{coords=[e.latlng.lat,e.latlng.lng].map(v=>v.toFixed(2));marker?.remove();marker=L.circleMarker(coords,{radius:9}).addTo(rpicker)})}}
-f.elements.spot.onchange=changePoint;changePoint();
+const pin=setupPin(f);
 function preview(){$('#rPreview').innerHTML=rphotos.map((x,i)=>`<button type="button" aria-label="Remove photo" data-drop="${i}"><img src="${x.url}" alt=""><b>×</b></button>`).join('')}
 $('#rPreview').onclick=e=>{const b=e.target.closest('[data-drop]');if(!b)return;URL.revokeObjectURL(rphotos.splice(+b.dataset.drop,1)[0].url);preview()};
 upload.onchange=async()=>{
@@ -151,7 +143,7 @@ try{for(const file of files){const pic=await asJpeg(file);if(!f.isConnected||!mo
 catch{err.textContent=bi('无法处理图片，请试试 JPEG 或 PNG','Could not process photo. Try JPEG or PNG.')}
 finally{send.disabled=upload.disabled=false}};
 f.onsubmit=async e=>{
-e.preventDefault();const fd=new FormData(f),id=fd.get('spot');
+e.preventDefault();const fd=new FormData(f),id=fd.get('spot'),coords=pin();
 if(!port(id).lat&&!coords){err.textContent=bi('请在地图上标点','Tap the map to mark the site');return}
 if(coords){fd.set('lat',coords[0]);fd.set('lon',coords[1])}
 for(const name of ['visibility','swell'])if(fd.get(name)!=='')fd.set(name,+fd.get(name)/(metric?1:3.28084));
@@ -166,6 +158,7 @@ if(!rmap||!$('#rSpot')||$('#rPeriod').value!==rperiod||$('[data-rtopic][aria-pre
 scrollTo(0,0)}
 document.addEventListener('click',async e=>{
 const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.library)return reportLibrary(d.library);
 if(d.rmode){coastMode=d.rmode;render()}
 if(d.reportsAt!=null)visitReports(d.reportsAt);
 if(d.compose!=null)openReport(d.compose);
@@ -178,3 +171,94 @@ const fd=new FormData();fd.set('action',d.rdelete?'remove':'flag');fd.set('id',d
 try{await rwrite(fd);if(d.rflag)alert(bi('已收到举报','Flag received'));mountShore()}catch(error){alert(error.message)}}
 })
 
+
+function setupPin(f){
+let coords=null;
+function changePoint(){
+const p=port(f.elements.spot.value);
+coords=null;$('#rLocate').hidden=!!p.lat;rpicker?.remove();rpicker=null;
+if(!p.lat){
+const base=({la:[33.84,-118.52],sd:[32.88,-117.25],oc:[33.52,-117.78],catalina:[33.38,-118.45],ventura:[34.12,-119.15],channel:[34,-119.65],mexico:[31.9,-116.7]})[p.reg]||[33.55,-118.2];
+rpicker=reportMap('rPicker',base,9);
+let marker;rpicker.on('click',e=>{coords=[e.latlng.lat,e.latlng.lng].map(v=>v.toFixed(2));marker?.remove();marker=L.circleMarker(coords,{radius:9}).addTo(rpicker)})}}
+f.elements.spot.onchange=changePoint;changePoint();
+return ()=>coords;
+}
+function rAccountLinks(auth){
+ const bar=$('#rAccount');if(!bar)return;
+ bar.innerHTML=auth.signedIn?
+  `<button data-library="mine">${bi('我的实报','My reports')}</button><button data-library="dives">${bi('私人潜水记录','Saved dives')}</button><button data-library="review">${bi('审核游客实报','Review guests')}</button>`:
+  `<span>${bi('免登录分享能见度和浪况','Share visibility and surf without signing in')}</span><a target="_top" href="${esc(auth.login)}">${bi('登录发照片','Sign in for photos')}</a>`
+}
+async function reportLibrary(view,offset=0){
+ const title={mine:bi('我的实报','My reports'),dives:bi('私人潜水记录','Saved dives'),review:bi('审核游客实报','Review guest reports')}[view];
+ show(title,'<div id="reportShelf" aria-live="polite">…</div>');
+ const box=$('#reportShelf');
+ try{
+ const res=await fetch('/api/reports?view='+view+'&offset='+offset,{cache:'no-store'});
+ if(!res.ok)throw Error(bi('请重新登录或稍后再试','Sign in again or retry later'));
+ const data=await res.json();if(!box.isConnected||!modal.open)return;
+ if(!data.posts.length&&offset)return reportLibrary(view,Math.max(0,offset-20));
+ const note={
+  mine:bi('选择实报，单独保存一份潜水记录。删除原帖会一并删除公开照片，已保存的私人记录会保留。','Save a private copy of a dive. Deleting a report removes its photos but keeps your saved copy.'),
+  dives:bi('从「我的实报」保存的文字和海况，仅本人可见，登录后可跨设备查看。照片不复制，原有设备日志不上传。','Private text and conditions saved from My reports, available on your signed-in devices. Photos and local logbooks stay separate.'),
+  review:bi('请检查是否有广告、冒充或明显不合理的数据。通过后会公开，审核不代表核实海况。拿不准可跳过，24 小时内未通过的实报会过期。','Screen for spam, impersonation and implausible data. Approval publishes the report without verifying conditions. Skip if unsure. Pending reports expire after 24 hours.')
+ }[view];
+ const labels={saveDive:bi('存为私人记录','Save dive'),forgetDive:bi('删除记录','Delete record'),remove:bi('删除实报','Delete post'),approve:bi('通过并公开','Approve & publish'),reject:bi('不通过','Reject')};
+ function button(p,action){return `<button type="button" data-decision="${action}" data-report="${p.id}">${labels[action]}</button>`}
+ box.innerHTML=`<div class="rShelfTabs">${[['mine',bi('我的实报','My reports')],['dives',bi('私人记录','Saved dives')],['review',bi('待审核','Review')]].map(([k,l])=>`<button data-library="${k}" aria-pressed="${k===view}">${l}</button>`).join('')}</div><p class="rHint">${note}</p>`+
+ (data.posts.map(p=>`<article class="rBox"><div class="rLine"><strong>${esc(port(p.spot)?.name)}</strong><small>${p.guest?bi('游客实报','Guest report'):choice(p.activity)}</small></div>
+ <small translate="no">${p.nickname?esc(p.nickname)+' · ':''}${new Date(p.observed).toLocaleString(KD_EN?'en-US':'zh-CN',{timeZone:PT,year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} PT</small>
+ ${reportStats(p)}${p.body?'<p translate="no">'+esc(p.body)+'</p>':''}
+ ${view==='mine'&&p.hidden?bi('已隐藏','Hidden'):''}
+ ${view==='mine'&&!p.hidden&&p.photos?`<div class="rPhotos">${Array.from({length:p.photos},(_,i)=>`<img alt="" src="/api/photo?id=${p.id}&n=${i}">`).join('')}</div>`:''}
+ <div class="rCommands">${view==='review'?button(p,'approve')+button(p,'reject'):view==='dives'?button(p,'forgetDive'):(p.saved?bi('已保存','Saved'):button(p,'saveDive'))+button(p,'remove')}</div></article>`).join('')||
+ `<p class="rEmpty">${view==='review'?bi('暂无待审实报','Queue is clear'):view==='dives'?bi('到「我的实报」选择一条潜水实报保存。','Save a dive from My reports.'):bi('还没有发布实报','No reports yet')}</p>`)+
+ `<div class="rCommands">${offset?'<button data-previous>'+bi('上一页','Previous')+'</button>':''}${data.more?'<button data-next>'+bi('下一页','Next')+'</button>':''}</div>`;
+ box.onclick=async e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.hasAttribute('data-next'))return reportLibrary(view,offset+20);
+  if(btn.hasAttribute('data-previous'))return reportLibrary(view,offset-20);
+  const {decision,report}=btn.dataset;if(!decision)return;
+  if(decision!=='saveDive'&&!confirm(labels[decision]+'?'))return;
+  const fd=new FormData();fd.set('action',decision);fd.set('id',report);
+  btn.disabled=true;
+  try{await rwrite(fd);if(page==='community'&&coastMode==='reports')mountShore();
+   if(modal.open&&box.isConnected)reportLibrary(view,offset)
+  }catch(err){btn.disabled=false;alert(err.message)}
+ }
+ }catch(err){box.textContent=err.message}
+}
+function guestComposer(id,auth){
+ const u=units('wave');
+ show(bi('游客快速实报','Quick guest report'),`<form id="rForm">
+ <p class="rHint">${bi('无需登录。请填写亲眼观察到的海况，潜友审核通过后会公开显示昵称和实报。','No sign-in needed. Share firsthand conditions. Your nickname and report become public after community review.')}</p>
+ <label>${bi('潜点','Spot')}<select name="spot">${siteOptions(id)}</select></label>
+ <div id="rLocate" hidden><small>${bi('轻点地图标记大致位置，精度约 1 公里。','Tap the map for an approximate position, rounded to about 1 km.')}</small><div id="rPicker"></div></div>
+ <div class="rPair">
+ <label>${bi('公开昵称','Nickname')}<input required name="nickname" autocomplete="off" maxlength="20" placeholder="${bi('中英文开头','Start with a letter')}" value="${esc(get('quickName',''))}"></label>
+ <label>${bi('观察时间','Observed')}<select name="elapsed">${[0,.5,1,2,3,4,6,8,12,18,24].map(h=>`<option value="${h}">${!h?bi('刚刚','Just now'):h===.5?bi('半小时前','30 min ago'):h+bi(' 小时前',' h ago')}</option>`).join('')}</select></label>
+ <label>${bi('水下能见度','Visibility')} (${u})<input type="number" min="0" max="${metric?100:328.08}" step="any" inputmode="decimal" name="visibility" placeholder="—" required></label>
+ <label>${bi('浪况','Surf')}<select name="sea" required><option value="">${bi('请选择','Choose')}</option>${Object.keys(words).slice(7).map(w=>`<option value="${w}">${choice(w)}</option>`).join('')}</select></label>
+ </div>
+ <input type="hidden" name="website" tabindex="-1" autocomplete="off">
+ <small>${bi('待审信息仅登录用户可见，24 小时后过期。为防刷，系统用每天更换的网络标识限频。请勿填写联系方式。','Signed-in members can review pending reports for 24 hours. A rotating network ID limits spam. Keep contact details private.')}</small>
+ <div role="alert" id="rError"></div><button type="submit" class="primary">${bi('提交审核','Submit for review')}</button>
+ <a target="_top" class="rLogin" href="${esc(auth.login)}">${bi('登录 ChatGPT 传照片、写鱼讯和管理记录','Sign in with ChatGPT for photos, sightings and history')}</a></form>`);
+ const f=$('#rForm'),send=f.querySelector('[type=submit]'),err=$('#rError'),pin=setupPin(f);
+ f.onsubmit=async e=>{
+  e.preventDefault();if(send.disabled)return;
+  const fd=new FormData(f),spot=fd.get('spot'),coords=pin();
+  if(!port(spot).lat&&!coords){err.textContent=bi('请在地图上标点','Tap the map to mark the site');return}
+  if(coords){fd.set('lat',coords[0]);fd.set('lon',coords[1])}
+  fd.set('action','guest');fd.set('visibility',String(+fd.get('visibility')/(metric?1:3.28084)));
+  send.disabled=true;err.textContent=bi('提交中…','Submitting…');
+  try{
+   await rwrite(fd);save('quickName',fd.get('nickname'));
+   if(f.isConnected&&modal.open){
+    show(bi('已提交，等待审核','Submitted for review'),`<h3>${esc(port(spot).name)}</h3><p>${bi('审核通过后会显示在社区和地图上。24 小时内未通过的实报自动过期。','Approved reports appear on the map and community feed. Unapproved reports expire after 24 hours.')}</p><button class="primary" data-do="close">${bi('知道了','Done')}</button>`);
+    cleanComposer()
+   }
+  }catch(error){err.textContent=error.message;send.disabled=false}
+ }
+}

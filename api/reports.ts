@@ -6,16 +6,77 @@ export const dynamic='force-dynamic';
 const hour=3600000;
 const out=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Vary':'Cookie'}});
 const fail=(error:string,status=400)=>out({error},status);
+const day=24*hour;
+const cols='id,nickname,spot,lat,lon,created,observed,activity,visibility,swell,sea,fish,body,photos,hidden,guest';
+const diveCols='id,spot,observed,activity,visibility,swell,sea,fish,body';
 export async function GET(req:Request){
- const auth=await getChatGPTUser(),query=new URL(req.url).searchParams, db=env.DB!;
- const params:(number|string)[]=[auth?.userId||'',auth?.userId||''];
- let cond='(hidden=0 OR owner=?)';
- const site=query.get('spot');
- if(site){cond+=' AND spot=?';params.push(site)}
- const start=Number(query.get('before')||0);
- if(start>0){cond+=' AND observed<?';params.push(start)}
- const result=await db.prepare('SELECT id,nickname,spot,lat,lon,created,observed,activity,visibility,swell,sea,fish,body,photos,hidden,owner=? AS mine FROM reports WHERE '+cond+' ORDER BY observed DESC, created DESC LIMIT 101').bind(...params).all();
- return out({signedIn:!!auth,login:chatGPTSignInPath('/?compose=1#community'),logout:chatGPTSignOutPath('/#community'),posts:result.results.slice(0,100),more:result.results.length>100})
+ const auth=await getChatGPTUser(req),query=new URL(req.url).searchParams, db=env.DB!;
+ const view=query.get('view')||'public';
+ if(!['public','mine','dives','review'].includes(view))return fail('Unknown view');
+ if(view!=='public'&&!auth)return fail('请先登录 ChatGPT',401);
+ const uid=auth?.userId||'';
+ const params:(number|string)[]=[];
+ let sql='',order='observed DESC,created DESC';
+ if(view==='dives'){
+  sql='SELECT '+diveCols+' FROM saved_dives WHERE owner=?';params.push(uid);order='observed DESC,id'
+ }else if(view==='review'){
+  sql='SELECT '+cols+' FROM reports WHERE guest=1 AND hidden=2 AND created>?';params.push(Date.now()-day);order='created ASC'
+ }else if(view==='mine'){
+  sql='SELECT '+cols+',1 AS mine, EXISTS(SELECT 1 FROM saved_dives d WHERE d.id=reports.id AND d.owner=reports.owner) AS saved FROM reports WHERE owner=? AND guest=0';
+  params.push(uid)
+ }else{
+  sql='SELECT '+cols+',owner=? AS mine FROM reports WHERE hidden=0';params.push(uid);
+  const site=query.get('spot');
+  if(site){sql+=' AND spot=?';params.push(site)}
+  const start=Number(query.get('before')||0);
+  if(start>0){sql+=' AND observed<?';params.push(start)}
+ }
+ const offset=view==='public'?0:Number(query.get('offset')||0);
+ if(!Number.isSafeInteger(offset)||offset<0||offset>100000)return fail('Invalid offset');
+ const take=view==='public'?100:20;
+ const result=await db.prepare(sql+' ORDER BY '+order+' LIMIT ? OFFSET ?').bind(...params,take+1,offset).all();
+ return out({signedIn:!!auth,login:chatGPTSignInPath('/?compose=1#community'),logout:chatGPTSignOutPath('/#community'),posts:result.results.slice(0,take),more:result.results.length>take})
+}
+
+// Rotate the network pseudonym daily. Never store raw network addresses.
+async function guestReport(req:Request,form:FormData,now:number){
+ const db=env.DB!;
+ const bad=(zh:string,en:string,status=400)=>fail(req.headers.get('x-kelp-lang')==='en'?en:zh,status);
+ const fields=new Set(['action','nickname','spot','visibility','sea','elapsed','website','lat','lon']);
+ for(const [key,value] of form.entries()){
+  if(!fields.has(key)||typeof value!=='string'||form.getAll(key).length!==1)return bad('游客仅可填写快速实报','Only quick report fields are allowed')
+ }
+ const text=(key:string)=>String(form.get(key)??'').trim();
+ const nickname=text('nickname').normalize('NFKC'),spot=text('spot'),sea=text('sea');
+ if(text('website')||!/^\p{L}[\p{L}\p{N} _-]{0,19}$/u.test(nickname)||/(https?|www|admin|moderator|kelpdive|官方|管理员|微信|\d{6})/iu.test(nickname))
+  return bad('昵称需以文字开头，限 20 字，不含联系方式或官方称呼。','Start with a letter. Use up to 20 characters, no contact details or official titles.');
+ const place=places.find(x=>x.id===spot);
+ if(!place&&!extra.some(x=>x.id===spot))return bad('请选择潜点','Choose a listed site');
+ const lat=place?.lat??Math.round(Number(text('lat'))*100)/100,lon=place?.lon??Math.round(Number(text('lon'))*100)/100;
+ if(!(lat>27&&lat<37&&lon> -124&&lon< -114))return bad('请在地图标记潜点','Mark the site on the map');
+ const vis=Number(text('visibility')),ago=Number(text('elapsed')||0);
+ if(!text('visibility')||!(vis>=0&&vis<=100)||!['平静','小浪','中浪','大浪','涌动强'].includes(sea)||![0,.5,1,2,3,4,6,8,12,18,24].includes(ago))
+  return bad('请核对能见度、浪况和时间','Check visibility, surf and time');
+ const today=Math.floor(now/day);
+ await db.prepare('INSERT OR IGNORE INTO rate_salts(day,salt) VALUES (?,?)').bind(today,crypto.randomUUID()).run();
+ const row=await db.prepare('SELECT salt FROM rate_salts WHERE day=?').bind(today).first<{salt:string}>();
+ const network=req.headers.get('cf-connecting-ip')||'shared';
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(row!.salt+'|'+network));
+ const key='guest:'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+ // A single conditional insert also enforces limits on concurrent submissions.
+ const sql=`INSERT INTO reports (id,owner,nickname,spot,lat,lon,created,observed,activity,visibility,swell,sea,fish,body,photos,hidden,guest)
+ SELECT ?,?,?,?,?,?,?,?,'游客实报',?,NULL,?,'','',0,2,1
+ WHERE NOT EXISTS(SELECT 1 FROM reports WHERE owner=? AND created>?)
+ AND (SELECT COUNT(*) FROM reports WHERE owner=? AND created>?)<5
+ AND NOT EXISTS(SELECT 1 FROM reports WHERE guest=1 AND spot=? AND nickname=? AND created>?)
+ AND (SELECT COUNT(*) FROM reports WHERE hidden=2 AND created>?)<200`;
+ const [, ,result]=await db.batch([
+  db.prepare('DELETE FROM rate_salts WHERE day<?').bind(today-1),
+  db.prepare('DELETE FROM reports WHERE guest=1 AND hidden IN (1,2) AND created<?').bind(now-day),
+  db.prepare(sql).bind(crypto.randomUUID(),key,nickname,spot,lat,lon,now,now-ago*hour,vis,sea,key,now-60000,key,now-hour,spot,nickname,now-600000,now-hour)
+ ]);
+ if(!result.meta.changes)return bad('提交过于频繁或重复，请稍后再试。','Duplicate or too many reports. Try again later.',429);
+ return out({ok:true,pending:true},202)
 }
 // Canvas emits a single baseline JPEG scan. Drop metadata, comments and trailing bytes.
 function sanitize(a:Uint8Array){
@@ -44,17 +105,45 @@ function sanitize(a:Uint8Array){
  throw Error()
 }
 export async function POST(req:Request){
- const auth=await getChatGPTUser();
- if(!auth)return fail('请先登录 ChatGPT',401);
+ const auth=await getChatGPTUser(req);
+
  if(req.headers.get('x-kelp-write')!=='report'||req.headers.get('sec-fetch-site')==='cross-site')return fail('请在站内操作',403);
- const owner=auth.userId,db=env.DB!,bucket=env.BUCKET!,now=Date.now();
+ const db=env.DB!,bucket=env.BUCKET!,now=Date.now();
+ if(!auth&&Number(req.headers.get('content-length'))>8192)return fail('Quick report too large',413);
  if(Number(req.headers.get('content-length'))>5_000_000)return fail('照片过大，请换一张试试',413);
  let form:FormData;
- try{form=await req.formData()}catch{return fail('请检查上传内容')}
+ try{
+  if(!auth&&req.body){
+   const reader=req.body.getReader(),chunks:Uint8Array[]=[];let size=0;
+   for(;;){
+    const item=await reader.read();if(item.done)break;
+    size+=item.value.byteLength;
+    if(size>8192){void reader.cancel();return fail('Quick report too large',413)}
+    chunks.push(item.value)
+   }
+   const data=new Uint8Array(size);let pos=0;
+   for(const chunk of chunks){data.set(chunk,pos);pos+=chunk.byteLength}
+   form=await new Response(data,{headers:{'Content-Type':req.headers.get('content-type')||''}}).formData()
+  }else form=await req.formData()
+ }catch{return fail('请检查上传内容')}
  const field=(key:string)=>String(form.get(key)??'').trim();
  const action=field('action'),id=field('id');
+ if(action==='guest')return guestReport(req,form,now);
+ if(!auth)return fail('请先登录 ChatGPT',401);
+ const owner=auth.userId;
+ if(action==='saveDive'||action==='forgetDive'){
+  const result=action==='saveDive'
+    ?await db.prepare('INSERT OR IGNORE INTO saved_dives (owner,'+diveCols+') SELECT owner,'+diveCols+' FROM reports WHERE id=? AND owner=? AND guest=0').bind(id,owner).run()
+    :await db.prepare('DELETE FROM saved_dives WHERE id=? AND owner=?').bind(id,owner).run();
+  return result.meta.changes?out({ok:true}):fail('记录不存在或已处理 · No change',409)
+ }
+ if(action==='approve'||action==='reject'){
+  const result=await db.prepare(`UPDATE reports SET hidden=?,reviewer=?,reviewed=? WHERE id=? AND guest=1 AND hidden=2 AND created>?
+   AND (SELECT COUNT(*) FROM reports WHERE reviewer=? AND reviewed>?)<30`).bind(action==='approve'?0:1,owner,now,id,now-day,owner,now-hour).run();
+  return result.meta.changes?out({ok:true}):fail('已处理、已过期或审核过于频繁 · Already reviewed, expired or rate limited',409)
+ }
  if(action==='remove'||action==='flag'){
-  const row=await db.prepare('SELECT owner,photos FROM reports WHERE id=?').bind(id).first<{owner:string,photos:number}>();
+  const row=await db.prepare('SELECT owner,photos FROM reports WHERE id=? AND hidden<>2').bind(id).first<{owner:string,photos:number}>();
   if(!row)return fail('这条记录已不存在',404);
   if(action==='remove'){
    if(row.owner!==owner)return fail('仅发布者可以删除',403);

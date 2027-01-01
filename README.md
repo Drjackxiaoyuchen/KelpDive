@@ -30,7 +30,9 @@ Compare the experimental clarity outlook with the latest site report. Only the s
 - **[Live / 直播](https://kelpdive-socal.jackchen38652.chatgpt.site/#live)** — Six publisher players plus five external cameras. Select play for the two Newport Beach views.
 - **[Field guide / 图鉴](https://kelpdive-socal.jackchen38652.chatgpt.site/#species)** — 149 illustrated entries with photo credits. Multi-species groups show a representative example.
 - **Spots / 地点** — 110 guide entries, including offshore wrecks and historical search areas. Photographs are marked as site, reference or archival images. A map without a pin shows an area only.
-- **Community / 社区** — Share visibility, fish sightings, waves and up to three photos at a selected spot. Public reports can be flagged and authors can remove their own posts. Your trip and dive log stay on your device.
+- **Community / 社区** — Guests can submit visibility and surf without signing in. Signed-in members can review guest entries, add up to three photos to their own reports and manage their posts. Approved guest observations appear on the map but do not affect rankings. Save a private text snapshot of your own report under My reports. Your separate device logbook and plans stay local.
+
+游客可免登录提交能见度和浪况。登录用户可审核游客实报、上传照片、管理自己的帖子，并从「我的实报」单独保存私人记录。游客实报通过审核后才上图，不计入排名。私人记录不复制照片，删除原帖后仍可在账号内查看或单独删除。原有本机日志不会自动上传。
 - **Planner / 行程** — Select a date and time to compare seven days of hourly wind, waves, currents, tides and alerts. 选择日期与时段，自动更新简报和装备清单。 Check the date and area of each notice. 气量试算只供受训者复核输入。请勿用它决定实际折返、减压、紧急供气或是否入水。
 - **Local services / 周边服务** — 13 shops with service details and direct links. Hours are scheduled hours. Parking notes and historical demand are separate from live availability.
 
@@ -47,9 +49,9 @@ npm run dev
 
 Open [the local guide](http://127.0.0.1:8796/#map). Weather, map tiles, external services and cameras require network access. If you are offline, you can still inspect the catalog and edit the guide.
 
-本仓库使用本地 Worker、SQLite 和对象存储模拟环境。本地开发共用一个模拟发布者，测试照片和帖子只会写进本机的 `.wrangler/`。**不要对外暴露本地服务。** 线上版使用单独的身份验证与托管绑定，仓库不含生产密钥、账号数据、社区帖子或照片。修改本地文件或提交 PR 不会更新线上网站。
+本仓库使用本地 Worker、SQLite 和对象存储模拟环境。本地开发默认使用模拟发布者，测试照片和帖子只会写进本机的 `.wrangler/`。**不要对外暴露本地服务。** 线上版使用单独的身份验证与托管绑定，仓库不含生产密钥、账号数据、社区帖子或照片。修改本地文件或提交 PR 不会更新线上网站。
 
-The public development adapter in `local.ts` is loopback-only and uses one simulated author. It is unsuitable for deployment. Before hosting an independent instance, implement trusted authentication, access controls and storage bindings. The hosted edition uses a separate sign-in adapter. Never copy real community data into a fixture.
+The public development adapter in `local.ts` is loopback-only and uses a simulated author by default. For local testing only, the kdLocal cookie selects guest or buddy. It is unsuitable for deployment. Before hosting an independent instance, implement trusted authentication, access controls and storage bindings. The hosted edition uses a separate sign-in adapter. Never copy real community data into a fixture.
 
 ## Contribute · 贡献
 
@@ -67,3 +69,10 @@ Each third-party asset keeps its own terms. See [photo credits](public/PHOTOS.md
 `npm test` checks the six official embed URLs, the five publisher-only links, default selection, photo ledger and marine-data behavior on push and pull request. To verify actual playback before and after a release, use Chrome and an optional local Playwright installation (`npm install --no-save --package-lock=false playwright`). Run `node tests/check-live.cjs` on the local server or pass the deployed site URL as an argument. The browser checks that video time advances. A failed check can also indicate an unavailable publisher or a network issue. Check the publisher link before changing a feed.
 
 发布前后分别运行浏览器测试，确认六个站内镜头实际播放。若上游停播或网络异常，先核对原站，保留其他可用的播放器和全部原站入口。
+
+
+## Community review · 社区审核
+
+Guest reports accept only a nickname, catalog site (coarse pin where needed), observation time, underwater visibility and surf category. A rotating network identifier limits submissions to one per minute and five per hour, with duplicate nickname/site and queue checks. Networks may share a limit. The application does not store raw IP addresses in the reports database.
+
+All signed-in members can screen submissions for abuse. One approval publishes a report. Review does not validate conditions or verify a guest’s identity. Pending submissions expire after 24 hours. Rejected and expired guest submissions are cleaned up on subsequent guest writes. Third-party login options remain future work pending platform support.

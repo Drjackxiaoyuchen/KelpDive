@@ -4,3 +4,15 @@
 @media(max-width:400px){.bar .tools .primary{font-size:11px;padding:6px}.bar .logo{font-size:18px}.bar .logo img{width:23px}.mapbar button[data-layer] svg{display:none}}
 @media(min-width:801px){html[lang=en] .bar nav{gap:9px}html[lang=en] .bar nav a{font-size:12px}}
 
+#rAccount,.rShelfTabs,.rCommands{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#rAccount:not(:empty){justify-content:space-between;margin-top:14px;padding:10px 14px;background:#e1f4f2;color:#134b53;border-radius:13px;font-size:14px}
+#rAccount button,#rAccount a,.rCommands button,.rLogin,.rShelfTabs button{font-size:14px;font-weight:650;color:#006d71;padding:9px 5px;line-height:1.5;text-align:center}
+#rAccount button:hover,.rLogin:hover{text-decoration:underline}
+.rCommands button,.rShelfTabs button{background:#e1f4f2;border-radius:10px;padding:10px 12px}
+.rShelfTabs button[aria-pressed=true],.rCommands button[data-decision=approve]{background:#08696c;color:white}
+.rCommands button:is([data-decision=reject],[data-decision=forgetDive],[data-decision=remove]){background:#fbeee7;color:#983719}
+.rHint{font-size:14px;line-height:1.65;margin:8px 0;color:#426175}
+#reportShelf .rBox{overflow-wrap:anywhere}#reportShelf .rCommands{margin-top:12px}
+#reportShelf .rPhotos img{max-height:150px;width:100%;object-fit:cover}
+#rForm input[hidden],#rAccount:empty{display:none}
+@media(max-width:540px){#rAccount:not(:empty){gap:0;padding:5px 10px}#rAccount button,.rShelfTabs button{font-size:13px;padding:10px 5px}}

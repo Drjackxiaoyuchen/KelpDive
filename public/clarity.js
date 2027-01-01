@@ -120,7 +120,7 @@ function visPair(f,obs,posts,weighted,arrival){
  const match=visMatch(f,obs,arrival);
  const note=match||(!obs||!f?'':bi('时段不同','Different times'));
  const state=posts?bi('24 小时内暂无','None in 24 h'):bi('暂不可用','Unavailable');
- const observed=obs?`<strong>${pVal(obs.visibility,'height')}</strong><small>${shoreDate(obs.observed)}${weighted===true?bi(' · 计入排序',' · Weighted'):weighted===false?bi(' · 仅回顾',' · History'):''}</small>`:`<span>${state}</span>`;
+ const observed=obs?`<strong>${pVal(obs.visibility,'height')}</strong><small>${obs.guest?bi('游客 · ','Guest · '):''}${shoreDate(obs.observed)}${weighted===true?bi(' · 计入排序',' · Weighted'):weighted===false?bi(' · 仅回顾',' · History'):''}</small>`:`<span>${state}</span>`;
  return `<div class="viPair"><div><small>${bi('水下能见度预期','Visibility outlook')}</small>${visStamp(f)} <small>${f?bi(f.limited?'低把握':'实验预报',f.limited?'Low confidence':'Experimental'):bi('数据不全','Data gap')}</small></div><div><small>${bi('同点实报','Site report')}${note?' · '+note:''}</small>${observed}</div></div>`
 }
 let viLive=null,viTimer,viSeq=0,viSlot=0;
@@ -128,7 +128,7 @@ function visClear(){clearTimeout(viTimer);viSeq++;viLive=null}
 function visPin(s){
  if(s.id!==viLive?.id||!viLive.ready)return '';
  const {f,obs,ms}=viLive;
- return `<small class="viPin" data-vipin>${icon('eye',13)} ${bi('预期','Vis')} ${visLabel(f)} · ${localDay(ms)===localDay(Date.now())?'':localDay(ms).slice(5)+' '}${ptHour(ms)} PT${obs?' / '+bi('实报 ','Report ')+pVal(obs.visibility,'height'):''}</small>`
+ return `<small class="viPin" data-vipin>${icon('eye',13)} ${bi('预期','Vis')} ${visLabel(f)} · ${localDay(ms)===localDay(Date.now())?'':localDay(ms).slice(5)+' '}${ptHour(ms)} PT${obs?' / '+(obs.guest?bi('游客 ','Guest '):bi('实报 ','Report '))+pVal(obs.visibility,'height'):''}</small>`
 }
 function visTimes(now){
  const h=Math.floor(now/hour)*hour,days=pDays();
@@ -152,7 +152,7 @@ function visHomeReports(){
  const extra=rdata?.posts;
  if(!extra)return;
  const merged=[...extra,...(viLive.posts||[])];
- const obs=rankViz(merged,site.id,Date.now());
+ const obs=rankViz(merged,site.id,Date.now(),true);
  if(obs?.observed!==viLive.obs?.observed||obs?.visibility!==viLive.obs?.visibility){
   viLive.obs=obs;visHomePaint();field?.drawSites()
  }
@@ -164,7 +164,7 @@ async function visHome(force=false){
  const [optics,{sample,d},reports]=await Promise.all([visOptics(a,ms),planData(a,force),rankRead('api/reports?spot='+encodeURIComponent(a.id),force)]);
  if(run!==viSeq||page!=='home'||site!==a)return;
  const index=indexPlan(d),f=visForecast({optics,d,sample,index},index.byUTC.get(ms));
- const posts=reports?.posts,obs=rankViz(posts,a.id,Date.now());
+ const posts=reports?.posts,obs=rankViz(posts,a.id,Date.now(),true);
  Object.assign(viLive,{ready:true,f,obs,posts});visHomePaint();field?.drawSites();
  viTimer=setTimeout(()=>visHome(true),Math.min(300000,hour-Date.now()%hour+500))
 }
