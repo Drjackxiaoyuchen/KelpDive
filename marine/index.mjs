@@ -4,9 +4,14 @@ import {currents} from './current4.mjs'
 import {conditions,stations,passage,planning} from '../public/weather4.mjs'
 import {feeds} from './feeds4.mjs'
 import places from './places.json'
+import {importLatest} from './ocArchive.mjs'
 import {archive,visibility} from './history.mjs'
 export function sea(req,path,db,ctx){
- if(path==='/api/visibility')return visibility(req,db)
+ if(path==='/api/visibility'){
+  if(req.method==='GET'&&ctx&&!new URL(req.url).search)
+   ctx.waitUntil(importLatest(db).catch(()=>console.warn('OC outlook unavailable')))
+  return visibility(req,db)
+ }
  const ref=path.startsWith('/api/plan/')&&Object.hasOwn(samples,path.slice(10))?samples[path.slice(10)]:null;
  const spot=places.find(x=>!x.guideOnly&&path==='/api/conditions/'+x.id);
  const fn=ref?()=>planning(ref):spot?()=>conditions(spot):({'/api/outlook':notices,'/api/feeds':feeds,'/api/stations':stations,'/api/passage':passage,'/api/currents':()=>currents(req)})[path];

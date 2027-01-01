@@ -8,9 +8,9 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 ## V17 · [Visibility history / 预报复盘](https://kelpdive-socal.jackchen38652.chatgpt.site/#community)
 
-Choose **Vis history** in Community. Six OC sites compare archived KelpDive outlooks with public diver observations over 90 days. Coverage starts with V17. A blank archive means no qualifying outlook was saved. Agreement appears after 10 matched site-hours and measures bands, not accuracy in meters. See [the matching method](SOURCES.md#forecast-history).
+Choose **Vis history** in Community. Six OC sites compare archived KelpDive outlooks with public diver observations over 90 days. Coverage starts with V17. Scheduled updates run every six hours alongside on-demand plans. A blank archive means no qualifying outlook was saved. Agreement appears after 10 matched site-hours and measures bands, not accuracy in meters. See [the matching method](SOURCES.md#forecast-history).
 
-在社区选择「预报复盘」。首批覆盖 Shaw’s Cove、Diver’s Cove、Crescent Bay、Woods Cove、Salt Creek 和 Crystal Cove。只用观察前已存档的预报，满 10 个匹配时段才显示同档率。深度、涌动、入水状况、生境和水色可选填。选择仅公开县名可隐藏潜点，照片和文字仍可能暴露位置。
+在社区选择「预报复盘」。首批覆盖 Shaw’s Cove、Diver’s Cove、Crescent Bay、Woods Cove、Salt Creek 和 Crystal Cove。每 6 小时定时采集，查询行程也会触发。只用观察前已存档的预报，满 10 个匹配时段才显示同档率。深度、涌动、入水状况、生境和水色可选填。选择仅公开县名可隐藏潜点，照片和文字仍可能暴露位置。
 
 The journal summarizes each Pacific calendar year locally. Including saved account reports and comparing an individual record with a forecast are separate opt-in actions. A comparison sends only the public site ID and observation time as query parameters. Private logs never count in community statistics.
 

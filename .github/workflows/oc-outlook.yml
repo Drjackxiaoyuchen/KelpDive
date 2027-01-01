@@ -1,0 +1,37 @@
+name: OC visibility outlook
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: oc-visibility
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Drjackxiaoyuchen/KelpDive' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/oc-outlook.mjs "$RUNNER_TEMP/oc.json"
+      - uses: actions/checkout@v4
+        with:
+          path: outlook
+          ref: oc-outlook
+      - name: Update machine-readable public forecast only
+        working-directory: outlook
+        run: |
+          cp "$RUNNER_TEMP/oc.json" oc.json
+          git add -- oc.json
+          git -c user.name=KelpDive -c user.email=kelpdive@users.noreply.github.com commit -m 'Refresh public OC outlook'
+          git push origin HEAD:oc-outlook
+      - name: Check receipt by KelpDive
+        run: |
+          node scripts/check-oc-receipt.mjs "$RUNNER_TEMP/oc.json"

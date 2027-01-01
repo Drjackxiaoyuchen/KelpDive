@@ -1,7 +1,8 @@
 import {forecastRows} from './optics.mjs'
 
 export const pilot=['shaws','divers','crescent','woods','salt','crystal']
-const H=3600000,D=24*H,version='oc-vis-1'
+const H=3600000,D=24*H
+export const version='oc-vis-1'
 const la=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'})
 const pt=ms=>la.formatToParts(ms).filter(p=>p.type!=='literal').map(p=>p.value)
 const sameDay=(a,b)=>pt(a).slice(0,3).join()===pt(b).slice(0,3).join()
