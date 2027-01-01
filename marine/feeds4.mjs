@@ -1,3 +1,4 @@
+import {waterForOC} from './ocWater.mjs'
 // Public reports only. Never forward the visitor’s headers, cookies or location.
 const SOURCES=[
   ['viz','Beach Cities Scuba','OC','Shaw’s Cove','https://beachcitiesscuba.com/pages/current-conditions',viz,900,null],
@@ -181,11 +182,12 @@ function oc(doc,now) {
     }
   }
   const rank=name=>/Crescent Bay|Divers Cove|Salt Creek County|Crystal Cove Beach/.test(name)?0:1
-  return Array.from(groups,([category,titles])=>{
+  const rows=Array.from(groups,([category,titles])=>{
     const names=Array.from(titles).sort((a,b)=>rank(a)-rank(b)||(a<b?-1:a>b?1:0)).slice(0,4).map(s=>s.split(' - ').at(-1))
     return {title:'橙县 · '+labels[category],summary:'县地图标记 '+titles.size+' 处，含 '+names.join('、')+'。未注明发布时间，请打开县地图查最新边界。',
       checkedAt:iso(now),expires:iso(now+300000)}
   })
+  return {rows,water:waterForOC(places,iso(now))}
 }
 function scd(doc) {
   const [,url,y,m,d]=check(doc.match(/href="(https:\/\/southcoastdivers\.com\/php\/display_blog_list\.php\?func=view&file=(\d{4})(\d\d)(\d\d)\d{6}-[\w-]+\.txt)"/))
@@ -274,7 +276,8 @@ async function load([,,,,url,parse,ttl]) {
     })
     const doc=await Promise.race([readText(url,controller.signal),timeout])
     const now=Date.now()
-    item={rows:parse(doc,now,url),read:now,until:now+ttl*1000}
+    const parsed=parse(doc,now,url)
+    item={...(parse===oc?parsed:{rows:parsed}),read:now,until:now+ttl*1000}
   } catch {
     item={error:controller.signal.aborted?'读取超时':'来源暂不可用或版式变化',until:Date.now()+60000}
   } finally {
@@ -296,6 +299,10 @@ function eligible(row,now,day) {
     if(!(age>=0 && age<=(row.kind==='catch'?14:30))) return false
   }
   return true
+}
+export async function ocWater(){
+  const result=await load(SOURCES.find(source=>source[5]===oc))
+  return result.water||waterForOC()
 }
 export async function feeds() {
   const results=await Promise.all(SOURCES.map(load))

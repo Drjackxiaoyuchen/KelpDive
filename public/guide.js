@@ -62,9 +62,10 @@ function gConditions(a,detail){
  const local=!detail&&buoy&&kmBetween(p,buoy)<=40?buoy:null;
  const nearby=local?bi('浮标 ','Buoy ')+val(local.wave,'wave')+' '+units('wave')+' · '+dist(kmBetween(p,local),1):'';
  const heading=`<span class="gStatus ${level}">${icon(level==='stop'?'triangle-alert':'info',15)} ${esc(label)}${level==='stop'&&String(t).length===10?' · '+esc(t):''}</span>`;
- if(!detail)return `${heading}<span class="gViz">${icon('eye',15)} ${found?esc(report):nearby||report}</span>${found?kf.report(found):kf.buoy(local)}`;
+ const q=coastLens.quality(a,gCache);
+ if(!detail)return `${heading}${a.access?coastLens.waterBadge(q):''}<span class="gViz">${icon('eye',15)} ${found?esc(report):nearby||report}</span>${found?kf.report(found):kf.buoy(local)}`;
  const z=gZone(a);
- return `<div class="gToday">${heading}<p>${esc(desc)}</p><div class="gSmall">${url?link(url,esc(new URL(url).hostname.replace('www.',''))):''} ${esc(gAge(t))}${kf.outlook(t,url)}</div>
+ return `<div class="gToday">${heading}${coastLens.waterBadge(q)}<p>${esc(desc)}</p><div class="gSmall">${url?link(url,esc(new URL(url).hostname.replace('www.',''))):''} ${esc(gAge(t))}${kf.outlook(t,url)}</div>
  ${local?`<div>${link(local.url,'NDBC #'+local.id)} · ${nearby} · ${clock(local.time)} PT</div>`:''}
  ${sea&&z?`<button class="text" data-zone3="${z}">${bi('区域预报','Regional forecast')} · PZZ${z} ↗</button>`:''}
  ${!sea&&water[gRegion(a).toUpperCase()]?link(water[gRegion(a).toUpperCase()],bi('水质与关闭公告','Water quality & closures')):''}
@@ -135,6 +136,7 @@ function guideDetail(a){
  if(!gRefresh||Date.now()-gRefresh>300000)gFetch()
 }
 function gPaint(){
+ if(page==='surf')coastLens.renderBlock($('#surfLens'),pickedBreak(),gCache,surfForecast?.source,Math.floor(Date.now()/hour)*hour,true);
  $$('[data-daily]').forEach(el=>{
  const a=atlasItem(el.dataset.daily)||gSite({id:el.dataset.daily});
  if(a)el.innerHTML=gConditions(a,el.hasAttribute('data-full'))

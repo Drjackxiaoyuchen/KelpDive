@@ -36,7 +36,7 @@ function rankPage(){
  ${field('when',bi('日期','Date'),'date',`min="${days[0]}" max="${days.at(-1)}"`)}
  ${field('at',bi('到达','Arrival'),'time')}
  <div class="rkShort">${sat?`<button data-rslot="${sat}">${bi('周六','Sat')} 08:00</button>`:''}<button data-rslot="${days[1]}">${bi('明早','Tomorrow')} 08:00</button></div></div>
- </div>
+ ${coastLens.profile()}</div>
  <div id="rkWeek"></div><div class="rkLine"><strong id="rkTitle" aria-live="polite"></strong><button data-rrefresh>${icon('refresh-cw',15)}${bi('刷新','Refresh')}</button></div>
  <div class="rkLayout"><div class="rkPanel"><div id="rkMap"></div><div id="rkLegend"></div></div><div id="rkList"></div></div>
  </div>`
@@ -85,13 +85,14 @@ function rankWindow(pack,st){
   spear:[sea*20,current*25,light*10,visibility*30,distanceFit*15],
   surf:[seaFit*35,swell*20,light*25,distanceFit*20]
  }[sport];
+ const unmatched=coastLens.fit(a,surf).length>0;
  const adjustment=near&&buoy?Math.min(10,buoy.wave*5):0;
  const score=factors.reduce((x,y)=>x+y,0)-adjustment;
- return {...pack,forecast,arrival,status,reasons,factors,adjustment,score,wave,wind,flow,period,viz,recent,buoy,near,r}
+ return {...pack,unmatched,forecast,arrival,status,reasons,factors,adjustment,score,wave,wind,flow,period,viz,recent,buoy,near,r}
 }
 function rankSort(list){
  const order={compare:0,wait:1,stop:2};
- return list.sort((x,y)=>order[x.status]-order[y.status]||Number(!!y.r)-Number(!!x.r)||y.score-x.score||x.km-y.km)
+ return list.sort((x,y)=>order[x.status]-order[y.status]||Number(!!x.unmatched)-Number(!!y.unmatched)||Number(!!y.r)-Number(!!x.r)||y.score-x.score||x.km-y.km)
 }
 function rankWhy(x,all,sport){
  if(!x.r)return '';
@@ -123,7 +124,7 @@ function rankCard(x,i,all,st){
  return `<article class="rkCard ${status}" id="rkCard${i}" data-key="${a.id}">
  <div class="rkTop"><button data-rpin="${i}" title="${bi('在地图查看','Locate on map')}"><span class="rkNum">${x.tag}</span><span>${esc(a.name)}<small>${icon('map-pin',12)} ${dist(km,1)} · ${esc(gPlace(a))}</small></span></button><b>${label}</b></div>
  <div class="rkMetrics">${metrics.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('')}</div>
- <div class="kfLine">${kf.plan(d,r)}</div>
+ <div class="kfLine">${kf.plan(d,r)}</div>${coastLens.panel(a,x.cache,d,r,surf)}
  ${!surf?`<div class="viRank">${visPair(x.forecast,viz,x.cache.posts,x.recent,x.arrival)}${visDetails(x.forecast,a)}</div>`:''}
  ${why&&status!=='stop'?`<p class="rkWhy">${why}</p>`:''}
  ${reasons.length?`<div class="rkWarn">${esc(reasons[0])}${reasons.length>1?`<details><summary>${bi('其余注意事项','More checks')} +${reasons.length-1}</summary>${reasons.slice(1).map(s=>`<p>${esc(s)}</p>`).join('')}</details>`:''}</div>`:''}
@@ -146,6 +147,7 @@ function rankGuide(st){
  }[st.sport];
  return `<div class="rkInfo">${st.sport!=='surf'?'<div class="viKey">'+bi('能见度预期　● 偏浑　●● 一般　●●● 较清','Vis outlook　● Murky　●● Mixed　●●● Clearer')+'</div>':''}<b>${pref}</b><p>${bi('数字为候选，字母仅供比较。点击标记查看原因。','Numbers are picks. Letters are for comparison only. Tap pins for details.')}</p>
  <details><summary>${bi('排序依据与限制','Ranking method & limits')}</summary>
+ <p>${bi('同级中先列符合本机偏好的点。橙县水质来自当前公告，已匹配的关闭点不推荐，范围不明或缺报时需核实。','Matches to your preferences come first within each group. Current OC closures block a pick. Uncertain coverage or missing local notices require review.')}</p>
  <p>${bi('直线距离越近越优先。风、浪、流取到达整点起连续三个小时刻度的最大值，周期和潮位取首个刻度。','Shorter straight-line distance helps. Wind, wave and current use the maximum of three hourly samples from the arrival hour. Period and tide use the first sample.')}</p>
  <p>${bi('预警重叠、已知关闭、雷暴或风 ≥6 m/s、阵风 ≥9 m/s、潜水浪高 ≥1 m、冲浪浪高 ≥1.8 m 时建议改期。筛选值是本站偏好，不能判断安全。','Overlapping alerts, closures, thunderstorms, wind ≥6 m/s, gusts ≥9 m/s, diving waves ≥1 m or surf waves ≥1.8 m trigger a hold. Filters reflect preferences, not safety limits.')}</p>
  <p>${bi('仅在三小时内出发时计入近期浮标。潜水能见度项中，同点实报到达时不超过 24 小时才计分。有预报时实报占 80%，预报占 20%。只有预报时最多给该项一半分数，远期或单一来源最多 30%。出发前仍须核实水质、现场能见度和开放情况。','Recent buoy data affects arrivals within 3 h. Site reports must be within 24 h of arrival. With both inputs, visibility uses 80% report and 20% outlook. Outlook alone can earn half the visibility points, or 30% for longer lead or single-source estimates. Recheck water quality, visibility and access on site.')}</p></details></div>`
@@ -163,7 +165,11 @@ function rankDraw(rows,origin){
  const fit=()=>m.fitBounds(points,{padding:[34,36],maxZoom:12,animate:false});
  fit();
  L.circleMarker(points[0],{radius:7,color:'white',weight:3,fillColor:'#256beb',fillOpacity:1}).addTo(m).bindTooltip(esc(originPoint?bi('我的位置','My location'):origin.name));
- rankMarkers=rows.map(({tag,a,status},i)=>L.marker(points[i+1],{title:a.name,alt:a.name,icon:L.divIcon({className:'rkPin '+status,html:`<span>${tag}</span>${rows[i].forecast?'<i class="viTicks">'+['●','●●','●●●'][rows[i].forecast.grade]+'</i>':''}`,iconSize:[31,31]})}).addTo(m).bindTooltip(esc(a.name)+(rankState.sport==='surf'?'':'<br>'+bi('能见度预期 ','Vis outlook ')+visLabel(rows[i].forecast)+' · '+bi('实报 ','Reported ')+(rows[i].viz?pVal(rows[i].viz.visibility,'height'):'—')),{direction:'top',offset:[0,-13]}).on('click',()=>rankFocus(i,true)));
+ const tooltip=({a,cache})=>{
+  const q=coastLens.quality(a,cache);
+  return q?'<br>OC · '+esc(coastLens.waterText(q)):''
+ };
+ rankMarkers=rows.map(({tag,a,status},i)=>L.marker(points[i+1],{title:a.name,alt:a.name,icon:L.divIcon({className:'rkPin '+status,html:`<span>${tag}</span>${rows[i].forecast?'<i class="viTicks">'+['●','●●','●●●'][rows[i].forecast.grade]+'</i>':''}`,iconSize:[31,31]})}).addTo(m).bindTooltip(esc(a.name)+tooltip(rows[i])+(rankState.sport==='surf'?'':'<br>'+bi('能见度预期 ','Vis outlook ')+visLabel(rows[i].forecast)+' · '+bi('实报 ','Reported ')+(rows[i].viz?pVal(rows[i].viz.visibility,'height'):'—')),{direction:'top',offset:[0,-13]}).on('click',()=>rankFocus(i,true)));
  // Spread close coves at overview zoom with a leader to the true entrance.
  const lines=L.layerGroup().addTo(m);
  function arrange(){
@@ -223,6 +229,7 @@ async function startRanking(force=false){
  const out=$('#rkList'),title=$('#rkTitle');if(!out)return;
  out.innerHTML='';$('#rkWeek').innerHTML='';$('#rkLegend').innerHTML=rankGuide(st);
  rankMap=reportMap('rkMap',[origin.lat,origin.lon],10);
+ $('#slSkill').parentElement.hidden=st.sport==='surf';
  $$('.rkSports button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rsport===st.sport)));
  if(!days.includes(st.when)||!st.at||st.when===days[0]&&st.at<ptHour(Date.now())){
   title.textContent=bi('请选择未来七天内尚未过去的时间。','Choose a future time within seven days.');return
@@ -254,6 +261,7 @@ async function startRanking(force=false){
  }catch(err){if(run===rankRun){console.warn(err);title.textContent=bi('暂时无法比较，请刷新。','Comparison unavailable. Refresh to retry.')}}
 }
 document.addEventListener('change',e=>{
+ if(e.target.id==='slSkill'){coastLens.setProfile(false);startRanking();return}
  const k=e.target.dataset.rfield;if(!k)return;
  if(k==='city'){originPoint=null;rankState.city=Number(e.target.value);render();return}
  rankState[k]=k==='radius'?Number(e.target.value):e.target.value;startRanking()
@@ -262,6 +270,11 @@ document.addEventListener('click',e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
  if(d.rankOpen){rankState.sport=d.rankOpen;location.hash='rank';return}
  if(page!=='rank')return;
+ if(e.target.closest('#slSteps')){
+  coastLens.setProfile(true);
+  $('#slSteps').setAttribute('aria-pressed',String($('#slSteps').getAttribute('aria-pressed')!=='true'));
+  startRanking();return
+ }
  if(d.rsport){rankState.sport=d.rsport;startRanking()}
  if(d.rslot||d.rdate){
   rankState.when=d.rslot||d.rdate;

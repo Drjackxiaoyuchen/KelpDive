@@ -1,3 +1,4 @@
+import {ocWater} from './feeds4.mjs';
 import {coastalOutlook} from '../public/weather4.mjs';
 async function check(page){
   const url='https://www.parks.ca.gov/?page_id='+page;
@@ -11,6 +12,6 @@ async function check(page){
   }catch{return null}
 }
 export async function notices(){
-  const [o,leo,san]=await Promise.all([coastalOutlook(),check(616),check(647)]);
-  return {...o,parks:{'catalog-98':leo,sanonofre:san}};
+  const [o,leo,san,water]=await Promise.all([coastalOutlook(),check(616),check(647),ocWater()]);
+  return {...o,water,parks:{'catalog-98':leo,sanonofre:san}};
 }

@@ -1,0 +1,58 @@
+/* Compact shore context, expanded in place. */
+.slProfile,.slProfile label,.slProfile button,.slPanel summary,.slPanel summary span,.slWater,.slTerrain b,.slRefs,.slCounty{display:flex;align-items:center;gap:7px}
+.slProfile{border-top:1px solid #e6eef2;padding-top:12px;margin-top:14px;gap:10px;flex-wrap:wrap;font-size:13px;color:#375367;font-weight:700}
+.slProfile label[hidden]{display:none}
+.slProfile select,.slProfile button{min-height:38px;border:1px solid #d2e0e8;background:#f7fafb;color:#19384d;border-radius:10px;font:inherit;padding:6px 10px}
+.slProfile button[aria-pressed=true]{background:#d7f2ed;border-color:#25887a;color:#006758}
+.slProfile small{margin-left:auto;color:#587183;font-weight:500;font-size:11px}
+#homeLens,#surfLens{color:#4c6577;font-size:13px}
+#homeLens:not(:empty),#surfLens:not(:empty){margin-bottom:14px}
+.slPanel{background:#fff;border:1px solid #dbe7eb;border-radius:14px;color:#122f45;font-size:13px;line-height:1.5;min-width:0}
+.slPanel summary{list-style:none;padding:13px 16px;font-size:13px;font-weight:700;cursor:pointer;flex-wrap:wrap;gap:8px 20px;color:#32556e}
+.slPanel summary::-webkit-details-marker{display:none}
+.slPanel summary>svg{margin-left:auto;color:#087b7d;transition:transform .2s}
+.slPanel[open] summary>svg{transform:rotate(180deg)}
+.slPanel summary span,.slWater{gap:5px}
+.slPanel summary .sl-clear,.slWater{color:#176d72}
+.slPanel summary .sl-unknown,.slWater.sl-unknown{color:#586e7b}
+.slPanel summary :is(.sl-uncertain,.sl-warning,.sl-rain,.sl-advisory),.slWater:is(.sl-uncertain,.sl-warning,.sl-rain,.sl-advisory){color:#94530a}
+.slPanel summary .sl-closure,.slWater.sl-closure{color:#ae301d}
+.slWater{width:fit-content;font-weight:710;font-size:12px;flex:none}
+.slPanel[open] summary{border-bottom:1px solid #e4eef1}
+.slBody{padding:14px 16px;color:#3b5668;overflow-wrap:anywhere}
+.slTitle{display:block;color:#12384e;font-size:14px;margin:0 0 8px}
+.slRefs+.slTitle,.slCounty+.slTitle{margin-top:18px}
+.slTerrain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:14px 0 8px}
+.slTerrain b{color:#006e6d;margin-bottom:3px}
+.slRefs,.slCounty{flex-wrap:wrap;font-size:11.5px;color:#566e80;gap:5px 10px}
+.slRefs a,.slWater{display:inline-flex;align-items:center;gap:3px}
+.slRefs svg{width:13px}
+.slCounty{background:#f3f7f9;padding:10px 12px;border-radius:10px;font-size:12px}
+.slCounty kd-age,.slRefs kd-age{margin-top:2px}
+.slPanel kd-age time{display:inline;margin-left:5px}
+.slChart{display:grid;grid-template-columns:.7fr 1.3fr 1.3fr .86fr;gap:7px;font-size:12px;text-align:right;align-items:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.slChart b{font-size:11px;color:#597285;font-weight:620}
+.slChart>*:nth-child(4n+1){text-align:left}
+.slChart strong{font-size:12px;color:#143449}
+.slVal{position:relative;isolation:isolate;padding:4px 6px;color:#17374d;font-weight:700;white-space:nowrap}
+.slVal i{position:absolute;z-index:-1;border-radius:4px;left:0;top:0;height:100%;background:#cdf1eb}
+.slVal .slBar1{background:#dae9fb}
+.slCaution{display:block;color:#94530a;margin:6px 0;font-size:12px}
+.slGap{font-size:12px}
+.rkCard .slPanel,.briefPanel .slPanel,#briefOut .slPanel{margin:10px 0}
+.rkCard .slPanel summary,.briefPanel .slPanel summary{font-size:12px;gap:6px 13px;padding:10px 12px}
+@media(max-width:650px){
+ .slProfile{gap:8px}
+ .slProfile label{flex-wrap:wrap;flex:1;min-width:170px}
+ .slProfile select{width:100%;min-width:0}
+ .slProfile button{align-self:end}
+ .slProfile small{margin:0}
+ .slBody{padding:12px}
+ .slPanel summary,.rkCard .slPanel summary{gap:6px 12px;padding:11px 28px 11px 11px;position:relative;font-size:12px}
+ .slPanel summary>svg{position:absolute;right:10px;top:14px}
+ .slChart{gap:4px;font-size:11px}
+ .slChart b{font-size:10px}
+ .slChart strong{font-size:11px}
+ .slVal{padding:4px}
+ .slTerrain{grid-template-columns:1fr}
+}

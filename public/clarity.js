@@ -161,7 +161,13 @@ async function visHome(force=false){
  if(page!=='home')return;
  visClear();const run=viSeq,a=site,slots=visTimes(Date.now()),ms=slots[viSlot];
  viLive={id:a.id,slots,ms};visHomePaint();field?.drawSites();
- const [optics,{sample,d},reports]=await Promise.all([visOptics(a,ms),planData(a,force),rankRead('api/reports?spot='+encodeURIComponent(a.id),force)]);
+ const lens=$('#homeLens');
+ if(lens)lens.textContent=bi('正在核对当地公告与浪高模型…','Checking local notices and wave forecasts…');
+ const plan=planData(a,force);
+ Promise.all([plan,rankRead('api/outlook',force)]).then(([{d},cache])=>{
+  if(viSeq===run&&page==='home'&&site===a)coastLens.renderBlock(lens,a,cache,d,ms)
+ });
+ const [optics,{sample,d},reports]=await Promise.all([visOptics(a,ms),plan,rankRead('api/reports?spot='+encodeURIComponent(a.id),force)]);
  if(run!==viSeq||page!=='home'||site!==a)return;
  const index=indexPlan(d),f=visForecast({optics,d,sample,index},index.byUTC.get(ms));
  const posts=reports?.posts,obs=rankViz(posts,a.id,Date.now(),true);

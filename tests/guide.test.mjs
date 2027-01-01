@@ -2,12 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync,existsSync } from 'node:fs'
 import vm from 'node:vm'
-const c={KD_EN:true,document:{addEventListener(){}},num:Number.isFinite,
+const c={get:()=>({}),KD_EN:true,document:{addEventListener(){}},num:Number.isFinite,
  bi:(_,en)=>en,isFresh:()=>true,time:Date.parse,shoreDate:String,esc:String,icon:()=>''}
 c.window=c
 vm.createContext(c)
 const load=n=>vm.runInContext(readFileSync('public/'+n+'.js','utf8'),c)
-for(const name of ['catalog','sites','breaks','pins','shops','guideData','guide','brief'])load(name)
+for(const name of ['catalog','sites','breaks','pins','shops','guideData','guide','coves','coastLens','brief'])load(name)
 const ids=new Set(c.ATLAS.map(s=>s.id))
 test('Unique sites and linked, attributed images',()=>{
  assert.equal(ids.size,c.ATLAS.length)
@@ -72,7 +72,7 @@ test('Advice follows the chosen hour and active alert interval, with no clearanc
  c.trip={period:'白天',date:when,at}
  c.val=String;c.units=()=>'';c.window=c
  const a=c.ATLAS.find(s=>s.id==='crystal'), d={site:a.id,time:new Date(now).toISOString(),alerts:[],weather:{hourly:rows},marine:{hourly:rows},tide:{hourly:rows}}
- const pack={a,d,ok:true,index:c.indexPlan(d),cache:{regions:{OC:{risk:'High',notes:[],height:'6 ft'}}}}
+ const pack={a,d,ok:true,index:c.indexPlan(d),cache:{water:{ok:true,checkedAt:new Date(now).toISOString(),spots:{crystal:{status:'clear',match:'exact'}}},regions:{OC:{risk:'High',notes:[],height:'6 ft'}}}}
  const status=()=>c.evaluateWindow(pack,when,at).status
  assert.equal(status(),'compare')
  d.alerts=[{event:'High Surf',start:new Date(start-3600000).toISOString(),end:new Date(start).toISOString()}]

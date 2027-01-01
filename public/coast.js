@@ -26,7 +26,7 @@ function surfPage(){
  surfId=surfId||get('break','doheny');let s=pickedBreak();
  return `<div class="wrap coastPage"><div class="cHeading"><div><span class="eyebrow3">SURF GUIDE　/　${county[s.county]}</span><h1>冲浪指南</h1></div><div>${rankLink(true)} <button class="cSoft" data-near-break>${icon('locate-fixed',16)}${originPoint?"最近浪点":"定位浪点"}</button> <button data-surf-cam class="primary">${icon('video',17)}海岸直播</button></div></div>
  <div class="breaks3">${[...BREAKS].sort((a,b)=>distance(a)-distance(b)).map(x=>`<button class="${x.id===s.id?'on':''}" data-break-id="${x.id}"><b>${x.name}</b><small>${dist(distance(x),1)} · ${x.style.split(' · ')[0]}</small></button>`).join('')}</div>
- <div class="gSurf" data-daily="${s.id}">${gConditions(s,false)}</div><div class="surfStack"><div class="surfHero"><div id="surfMap"></div><div class="breakBadge"><span>${icon('map-pin',15)} ${s.city}</span><h2>${s.name}</h2></div><button class="sfFlowBtn" type="button"></button><div id="breakDial"></div><div id="surfNow"></div></div>
+ <div class="gSurf" data-daily="${s.id}">${gConditions(s,false)}</div><div id="surfLens"></div><div class="surfStack"><div class="surfHero"><div id="surfMap"></div><div class="breakBadge"><span>${icon('map-pin',15)} ${s.city}</span><h2>${s.name}</h2></div><button class="sfFlowBtn" type="button"></button><div id="breakDial"></div><div id="surfNow"></div></div>
  <section class="panel breakNote"><div class="panelHead"><h2>${icon('flag')}今日岸边</h2>${link('https://forecast.weather.gov/product.php?issuedby='+(s.county==='LA'?'LOX':'SGX')+'&product=SRF&site=NWS','NWS')}</div><div id="surfSafety"></div><p class="surfFlowNote">${bi("地图箭头指向表层流的去向，不能判断岸边离岸流。","Flow arrows show where surface water moves. Check rip risk separately.")} <button class="text" data-sf-info>${bi("来源","Sources")}</button></p><h3>${s.style}</h3><p>${s.note}</p><div class="links">${link(s.url,'当地指引')} ${link(water[s.county],'水质与关闭')}<button class="text" data-feed-filter="alert" data-scope3="${s.county}">警报动态 ↗</button></div></section></div>
  <div id="spotNews"></div><section class="panel">${gArrival(s)}</section><div id="wxPanel"></div><div id="stationPanel"></div>
  <section class="panel brief3"><h2>${icon('book-open')} 在岸上先看什么</h2><div><p><b>01　先看分区和旗色</b>核对救生员公告、开放范围和水质。大浪、雷暴、强离岸流也会威胁冲浪者，取消潜水并不意味着适合换板下水。</p><p><b>02　比较风和浪组</b>看阵风相对平均风的变化，再比较涌浪来向和周期。区域碎浪、浮标有效浪高与实际浪面高度各有不同。</p><p><b>03　找退路</b>从岸上观察多个浪组、沿岸漂移和桩基。先确认起乘区和回岸路线，超出经验范围就留在岸上。${link('https://www.weather.gov/safety/dangerous-currents','NWS 水流指引')}</p></div></section></div>`
@@ -56,6 +56,7 @@ async function refreshBreak(){
 }
 function drawBreak(){
  if(page!=='surf')return;
+ coastLens.renderBlock($('#surfLens'),pickedBreak(),gCache,surfForecast?.source,Math.floor(Date.now()/hour)*hour,true);
  const d=surfData,s=pickedBreak(),w=d?.weather?.current||{},f=d?.surf,b=d?.buoy;
  const sea=d?.marine?.hourly?.find(x=>time(x.time)<=Date.now()&&time(x.time)>Date.now()-hour);
  const r=num(sea?.swell)?sea:surfForecast?.get(Math.floor(Date.now()/hour)*hour)||{};

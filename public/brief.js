@@ -31,7 +31,7 @@ async function planData(a,force=false){
   const sample=sampling?.[a.id];
   if(!sample)return {};
   const raw=d?.site===a.id&&isFresh(d.time,.5)?d:null;
-  if(raw?.weather&&raw.marine&&raw.tide&&raw.alerts)return {sample,d:raw};
+  if(raw?.weather&&raw.marine&&raw.tide&&raw.alerts&&raw.compare)return {sample,d:raw};
   try{
    const mod=await import('./weather4.mjs');
    return {sample,d:await mod.planning(sample,raw||{})}
@@ -69,6 +69,7 @@ function evaluateWindow(pack,when,at){
  const {a,d,cache,index}=pack, now=Date.now(),today=localDay(now),same=today===when;
  const hold=[],review=[],flags=[], selection=briefDateRows(d,a,when,at,index);
  const {r,span=[]}=selection||{};
+ coastLens.assess(pack,r,surf,hold,review);
  const past=when<today||same&&at<ptHour(now);
  if(!when||!at)return {status:'wait',reasons:[bi('请选择日期和时间。','Pick a date and time.')]};
  if(past)hold.push(bi('到达时间已过，请改选。','Arrival time has passed.'));
@@ -196,7 +197,7 @@ function paintBrief(pack){
  ${v.reasons.map(s=>`<p>${esc(s)}</p>`).join('')}
  <p>${context}</p></div>${calmerWindow(pack,v)}
  <div class="pCaption">${stamp} <span>${num(v.r?.weather?.code)?sky(v.r.weather.code)[0]:''}</span></div><div class="pScope">${esc(scope)}</div>
- ${pGrid(metricRows,d)}${timeChart(pack)}
+ ${pGrid(metricRows,d)}${coastLens.panel(a,cache,d,v.r)}${timeChart(pack)}
  ${lens?pack.optics?`<div class="viRank">${visPair(outlook,latest,cache.posts,null,arrival)}${visDetails(outlook,a)}</div>`:`<p>${bi('核对水体透明度…','Checking water clarity…')}</p>`:''}
  <div class="pScope">${rules}</div>
  <div class="pCaption">${bi('当前观测与通报','Current reports')} · ${same?bi('今天','Today'):bi('不代表出行日','Not your trip date')}</div>
@@ -250,14 +251,14 @@ document.addEventListener('input',e=>{
 });
 async function guideForecast(a){
  const el=$('#pSpot');if(!el)return;
- const [{d,sample},reports]=await Promise.all([planData(a),readPlan('api/reports?spot='+encodeURIComponent(a.id))]);if(!el.isConnected)return;
+ const [{d,sample},reports,cache]=await Promise.all([planData(a),readPlan('api/reports?spot='+encodeURIComponent(a.id)),rankRead('api/outlook')]);if(!el.isConnected)return;
  const shots=(reports?.posts||[]).filter(x=>!x.hidden&&x.photos>0&&x.spot===a.id).slice(0,3);
  const gallery=shots.map(x=>`<button data-enlarge><img loading="lazy" src="/api/photo?id=${encodeURIComponent(x.id)}&n=0" alt="${esc(a.name)}">${esc(shoreDate(x.observed))}</button>`).join('');
  const album=$('#pCommunity');
  if(album&&shots.length)album.innerHTML=`<h3>${bi('潜友上传 · 未核实','Community photos · unverified')}</h3><div class="rPhotos">${gallery}</div>`;
  const r=briefDateRows(d,a,localDay(Date.now()),ptHour(Date.now()))?.r;
  el.innerHTML=`<h3>${bi('当前整点模型','Hourly model')} · ${ptHour(Date.now()).slice(0,2)}:00 PT</h3><div class="pScope">${esc(pScope(sample,d))}</div>
- ${r?pGrid(planMetrics(r),d):bi('暂无预报','No forecast available')}<div class="pScope">${esc(pBuoy(d))}${d?.buoy?.km<=40&&isFresh(d.buoy.time,2)?kf.buoy(d.buoy):''}</div>${pSources(sample,d)}`
+ ${coastLens.panel(a,cache,d,r)}${r?pGrid(planMetrics(r),d):bi('暂无预报','No forecast available')}<div class="pScope">${esc(pBuoy(d))}${d?.buoy?.km<=40&&isFresh(d.buoy.time,2)?kf.buoy(d.buoy):''}</div>${pSources(sample,d)}`
 }
 function referenceNav(){
  return `<div class="wrap kTabs"><a href="#species" class="${page==='species'?'active':''}">${bi('实拍图鉴','Species')}</a><a href="#fish" class="${page==='fish'?'active':''}">${bi('物种与渔规','Fish & rules')}</a><a href="#learn" class="${page==='learn'?'active':''}">${bi('行前安全','Trip safety')}</a></div>`

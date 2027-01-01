@@ -5,12 +5,12 @@ import vm from 'node:vm'
 
 const samples=JSON.parse(readFileSync('public/sampling.json'))
 const now=Date.parse('2026-08-11T14:00:00Z')
-const c={document:{addEventListener(){}},KD_EN:true,num:Number.isFinite,bi:(_,en)=>en,time:Date.parse,
+const c={get:()=>({}),document:{addEventListener(){}},KD_EN:true,num:Number.isFinite,bi:(_,en)=>en,time:Date.parse,
  Date:class extends Date{static now(){return now}},val:String,units:()=>'',
  isFresh:(t,h)=>(now-Date.parse(t))<3600000*h, getLive:id=>c.SITES.find(x=>x.id===id)}
 c.window=c
 vm.createContext(c)
-for(const name of ['catalog','sites','breaks','pins','guideData','captain','guide','brief','currents','clarity','rank']){
+for(const name of ['catalog','sites','breaks','pins','guideData','captain','guide','brief','currents','clarity','coves','coastLens','rank']){
  vm.runInContext(readFileSync('public/'+name+'.js','utf8'),c)
 }
 const st={sport:'scuba',when:'2026-08-11',at:'08:00'}
@@ -19,7 +19,7 @@ const pack=(id='shaws',km=10)=>{
  const a=c.ATLAS.find(x=>x.id===id)||{...c.BREAKS.find(x=>x.id===id)}
  const rows=[1,2,3,25,26,27].map(h=>({time:iso(h),isDay:1,wind:2,gust:4,wave:.5,flow:.08,height:.7,code:1,precip:0,swellPeriod:10}))
  const d={site:id,time:iso(0),alerts:[],weather:{hourly:rows},marine:{hourly:rows},tide:{hourly:rows}}
- return {d,a,km,index:c.indexPlan(d),sample:samples[id],ok:true,cache:{checked:iso(0),regions:{OC:{risk:'Low',notes:[],time:iso(0)}}}}
+ return {d,a,km,index:c.indexPlan(d),sample:samples[id],ok:true,cache:{water:{ok:true,checkedAt:iso(0),spots:{[id]:{status:'clear',match:'exact'}}},checked:iso(0),regions:{OC:{risk:'Low',notes:[],time:iso(0)}}}}
 }
 test('Only verified finfish exceptions enter the spear pool. Surf has its own 9 forecasts.',()=>{
  const origin={lat:33.5955,lon:-117.659}
@@ -128,4 +128,68 @@ test('guest visibility is display-only and does not displace member observations
  assert.equal(c.rankViz([guest,member],'shaws',now,true),guest)
  assert.equal(c.rankViz([{...guest,hidden:2}],'shaws',now,true),undefined)
  assert.equal(c.rankViz([guest],'shaws',now),undefined)
+})
+
+test('County closures override favorable sea conditions and nearby notices never close another beach',()=>{
+ const p=pack('divers'),water=p.cache.water
+ const advice=()=>c.rankWindow(p,st)
+ water.spots.divers.status='closure'
+ assert.equal(advice().status,'stop')
+ assert.equal(c.evaluateWindow({...p,settings:{period:'白天'}},st.when,st.at).status,'stop')
+ water.spots.divers.match='nearby'
+ assert.equal(advice().status,'wait')
+ assert.match(advice().reasons[0],/Nearby/)
+ water.spots.divers.match='exact'
+ for(const status of ['rain','warning','advisory','uncertain','unknown']){
+  water.spots.divers.status=status
+  assert.equal(advice().status,'wait')
+ }
+ water.spots.divers.status='clear'
+ assert.equal(advice().status,'compare')
+ water.checkedAt=iso(-1)
+ assert.equal(advice().status,'wait')
+ delete p.cache.water
+ assert.equal(advice().status,'wait')
+ const outside=pack('redondo')
+ delete outside.cache.water
+ outside.cache.regions.LA=outside.cache.regions.OC
+ assert.equal(c.rankWindow(outside,st).status,'compare')
+})
+test('Only aligned and recent paired heights trigger wave disagreement review',()=>{
+ const p=pack(),obs={time:iso(2),a:.8,b:1.1}
+ p.d.compare={hourly:[obs],fetchedAt:iso(0)}
+ const advice=()=>c.rankWindow(p,st)
+ assert.equal(advice().status,'wait')
+ assert.match(advice().reasons[0],/straddle/)
+ obs.a=.2;obs.b=.7
+ assert.equal(advice().status,'wait')
+ obs.time=iso(4)
+ assert.equal(advice().status,'compare')
+ obs.time=iso(1)
+ p.d.compare.fetchedAt=iso(-2)
+ assert.equal(advice().status,'compare')
+ p.d.compare.fetchedAt=iso(0)
+ p.d.alerts=[{event:'Storm',start:iso(1),end:iso(3)}]
+ assert.equal(advice().status,'stop')
+})
+test('Agreement on high waves still prompts review when the primary forecast is low',()=>{
+ const p=pack('divers')
+ p.d.compare={fetchedAt:iso(0),hourly:[1,2,3].map(h=>({time:iso(h),a:1.8,b:1.9}))}
+ const advice=c.rankWindow(p,st)
+ assert.equal(advice.status,'wait')
+ assert.match(advice.reasons[0],/Both wave forecasts/)
+})
+test('Profile can restrict a shortlist but never override closures and other holds',()=>{
+ const a=pack(),b=pack('woods'),r=pack('salt')
+ const prev=c.get
+ try{
+  c.get=()=>({skill:'limited'})
+  assert.equal(c.rankWindow(a,st).status,'compare')
+  assert.equal(c.rankWindow(b,st).status,'wait')
+  c.get=()=>({avoid:true})
+  assert.equal(c.rankWindow(a,st).status,'wait')
+  assert.equal(c.rankWindow(r,st).status,'compare')
+  a.cache.water.spots.shaws.status='closure'
+  assert.equal(c.rankWindow(a,st).status,'stop')
+ } finally {c.get=prev}
 })

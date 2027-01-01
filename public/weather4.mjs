@@ -54,11 +54,11 @@ const bay=site=>site.lat>=33.77&&site.lon<=-118.36;
 // Keep upstream receipt times on cache hits and partial client retries.
 const receivedAt=new WeakMap();
 const cache=new Map();
-async function read(url,ttl) {
+async function read(url,ttl,timeout=typeof document==='undefined'?4500:8000) {
   const now=Date.now(), found=cache.get(url);
   if(found&&found.until>now)return found.value;
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),typeof document==='undefined'?4500:8000);
+  const timer=setTimeout(()=>controller.abort(),timeout);
   try{
     const response=await fetch(url,{
       signal:controller.signal,
@@ -316,6 +316,32 @@ export async function coastalOutlook(){
 // a public entrance or a named offshore area, never a navigation coordinate.
 const seaWeek={wave:'wave_height',period:'wave_period',dir:'wave_direction',...SWELL,
  flow:'ocean_current_velocity',flowDir:'ocean_current_direction',sst:'sea_surface_temperature'};
+// One UTC axis for two regional significant-wave products. The selected model
+// grids can differ and neither product represents breaking surf at the entry.
+async function wavePair(site,coords){
+ if(site.kind!=='site'&&site.kind!=='area')return null;
+ const url='https://marine-api.open-meteo.com/v1/marine?'+params({
+  ...coords,past_days:1,cell_selection:'sea',hourly:'wave_height',models:'ecmwf_wam,ncep_gfswave016'
+ });
+ const raw=await read(url,900,2200);
+ const a='wave_height_ecmwf_wam',b='wave_height_ncep_gfswave016';
+ if(!Number.isFinite(raw.latitude)||!Number.isFinite(raw.longitude)||km(site,raw.latitude,raw.longitude)>55)return null;
+ if(raw.utc_offset_seconds!==0||raw.hourly_units?.time!=='iso8601')return null;
+ const h=raw.hourly;
+ if(!Array.isArray(h?.time)||[a,b].some(k=>raw.hourly_units[k]!=='m'||!Array.isArray(h[k])||h[k].length!==h.time.length))return null;
+ const hourly=[];
+ let prev=-Infinity;
+ for(let i=0;i<h.time.length;i++){
+  const time=stamp(h.time[i]),ms=Date.parse(time);
+  if(ms%H!==0||ms<=prev)return null;
+  prev=ms;
+  const x=h[a][i],y=h[b][i];
+  if(Number.isFinite(x)&&x>=0&&Number.isFinite(y)&&y>=0)hourly.push({time,a:x,b:y});
+ }
+ // Some coastal land cells return a full run of zeros rather than nulls.
+ if(!hourly.some(row=>row.a>0)||!hourly.some(row=>row.b>0))return null;
+ return {names:['ECMWF WAM','NOAA GFS Wave'],fetchedAt:receivedAt.get(raw),hourly};
+}
 export async function planning(site,prior={}) {
  const now=Date.now(), lat=+site.lat.toFixed(4),lon=+site.lon.toFixed(4);
  const coords={latitude:lat,longitude:lon,forecast_days:8,wind_speed_unit:'ms'};
@@ -333,7 +359,7 @@ export async function planning(site,prior={}) {
   if(!(offset<=55)||!rows.some(r=>number(r[required])!=null&&Date.parse(r.time)>now))return null;
   return {km:round1(offset),hourly:rows};
  }
- const [weather,marine,tide,buoyObs,alerts]=await Promise.all([
+ const [weather,marine,tide,buoyObs,alerts,compare]=await Promise.all([
   get('weather',airUrl,600,r=>forecast(r,{...AIR,isDay:'is_day'},'wind')),
   get('marine',seaUrl,900,r=>{
    if(r.hourly_units.ocean_current_velocity!=='m/s')throw Error('current units');
@@ -349,7 +375,8 @@ export async function planning(site,prior={}) {
   }):null,
   get('alerts',alertUrl,180,r=>r.features.map(x=>x.properties).filter(p=>p.status==='Actual'&&p.messageType!=='Cancel').map(p=>({
    event:p.event,start:p.onset||p.effective,end:p.ends||p.expires,severity:p.severity
-  })))
+  }))),
+  fresh(Date.parse(prior.compare?.fetchedAt),now,900000)?prior.compare:wavePair(site,coords).catch(()=>null)
  ]);
- return {site:site.id,time:iso(now),weather,marine,tide,buoy:buoyObs,alerts,alertUrl,fetched};
+ return {site:site.id,time:iso(now),weather,marine,tide,buoy:buoyObs,alerts,alertUrl,fetched,compare};
 }

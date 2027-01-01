@@ -77,7 +77,7 @@ function fav(s){
  return `<button aria-pressed="${active}" aria-label="${active?'取消收藏':'收藏'} ${s.name}" data-fav="${s.id}" class="heart ${active?'liked':''}">${icon('heart',21)}</button>`;
 }
 function home(){
- return currentHome()+`<div class="wrap dashboard"><section class="panel stats" id="stats"></section>
+ return currentHome()+`<div class="wrap dashboard"><div id="homeLens"></div><section class="panel stats" id="stats"></section>
  <div class="rowline"><div id="refresh" aria-live="polite"></div><button data-do="sources">${icon('info',15)}数据来源</button></div>
  <div id="coastStrip"></div><div id="wxPanel"></div><div class="split"><section class="panel graph" id="graph"></section><section class="panel local" id="local"></section></div>
  <div id="hourlyPane"></div><div id="stationPanel"></div><div class="split lower"><section class="panel entry"><div class="panelHead"><h2>${icon('map-pinned',22)}岸潜指引</h2>${link(route(site),'驾车导航')}</div>

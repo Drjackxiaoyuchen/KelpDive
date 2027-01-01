@@ -18,6 +18,14 @@ Choose a Pacific date and arrival time, then compare shore dives, freedives, spe
 
 The model compares three hourly samples beginning with the arrival hour. Overlapping warnings and known closures take precedence. Dive visibility observations must match the site and be no older than 24 hours at arrival to affect order. Buoy reports within two hours of now affect trips starting within three hours. Without reports, verify locally. See public/rank.js for preference weights, public/brief.js for shared planning checks and tests/rank.test.mjs for controlled cases. No score certifies safety.
 
+## Orange County shore guide · 橙县岸潜与冲浪
+
+Expand a summary on the home, surf, picks or planning screen for local terrain and access notes. The 13 OC profiles include five sites with direct [OC Beachinfo](https://ocbeachinfo.com/) station mappings. An exact match requires both code and name. Neighbor notices call for a boundary check. A missing notice cannot confirm safe water. Current notices do not forecast future water quality.
+
+The comparison pairs hourly significant wave heights from ECMWF WAM and NOAA GFS Wave via [Open-Meteo](https://open-meteo.com/en/docs/marine-weather-api). A difference of at least 0.5 m or either forecast reaching the activity filter prompts review. These are screening rules, not safety thresholds or breaking wave heights.
+
+橙县 13 处地点可展开查看地形、入口与当地风险。5 处可按站号和站名直接匹配县公告，其余仅参考邻站。公告仅反映当前状态，缺测或没有公告均不能证明水质安全。逐时浪高差用于提示复核，无法预测岸边碎浪。岸潜难度与楼梯偏好只保存在当前设备，不匹配的地点仍可查看。
+
 ## [Visibility · 水下能见度](https://kelpdive-socal.jackchen38652.chatgpt.site/#home)
 
 Compare the experimental clarity outlook with the latest site report. Only the selected day includes optical forecasts in the ranking. Check the [inputs and limitations](SOURCES.md) before use. See [Surf guide](https://kelpdive-socal.jackchen38652.chatgpt.site/#surf) for the animated surface flow and hourly model.
@@ -70,6 +78,10 @@ Each third-party asset keeps its own terms. See [photo credits](public/PHOTOS.md
 
 发布前后分别运行浏览器测试，确认六个站内镜头实际播放。若上游停播或网络异常，先核对原站，保留其他可用的播放器和全部原站入口。
 
+
+Run `node tests/check-coast.cjs <site-url>` with the same browser setup to verify the home and surf current animations, bilingual shore details, saved preferences, map markers and planning handoff.
+
+同样可用 `node tests/check-coast.cjs <网站地址>` 检查首页和冲浪页洋流动画、双语详情、偏好保存、地图标记及行程跳转。
 
 ## Community review · 社区审核
 
