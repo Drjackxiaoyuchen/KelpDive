@@ -51,3 +51,15 @@ The latest same-site community report within 24 h of arrival receives 80% of the
 The browser coalesces equal model queries and reuses parsed, validated public forecasts within their original freshness limits. A 429 response pauses requests for the affected host using Retry-After when available, with a one-minute fallback. If HF radar lacks local coverage, the browser requests the native SMOC grid for the selected coastal region. The OC fallback uses 138 coordinates in two batches, compared with 286 coordinates in four for the full grid. These counts measure requests and coordinates, not provider billing. [Open-Meteo usage limits](https://open-meteo.com/en/pricing) still apply.
 
 Windfinder 链接只用于区域对照，未把它的数据写入排名。橙县备用洋流模型在浏览器按海区取数，保留原始格距与时间。相同请求合并，缓存沿用上游获取时间。收到限流响应后按服务端要求暂停请求，无法取得等待时间时暂停一分钟。
+
+## Forecast history
+
+`oc-vis-1` uses the same Copernicus, wave and precipitation inputs as the experimental clarity outlook above. It does not use community reports to predict a band. An uncached server planning request for a pilot site can save the first valid run in each three-hour UTC cycle. The forecast stores input provenance and targets one to 36 hours out. Failed or missing runs are not reconstructed. Runs older than 180 days are pruned on successful writes.
+
+The dashboard checks the latest 2,000 eligible public reports in the preceding 90 days. Only explicit horizontal visibility from signed-in underwater activities at exact pilot sites qualifies. Guests, county-only posts, hidden or deleted reports and private logs do not qualify. The nearest hour must fall on the same Pacific date within 30 minutes. One first reading per account per site-hour contributes to the median. The latest matching forecast must predate both the target hour and the earliest observation by at least one hour.
+
+Bands are below 3 m, 3 to under 8 m and at least 8 m. One matched site-hour is one sample. The dashboard shows agreement after ten samples. Higher and lower forecast bands count separately. Afternoon (12–18 PT) and wet-window (26 h modeled precipitation ≥ 1 mm) counts also require ten samples each. These are descriptive results affected by depth, reporting and site selection. A band is neither a distance estimate nor permission to enter the water.
+
+The local contributor label requires public posts on three distinct UTC dates at the same site. Depth and photo labels describe individual contributions. Optional server-only `KELP_ROLES` maps manually reviewed account IDs to `shop` or `guide`. Leave it unset without documented verification and consent. Never commit identifiers. No role is proof of safety or measurement quality.
+
+The LA/OC size reference uses the [2026 CDFW Southern Region summary](https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/Southern) and [2026 ocean rules](https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=239985&inline=). Each original image and license is listed in [PHOTOS.md](public/PHOTOS.md). The table gives total or fork lengths only. Its dates are not clearance for another year.

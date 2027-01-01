@@ -16,3 +16,13 @@
 #reportShelf .rPhotos img{max-height:150px;width:100%;object-fit:cover}
 #rForm input[hidden],#rAccount:empty{display:none}
 @media(max-width:540px){#rAccount:not(:empty){gap:0;padding:5px 10px}#rAccount button,.rShelfTabs button{font-size:13px;padding:10px 5px}}
+
+.rReadings{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.rReadings span{font-size:12px;color:#245462;background:#eef6f7;border-radius:6px;padding:5px 8px;line-height:1.3}
+#rForm .rDetails{padding:12px;border:1px solid #cfe3e6;background:#f4fafa;border-radius:12px}
+#rForm .rDetails summary{cursor:pointer;font-weight:700;color:#006d71;font-size:14px}
+#rForm .rDetails summary small{display:inline;font-weight:500}
+#rForm .rDetails .rPair{margin-top:12px}
+#rForm #rPrivacy{line-height:1.5;margin-top:-5px}
+#rForm #rPrivacy button{color:#006d71;font-weight:700;padding:5px 0;font-size:13px}
+#rForm #rCustomTime[hidden]{display:none}

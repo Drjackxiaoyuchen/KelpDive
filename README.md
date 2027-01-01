@@ -6,6 +6,18 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 以南加州海岸为中心的双语工具，可查风浪、潮汐、表层洋流、出入口、停车、潜店和采捕限制。目录也收录部分加州中部与墨西哥水域。欢迎一起补充实地资料与程序。
 
+## V17 · [Visibility history / 预报复盘](https://kelpdive-socal.jackchen38652.chatgpt.site/#community)
+
+Choose **Vis history** in Community. Six OC sites compare archived KelpDive outlooks with public diver observations over 90 days. Coverage starts with V17. A blank archive means no qualifying outlook was saved. Agreement appears after 10 matched site-hours and measures bands, not accuracy in meters. See [the matching method](SOURCES.md#forecast-history).
+
+在社区选择「预报复盘」。首批覆盖 Shaw’s Cove、Diver’s Cove、Crescent Bay、Woods Cove、Salt Creek 和 Crystal Cove。只用观察前已存档的预报，满 10 个匹配时段才显示同档率。深度、涌动、入水状况、生境和水色可选填。选择仅公开县名可隐藏潜点，照片和文字仍可能暴露位置。
+
+The journal summarizes each Pacific calendar year locally. Including saved account reports and comparing an individual record with a forecast are separate opt-in actions. A comparison sends only the public site ID and observation time as query parameters. Private logs never count in community statistics.
+
+个人年报默认只读本机日志。可以单独加入账号中保存的实报，或按条对照当时预报。对照请求的参数只含潜点及时间。私人日志不计入公开统计。
+
+[Fish ID / 识鱼与尺寸速查](https://kelpdive-socal.jackchen38652.chatgpt.site/#fish) includes nine credited, zoomable photos, two no-take examples and the 2026 LA/OC season and limit reference. Check the applicable year, local boundaries and current CDFW notices before any take.
+
 ![KelpDive field guide preview · 页面示例](docs/preview.jpg)
 
 Preview photos · Cropped for display · [Shaw’s Cove](public/PHOTOS.md) by Vanessa Kay (CC BY 3.0), Crystal Cove by Norbert Nagel (CC BY-SA 4.0), Salt Creek by Don Graham (CC BY-SA 2.0), via Wikimedia Commons. [Original titles, licenses and film credits · 影像来源与许可](public/PHOTOS.md).
@@ -97,8 +109,10 @@ Use `node tests/check-weekend.cjs <site-url>` to check the bilingual dashboard, 
 
 可用 `node tests/check-weekend.cjs <网站地址>` 在独立浏览器环境测试周末雷达、订阅、停车计时、备选方案和地图跳转。线上各套测试宜依次运行。
 
+Run `node tests/check-history.cjs <site-url>` with Playwright and Chrome for read-only bilingual checks of the six-site archive, composer, images and credits. Use the loopback adapter only for write tests.
+
 ## Community review · 社区审核
 
-Guest reports accept only a nickname, catalog site (coarse pin where needed), observation time, underwater visibility and surf category. A rotating network identifier limits submissions to one per minute and five per hour, with duplicate nickname/site and queue checks. Networks may share a limit. The application does not store raw IP addresses in the reports database.
+Guest reports accept only a nickname, catalog site (coarse pin where needed), observation time, horizontal visibility, surf category and optional structured observations. A rotating network identifier limits submissions to one per minute and five per hour, with duplicate nickname/site and queue checks. Networks may share a limit. The application does not store raw IP addresses in the reports database.
 
 All signed-in members can screen submissions for abuse. One approval publishes a report. Review does not validate conditions or verify a guest’s identity. Pending submissions expire after 24 hours. Rejected and expired guest submissions are cleaned up on subsequent guest writes. Third-party login options remain future work pending platform support.

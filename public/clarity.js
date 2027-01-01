@@ -108,6 +108,7 @@ function visDetails(f,a){
  const model=f?.model,sat=f?.local,oc=a.county==='OC'||SITES.some(s=>s.id===a.id&&s.county==='OC')||a.reg==='oc';
  const sources=oc?link('https://nauticalnick.net/locations/california/orange','Nautical Nick · OC')+' '+link('https://www.marla.blue/diving/california/orange-county','Marla · OC')+(a.id==='shaws'?' '+link(shawsReport,'Beach Cities Scuba · Shaw’s Cove'):''):'';
  return `<details class="viDetail"><summary>${bi('预报依据与当地参考','Forecast details & local sources')}</summary>
+ ${kdHistory.link(a.id)}
  <div>${bi('区域光衰减 Kd','Regional attenuation Kd')} · ${model?model.value.toFixed(3)+' m⁻¹ · '+model.day+' UTC · '+dist(model.km,1):'—'}${model?kf.tag('fc','Copernicus',model.fetchedAt,60):''}</div>
  <div>${bi('卫星垂直透明度 ZSD','Satellite Secchi depth')} · ${sat?pVal(sat.value,'height')+' · '+sat.day+' UTC · '+dist(sat.km,1):'—'}${sat?kf.tag('sat','Copernicus',sat.fetchedAt,60):''}</div>
  ${f?`<div>${bi('前 6 小时至后 2 小时最大浪高','Peak waves (−6 to +2 h)')} ${pVal(f.wave,'wave')} · ${bi('26 小时降水','26 h rain')} ${f.rain.toFixed(1)} mm${kf.plan({fetched:f.fetched},{weather:true,marine:true,ms:f.ms})}</div><p translate="no">${bi('预期标记取各项输入中最早的获取时间。卫星日期为产品对应日。','Outlook age uses the oldest input fetch. The satellite date is the product day.')}</p>`:''}

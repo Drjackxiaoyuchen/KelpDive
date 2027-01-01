@@ -4,7 +4,9 @@ import {currents} from './current4.mjs'
 import {conditions,stations,passage,planning} from '../public/weather4.mjs'
 import {feeds} from './feeds4.mjs'
 import places from './places.json'
-export function sea(req,path){
+import {archive,visibility} from './history.mjs'
+export function sea(req,path,db,ctx){
+ if(path==='/api/visibility')return visibility(req,db)
  const ref=path.startsWith('/api/plan/')&&Object.hasOwn(samples,path.slice(10))?samples[path.slice(10)]:null;
  const spot=places.find(x=>!x.guideOnly&&path==='/api/conditions/'+x.id);
  const fn=ref?()=>planning(ref):spot?()=>conditions(spot):({'/api/outlook':notices,'/api/feeds':feeds,'/api/stations':stations,'/api/passage':passage,'/api/currents':()=>currents(req)})[path];
@@ -15,6 +17,7 @@ export function sea(req,path){
   const cached=await caches.default.match(key).catch(()=>null);
   if(cached)return cached;
   const payload=await fn();
+  if(ref&&db&&ctx)ctx.waitUntil(archive(db,ref.id,payload).catch(()=>console.warn('Visibility archive skipped',ref.id)));
   if(path==='/api/currents'&&!payload.frames?.length)return Response.json(payload,{headers:{'Cache-Control':'no-store'}});
   const ttl=path==='/api/feeds'?60:120;
   const res=Response.json(payload,{headers:{'Cache-Control':'public, max-age='+ttl}});

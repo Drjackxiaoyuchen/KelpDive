@@ -35,3 +35,17 @@
  .jl-intro .jl-actions button{font-size:13px;padding-inline:10px}.jl-card dl{grid-template-columns:1fr 1fr}
 }
 @media(max-width:370px){.jl-form{grid-template-columns:minmax(0,1fr)}}
+.jl-year{margin-top:18px;overflow-wrap:anywhere}
+.jl-year select{border:1px solid var(--line);border-radius:9px;padding:9px 14px;background:white;color:var(--ink);font:inherit}
+.jl-measures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.jl-measures b{display:block;font-size:22px}
+.jl-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:12px 0 18px}
+.jl-months div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:clamp(10px,2.7vw,13px);color:var(--gray)}
+.jl-months i{margin:5px 0;border-radius:4px 4px 1px 1px;background:var(--teal);width:80%;max-width:48px}
+.jl-year>small,.jl-compare small{display:block;color:var(--gray);line-height:1.6}
+.jl-year .jl-secondary{margin:10px 10px 0 0}
+.jl-year summary,.jl-compare button{cursor:pointer;color:var(--teal);padding:10px 0;font-weight:650;text-align:left;font-size:14px}
+.jl-year details{margin-top:6px}
+.jl-year article{border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.jl-compare [role=status]:not(:empty){background:var(--light);border-radius:10px;padding:12px;line-height:1.7;font-size:14px}
+@media(max-width:620px){.jl-measures{grid-template-columns:1fr 1fr}.jl-months{gap:1px}}
