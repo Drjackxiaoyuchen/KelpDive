@@ -180,6 +180,7 @@ document.addEventListener('click',e=>{
  if(b.vslot!==undefined){viSlot=+b.vslot;visHome()}
  if('vreload' in b)visHome(true);
  if('vrank' in b&&viLive){
+  kdWeekend.clear();
   const ms=viSlot?viLive.ms:Math.ceil(Date.now()/60000)*60000;
   Object.assign(rankState,{when:localDay(ms),at:ptHour(ms),sport:rankState.sport==='surf'?'scuba':rankState.sport});
   location.hash='rank'

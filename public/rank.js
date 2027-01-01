@@ -20,7 +20,7 @@ function rankLink(surf=false){
 }
 function rankOrigin(){
  const [name,lat,lon]=rankOrigins[rankState.city];
- return originPoint||{lat,lon,name}
+ return kdWeekend.scope()||originPoint||{lat,lon,name}
 }
 function rankPage(){
  const st=rankState,days=pDays(),sat=days.find(d=>new Date(d+'T12:00Z').getUTCDay()===6&&(d!==days[0]||ptHour(Date.now())<'08:00'));
@@ -31,7 +31,7 @@ function rankPage(){
  <button class="rkLocate" data-locate>${icon('locate-fixed',17)} ${originPoint?bi('重新定位','Relocate'):bi('使用我的位置','Use my location')}</button></div>
  <div class="rkForm">
  <div class="rkSports">${Object.entries(rankSports).map(([k,[z,e,i]])=>`<button data-rsport="${k}" aria-pressed="${k===st.sport}">${icon(i,19)}${bi(z,e)}</button>`).join('')}</div>
- <div class="rkInputs"><label>${bi('出发地','From')}<select data-rfield="city">${originPoint?`<option selected disabled>${bi('我的位置','My location')}</option>`:''}${opts(Object.fromEntries(rankOrigins.map(([n],i)=>[i,n])),originPoint?'':String(st.city))}</select></label>
+ <div class="rkInputs"><label>${bi('出发地','From')}<select data-rfield="city">${kdWeekend.scope()?`<option selected disabled>${esc(kdWeekend.scope().name)}</option>`:originPoint?`<option selected disabled>${bi('我的位置','My location')}</option>`:''}${opts(Object.fromEntries(rankOrigins.map(([n],i)=>[i,n])),originPoint||kdWeekend.scope()?'':String(st.city))}</select></label>
  <label>${bi('直线半径','Radius')}<select data-rfield="radius">${opts(Object.fromEntries([15,25,50,100,200].map(n=>[n,dist(n)])),String(st.radius))}</select></label>
  ${field('when',bi('日期','Date'),'date',`min="${days[0]}" max="${days.at(-1)}"`)}
  ${field('at',bi('到达','Arrival'),'time')}
@@ -124,7 +124,7 @@ function rankCard(x,i,all,st){
  return `<article class="rkCard ${status}" id="rkCard${i}" data-key="${a.id}">
  <div class="rkTop"><button data-rpin="${i}" title="${bi('在地图查看','Locate on map')}"><span class="rkNum">${x.tag}</span><span>${esc(a.name)}<small>${icon('map-pin',12)} ${dist(km,1)} · ${esc(gPlace(a))}</small></span></button><b>${label}</b></div>
  <div class="rkMetrics">${metrics.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('')}</div>
- <div class="kfLine">${kf.plan(d,r)}</div>${coastLens.panel(a,x.cache,d,r,surf)}
+ <div class="kfLine">${kf.plan(d,r)}</div>${coastLens.panel(a,x.cache,d,r,surf)}${kdArrival.panel(a)}
  ${!surf?`<div class="viRank">${visPair(x.forecast,viz,x.cache.posts,x.recent,x.arrival)}${visDetails(x.forecast,a)}</div>`:''}
  ${why&&status!=='stop'?`<p class="rkWhy">${why}</p>`:''}
  ${reasons.length?`<div class="rkWarn">${esc(reasons[0])}${reasons.length>1?`<details><summary>${bi('其余注意事项','More checks')} +${reasons.length-1}</summary>${reasons.slice(1).map(s=>`<p>${esc(s)}</p>`).join('')}</details>`:''}</div>`:''}
@@ -135,7 +135,7 @@ function rankCard(x,i,all,st){
  <p>${bi('到达时潮位','Arrival tide')} · ${pVal(r?.tide?.height,'height')} MLLW · ${esc(d?.tide?.name||'—')}${kf.forecast(d,'tide',true,r?.ms)}</p>
  <p>${link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo')} · ${bi('模型格点偏移','Grid offset')} ${num(d?.marine?.km)?dist(d.marine.km,1):'—'} · ${d?.time?shoreDate(time(d.time)):''}</p>
  ${kf.forecast(d,'alerts',true)}<p>${link('https://www.weather.gov/safety/ripcurrent','NWS')} ${q?link(q,bi('水质公告','Water quality')):''}</p></details>
- <div class="rkFoot"><button data-rpin="${i}">${icon('map',15)}${bi('地图','Map')}</button>
+ ${kdWeekend.toolbar(a,st.sport,st.when,st.at)}<div class="rkFoot"><button data-rpin="${i}">${icon('map',15)}${bi('地图','Map')}</button>
  ${surf?`<button data-break-id="${a.id}">${bi('冲浪指南','Surf guide')} →</button>`:`<button data-atlas="${a.id}">${bi('入口与停车','Access')}</button><button data-rplan="${a.id}">${bi('带入行程','Use in plan')} →</button>`}</div></article>`
 }
 function rankGuide(st){
@@ -164,7 +164,7 @@ function rankDraw(rows,origin){
  const m=rankMap,points=[[origin.lat,origin.lon],...rows.map(x=>[x.point.lat,x.point.lon])];
  const fit=()=>m.fitBounds(points,{padding:[34,36],maxZoom:12,animate:false});
  fit();
- L.circleMarker(points[0],{radius:7,color:'white',weight:3,fillColor:'#256beb',fillOpacity:1}).addTo(m).bindTooltip(esc(originPoint?bi('我的位置','My location'):origin.name));
+ L.circleMarker(points[0],{radius:7,color:'white',weight:3,fillColor:'#256beb',fillOpacity:1}).addTo(m).bindTooltip(esc(origin.name));
  const tooltip=({a,cache})=>{
   const q=coastLens.quality(a,cache);
   return q?'<br>OC · '+esc(coastLens.waterText(q)):''
@@ -214,7 +214,7 @@ function rankPaint(packs,total){
  }
  $('#rkLegend').innerHTML=`<div class="rkFoot"><span>${scope} · ${clock(Date.now())} PT</span><button id="rkFit">${icon('map',14)}${bi('全览','Fit all')}</button></div>${rankGuide(st)}`;
  $('#rkList').innerHTML=next+shown.map((x,i)=>rankCard(x,i,shown,st)).join('');
- rankDraw(shown,origin)
+ rankDraw(shown,origin);kdWatch.ingest(list,st)
 }
 const rankRequests=new Map();
 function rankRead(path,force){
@@ -223,6 +223,21 @@ function rankRead(path,force){
  const job=readPlan(path);
  rankRequests.set(path,{job,at:Date.now()});
  return job
+}
+async function rankCollect(chosen,st,force,active,progress=()=>{}){
+  const outlook=rankRead('api/outlook',force),packs=[],queue=[...chosen];
+  await Promise.all(Array.from({length:3},async()=>{
+   while(queue.length&&active()){
+    const x=queue.shift(),id=x.a.id;
+    const weather=planData(x.a,force);
+    const when=st.screenOnly?[]:[7,8].map(h=>time(st.when+'T'+st.at+'Z')+h*3600000).filter(ms=>num(ms)&&localDay(ms)===st.when&&ptHour(ms)===st.at);
+    const [{sample,d},cache,optics,reports]=await Promise.all([weather,outlook,st.sport==='surf'||when.length!==1?null:visOptics(x.point,when[0]),rankRead('api/reports?spot='+encodeURIComponent(id),force)]);
+    if(!active())return;
+    packs.push({...x,optics,sample,d,index:indexPlan(d),ok:true,cache:{...cache,posts:reports?.posts}});
+    progress()
+   }
+  }));
+  return packs
 }
 async function startRanking(force=false){
  clearRanking();const run=rankRun,st={...rankState},origin=rankOrigin(),days=pDays();
@@ -243,18 +258,7 @@ async function startRanking(force=false){
  function progress(){title.textContent=st.when+' · '+st.at+' PT  /  '+bi('正在核对海况 ','Checking sites ')+done+' / '+chosen.length}
  progress();
  try{
-  const outlook=rankRead('api/outlook',force),packs=[],queue=[...chosen];
-  await Promise.all(Array.from({length:5},async()=>{
-   while(queue.length&&run===rankRun){
-    const x=queue.shift(),id=x.a.id;
-    const weather=planData(x.a,force);
-    const when=[7,8].map(h=>time(st.when+'T'+st.at+'Z')+h*3600000).filter(ms=>num(ms)&&localDay(ms)===st.when&&ptHour(ms)===st.at);
-    const [{sample,d},cache,optics,reports]=await Promise.all([weather,outlook,st.sport==='surf'||when.length!==1?null:visOptics(x.point,when[0]),st.sport==='surf'?null:rankRead('api/reports?spot='+encodeURIComponent(id),force)]);
-    if(run!==rankRun)return;
-    packs.push({...x,optics,sample,d,index:indexPlan(d),ok:true,cache:{...cache,posts:reports?.posts}});
-    done++;progress()
-   }
-  }));
+  const packs=await rankCollect(chosen,st,force,()=>run===rankRun,()=>{done++;progress()});
   if(run!==rankRun)return;
   rankPacks=packs;rankPaint(packs,pool.length);
   rankTimer=setTimeout(()=>{if(page==='rank')startRanking(true)},300000)
@@ -263,12 +267,12 @@ async function startRanking(force=false){
 document.addEventListener('change',e=>{
  if(e.target.id==='slSkill'){coastLens.setProfile(false);startRanking();return}
  const k=e.target.dataset.rfield;if(!k)return;
- if(k==='city'){originPoint=null;rankState.city=Number(e.target.value);render();return}
+ if(k==='city'){kdWeekend.clear();originPoint=null;rankState.city=Number(e.target.value);render();return}
  rankState[k]=k==='radius'?Number(e.target.value):e.target.value;startRanking()
 });
 document.addEventListener('click',e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
- if(d.rankOpen){rankState.sport=d.rankOpen;location.hash='rank';return}
+ if(d.rankOpen){kdWeekend.clear();rankState.sport=d.rankOpen;location.hash='rank';return}
  if(page!=='rank')return;
  if(e.target.closest('#slSteps')){
   coastLens.setProfile(true);
@@ -286,9 +290,12 @@ document.addEventListener('click',e=>{
  if(d.rpin!==undefined)rankFocus(+d.rpin,false);
  if(d.rplan){
   const a=atlasItem(d.rplan);if(!a||!rankPacks.some(p=>p.a===a))return;
-  const {when,at,sport}=rankState;
-  Object.assign(trip,{id:a.id,access:a.access,date:when,at,period:'白天',type:sport==='scuba'?'水肺':'自由潜',purpose:sport==='spear'?'渔猎':'观光',target:'鱼类',gas:false});
-  if(trip.level.startsWith('Tech'))trip.level='OW';
-  syncTrip();location.hash='plan'
+  rankTrip(a,rankState)
  }
 });
+function rankTrip(a,{when,at,sport}){
+  Object.assign(trip,{id:a.id,access:a.access,date:when,at,period:'白天',type:sport==='scuba'?'水肺':'自由潜',purpose:sport==='spear'?'渔猎':'观光',target:'鱼类',gas:false});
+  if(trip.level.startsWith('Tech'))trip.level='OW';
+  syncTrip();
+  if(page==='plan'){render();scrollTo(0,0)}else location.hash='plan'
+}

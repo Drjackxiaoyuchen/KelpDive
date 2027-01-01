@@ -118,7 +118,7 @@ function guideDetail(a){
  const s=gPoint(a),p=gAccess(a),live=getLive(a.id);
  const point=s?`${bi('参考点','Reference')} · ${s.lat.toFixed(5)}, ${s.lon.toFixed(5)} · ${dist(distance(s),1)}`:bi('区域参考 · 无核实坐标','Area only · Coordinates unverified');
  const stores=s?SHOPS.slice().sort((x,y)=>kmBetween(s,x)-kmBetween(s,y)).slice(0,2).filter(t=>kmBetween(s,t)<60):[];
- show(esc(a.name),`<div class="gDetail">${gImg(a,true)}${gReal(a,true)}<div id="pCommunity"></div>
+ show(esc(a.name),`<div class="gDetail">${gImg(a,true)}${kdArrival.panel(a)}${kdWeekend.toolbar(a)}${gReal(a,true)}<div id="pCommunity"></div>
  <div class="gLocation">${icon('map-pin',15)} ${esc(gPlace(a))} · ${catDepth(a)} · ${accessName[a.access]}</div>
  <h3>${bi('今天出发前','Before you go')} · ${date(Date.now())} PT</h3>
  <div data-daily="${a.id}" data-full>${gConditions(a,true)}</div>

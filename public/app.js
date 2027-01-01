@@ -77,7 +77,7 @@ function fav(s){
  return `<button aria-pressed="${active}" aria-label="${active?'取消收藏':'收藏'} ${s.name}" data-fav="${s.id}" class="heart ${active?'liked':''}">${icon('heart',21)}</button>`;
 }
 function home(){
- return currentHome()+`<div class="wrap dashboard"><div id="homeLens"></div><section class="panel stats" id="stats"></section>
+ return kdWeekend.shell()+currentHome()+`<div class="wrap dashboard"><div id="homeLens"></div>${kdArrival.panel(site)}${kdWeekend.toolbar(site)}<section class="panel stats" id="stats"></section>
  <div class="rowline"><div id="refresh" aria-live="polite"></div><button data-do="sources">${icon('info',15)}数据来源</button></div>
  <div id="coastStrip"></div><div id="wxPanel"></div><div class="split"><section class="panel graph" id="graph"></section><section class="panel local" id="local"></section></div>
  <div id="hourlyPane"></div><div id="stationPanel"></div><div class="split lower"><section class="panel entry"><div class="panelHead"><h2>${icon('map-pinned',22)}岸潜指引</h2>${link(route(site),'驾车导航')}</div>
@@ -256,14 +256,14 @@ function action(key){
  }
 }
 function render(){
- stopIntro?.();visClear();cleanCoast();invalidateBrief();clearRanking();
+ stopIntro?.();kdWeekend.reset();visClear();cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
  page=location.hash.slice(1)||'welcome';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank'].includes(page))page='home';
  $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||['learn','species'].includes(page)&&key==='fish')?'active':''}" href="#${key==='fish'?'species':key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  $('#app').innerHTML=(['learn','fish','species'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
  if(page==='welcome')mountIntro();
- if(page==='home'){initOcean();mountShore();visHome();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
+ if(page==='home'){initOcean();mountShore();visHome();kdWeekend.loadRadar();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -289,6 +289,7 @@ modal.addEventListener("close",cleanComposer);
 modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}};
 window.onhashchange=()=>{modal.close();render();if(page==='home'&&!loading&&!isFresh(data?.time,5/60))load();scrollTo(0,0)};
 let resize;window.onresize=()=>{clearTimeout(resize);resize=setTimeout(chart,100)};
+if(location.hash==='#rank')kdWeekend.restore();
 $$('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon,18));render();if(page==='home')load();
 setInterval(()=>{if(!document.hidden&&!loading&&page==='home')load()},300000);
 setInterval(()=>{if(!document.hidden&&data&&(!isFresh(data.time,.5)||data.buoy&&!isFresh(data.buoy.time,2)||data.weather&&!isFresh(data.weather.current.time,1)))update()},30000);

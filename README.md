@@ -10,6 +10,16 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 Preview photos · Cropped for display · [Shaw’s Cove](public/PHOTOS.md) by Vanessa Kay (CC BY 3.0), Crystal Cove by Norbert Nagel (CC BY-SA 4.0), Salt Creek by Don Graham (CC BY-SA 2.0), via Wikimedia Commons. [Original titles, licenses and film credits · 影像来源与许可](public/PHOTOS.md).
 
+## [Weekend radar · 周末雷达](https://kelpdive-socal.jackchen38652.chatgpt.site/#home)
+
+Compare seven Pacific dates at 07:00, 09:00, 11:00 or 14:00. The home screen checks up to four nearby sites plus two followed sites within 50 km of your location or the selected coast point. It starts with the weekend. The selected dive window adds the experimental visibility outlook. Plan B checks up to six sites and screens surfing independently. A review or hold is not a recommendation.
+
+Follow up to 12 sites on this device. Opening Alerts checks notices and recent reports. Radar and ranking refresh forecast alerts for the sites, sports and times they actually compare. Parking directions distinguish driving from walking. Leave the site open for parking reminders and set a separate phone alarm. The site cannot pay a meter, send background notifications or confirm occupancy.
+
+按太平洋时间比较七天内的四个出发时段。首页优先筛选周末，默认以所选海岸点为中心，定位后从当前位置计算。选中潜水时段后再核对能见度。Plan B 可换停车区域、改时间或单独筛选冲浪。分享链接只带公开地点、活动和时间，打开时会重新比较。
+
+本机可订阅 12 个地点。打开订阅中心会查公告和近期实报。只有雷达或排名实际比较到的活动、地点和时段才会更新预报提醒。停车提醒仅在页面打开时生效，不会自动续费，余位需现场核实。
+
 ## [Nearby picks · 按时间找点](https://kelpdive-socal.jackchen38652.chatgpt.site/#rank)
 
 Choose a Pacific date and arrival time, then compare shore dives, freedives, spearfishing and surf breaks separately. The week strip shows the candidate count for that time each day. Search uses optional browser location or a selected city, starting with Laguna Hills. Forecast requests use public spot IDs. The map uses OpenStreetMap tiles.
@@ -82,6 +92,10 @@ Each third-party asset keeps its own terms. See [photo credits](public/PHOTOS.md
 Run `node tests/check-coast.cjs <site-url>` with the same browser setup to verify the home and surf current animations, bilingual shore details, saved preferences, map markers and planning handoff.
 
 同样可用 `node tests/check-coast.cjs <网站地址>` 检查首页和冲浪页洋流动画、双语详情、偏好保存、地图标记及行程跳转。
+
+Use `node tests/check-weekend.cjs <site-url>` to check the bilingual dashboard, alerts, parking timer, Plan B and map handoff in a temporary browser profile. Run suites sequentially on production to limit third-party traffic.
+
+可用 `node tests/check-weekend.cjs <网站地址>` 在独立浏览器环境测试周末雷达、订阅、停车计时、备选方案和地图跳转。线上各套测试宜依次运行。
 
 ## Community review · 社区审核
 

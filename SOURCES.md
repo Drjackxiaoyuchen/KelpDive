@@ -43,3 +43,11 @@ KelpDive's experimental algorithm is an uncalibrated planning preference. Scale 
 The latest same-site community report within 24 h of arrival receives 80% of the visibility component if both inputs exist, 100% when it is the only input. Model alone earns up to 50%, capped at 30% with one proxy or beyond 48 h. Reports and the outlook are compared qualitatively only within an hour and the same UTC product day. This is not a retrospective forecast accuracy score. Reports are unverified. An outlook cannot override an advisory. Surf rankings exclude this component.
 
 海况和透明度的分档未经当地实测校准，不代表入水许可。横向能见度以同点潜友实报为参考，不将卫星垂直透明度换算为水下水平视距。冲浪指南的表层流与 NWS 离岸流风险分别显示。
+
+## Regional comparison and request limits · 区域对照与限流
+
+[Windfinder](https://www.windfinder.com/about/windfinder-for-businesses) opens on the corresponding regional forecast page for each OC profile. KelpDive does not download, embed or score their data. See the [widget conditions](https://www.windfinder.com/help/other/widgets) before changing this integration. Arrival links are listed per site in public/arrival.js. Walking destinations are public landmarks, not underwater waypoints. Rates and restrictions can change.
+
+The browser coalesces equal model queries and reuses parsed, validated public forecasts within their original freshness limits. A 429 response pauses requests for the affected host using Retry-After when available, with a one-minute fallback. If HF radar lacks local coverage, the browser requests the native SMOC grid for the selected coastal region. The OC fallback uses 138 coordinates in two batches, compared with 286 coordinates in four for the full grid. These counts measure requests and coordinates, not provider billing. [Open-Meteo usage limits](https://open-meteo.com/en/pricing) still apply.
+
+Windfinder 链接只用于区域对照，未把它的数据写入排名。橙县备用洋流模型在浏览器按海区取数，保留原始格距与时间。相同请求合并，缓存沿用上游获取时间。收到限流响应后按服务端要求暂停请求，无法取得等待时间时暂停一分钟。

@@ -1,3 +1,4 @@
+import {together,saved,persist,requestSource} from './meteo-cache.mjs';
 // SoCal public marine sources. All output times UTC. Wind m/s, heights m,
 // pressure hPa, temperatures °C, precipitation mm, periods s, directions FROM.
 const BUOYS={
@@ -49,18 +50,35 @@ function km(site,lat,lon) {
   return 12742*Math.asin(Math.sqrt(h));
 }
 const bay=site=>site.lat>=33.77&&site.lon<=-118.36;
-// Keep only resolved plain data in the isolate. Workers cannot share an I/O
-// promise across different request contexts. Revalidate ages when reusing data.
-// Keep upstream receipt times on cache hits and partial client retries.
-const receivedAt=new WeakMap();
 const cache=new Map();
-async function read(url,ttl,timeout=typeof document==='undefined'?4500:8000) {
-  const now=Date.now(), found=cache.get(url);
-  if(found&&found.until>now)return found.value;
+async function source(url,ttl,parse,timeout){
+  const now=Date.now(),model=/^https:\/\/(?:marine-)?api\.open-meteo\.com\//.test(url);
+  const hit=cache.get(url);
+  const row=hit&&now>=hit.at&&now<hit.until?hit:model?saved(url,ttl*1000):null;
+  if(row){
+    try{
+      const value=parse(row.raw);
+      if(!model||value!=null)return {value,at:iso(row.at)};
+    }catch{} // Recheck persisted model payloads before use.
+  }
+  const fresh=await together(url,()=>download(url,timeout));
+  const value=parse(fresh.raw);
+  if(!model||value!=null){
+    for(const [k,entry] of cache)if(entry.until<=now)cache.delete(k);
+    if(cache.size>=128)cache.delete(cache.keys().next().value);
+    cache.set(url,{...fresh,until:fresh.at+ttl*1000});
+    if(model)persist(url,fresh);
+  }
+  return {value,at:iso(fresh.at)};
+}
+async function read(url,ttl){
+  return (await source(url,ttl,r=>r)).value;
+}
+async function download(url,timeout=typeof document==='undefined'?4500:8000) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),timeout);
   try{
-    const response=await fetch(url,{
+    const response=await requestSource(url,{
       signal:controller.signal,
       headers:typeof document==='undefined'?{'User-Agent':'KelpDive/4.0 (Southern California marine dashboard)'}:{},credentials:'omit'
     });
@@ -69,11 +87,7 @@ async function read(url,ttl,timeout=typeof document==='undefined'?4500:8000) {
     if(!raw||raw.length>2000000)throw Error('upstream body');
     const value=url===NDBC?ndbc(raw):JSON.parse(raw);
     if(value==null||value.error)throw Error('invalid data');
-    for(const [k,entry] of cache)if(entry.until<=now)cache.delete(k);
-    if(cache.size>=128)cache.delete(cache.keys().next().value);
-    receivedAt.set(value,iso(Date.now()));
-    cache.set(url,{value,until:now+ttl*1000});
-    return value;
+    return {at:Date.now(),raw:value};
   }catch(e){
     if(controller.signal.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')throw Error('timeout');
     throw e;
@@ -260,9 +274,8 @@ export async function conditions(site,previous,early){
         if(key==='marine'&&previous.marine)return previous.marine;
         if(key==='swell'&&previous.marine&&!previous.errors?.swell)return null;
       }
-      const raw=await read(url,ttl);
-      out.fetched[key]=receivedAt.get(raw);
-      const value=parse(raw);
+      const {value,at}=await source(url,ttl,parse);
+      out.fetched[key]=at;
       if(value==null)out.errors[key]=key==='buoy'?'附近未获取到两小时内的有效浮标浪高':'缺少有效时段的数据';
       return value;
     }catch(e){
@@ -323,7 +336,10 @@ async function wavePair(site,coords){
  const url='https://marine-api.open-meteo.com/v1/marine?'+params({
   ...coords,past_days:1,cell_selection:'sea',hourly:'wave_height',models:'ecmwf_wam,ncep_gfswave016'
  });
- const raw=await read(url,900,2200);
+ const {value:hourly,at}=await source(url,900,raw=>waveRows(site,raw),2200);
+ return hourly?{names:['ECMWF WAM','NOAA GFS Wave'],fetchedAt:at,hourly}:null;
+}
+function waveRows(site,raw){
  const a='wave_height_ecmwf_wam',b='wave_height_ncep_gfswave016';
  if(!Number.isFinite(raw.latitude)||!Number.isFinite(raw.longitude)||km(site,raw.latitude,raw.longitude)>55)return null;
  if(raw.utc_offset_seconds!==0||raw.hourly_units?.time!=='iso8601')return null;
@@ -340,7 +356,7 @@ async function wavePair(site,coords){
  }
  // Some coastal land cells return a full run of zeros rather than nulls.
  if(!hourly.some(row=>row.a>0)||!hourly.some(row=>row.b>0))return null;
- return {names:['ECMWF WAM','NOAA GFS Wave'],fetchedAt:receivedAt.get(raw),hourly};
+ return hourly;
 }
 export async function planning(site,prior={}) {
  const now=Date.now(), lat=+site.lat.toFixed(4),lon=+site.lon.toFixed(4);
@@ -353,7 +369,7 @@ export async function planning(site,prior={}) {
  });
  const alertUrl='https://api.weather.gov/alerts/active?point='+pointQuery;
  const fetched={...prior.fetched};
- const get=(key,url,ttl,parse)=>prior[key] != null?prior[key]:read(url,ttl).then(raw=>{fetched[key]=receivedAt.get(raw);return parse(raw)}).catch(()=>null);
+ const get=(key,url,ttl,parse)=>prior[key] != null?prior[key]:source(url,ttl,parse).then(({at,value})=>{fetched[key]=at;return value}).catch(()=>null);
  function forecast(raw,fields,required) {
   const rows=hours(raw,fields), offset=km(site,raw.latitude,raw.longitude);
   if(!(offset<=55)||!rows.some(r=>number(r[required])!=null&&Date.parse(r.time)>now))return null;

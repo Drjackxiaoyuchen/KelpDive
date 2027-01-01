@@ -10,6 +10,7 @@ function locate(){
   geoStatus='';const {latitude:lat,longitude:lon,accuracy}=pos.coords;
   originPoint={lat,lon,name:'我的位置',accuracy};const closest=[...SITES].sort((a,b)=>distance(a)-distance(b))[0];
   const nearby=distance(closest)<=100;
+  if(page==='rank')kdWeekend.clear();
   if(page==="surf"&&nearby)pickBreak(nearestBreak().id);else if(page==='home'&&nearby)select(closest.id);else render();
   if(!nearby)show('已定位 · 超出海况范围',`<p>最近的已接入潜点是 ${closest.name}，距离约 ${dist(distance(closest))}。当前继续显示南加州海岸。距离已按实际位置更新。</p>`);
  },()=>{$$('.waiting').forEach(e=>e.classList.remove('waiting'));fail()},{timeout:9000,maximumAge:60000,enableHighAccuracy:true})
@@ -57,7 +58,7 @@ async function readRadar(force=false,target=site){
    // Never blend a measurement with a modeled vector.
    try{
     const model=await import('./ocean-grid.mjs');
-    const alt=await model.directModel();
+    const alt=await model.directModel(target);
     if(currentCoverage(alt,target))data=alt
    }catch{}
   }

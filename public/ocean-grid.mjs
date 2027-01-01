@@ -1,3 +1,4 @@
+import {together,saved,persist,requestSource} from './meteo-cache.mjs';
 // Public ocean grid. Queries contain fixed ocean cells, never a visitor's GPS location.
 const SMOC = {source:'Open-Meteo · Météo-France SMOC', url:'https://open-meteo.com/en/docs/marine-weather-api',
   kind:'model', km:8, depth:null, dLat:1/12, dLon:1/12};
@@ -8,7 +9,7 @@ function check(ok){if(!ok)throw new Error('Invalid ocean grid')}
 async function read(url, ms) {
   const ac=new AbortController(), timer=setTimeout(()=>ac.abort(),ms);
   try {
-    const res=await fetch(url,{credentials:'omit',signal:ac.signal});
+    const res=await requestSource(url,{credentials:'omit',signal:ac.signal});
     if(!res.ok||!res.body||Number(res.headers.get('content-length'))>1048576) {
       await res.body?.cancel(); throw new Error('Ocean source unavailable');
     }
@@ -47,19 +48,35 @@ async function batch(coords){
   }
   return map;
 }
-async function loadModel(){
+// Fixed overlapping tiles keep the native spacing and time series intact.
+// A selected coastal site determines the tile. The server retains the full grid.
+const tiles={
+  sd:[391,398,-1415,-1406],
+  oc:[397,404,-1425,-1408],
+  la:[400,407,-1425,-1416],
+  all:[391,407,-1425,-1406]
+};
+async function readTile(tile){
+  const [south,north,west,east]=tiles[tile];
   const cells=[],jobs=[],combined=new Map();
-  for(let y=391;y<408;y++)for(let x=-1425;x<=(y>=405?-1420:y>=402?-1410:-1406);x++)cells.push([y,x]);
+  for(let y=south;y<=north;y++)for(let x=west;x<=Math.min(east,y>=405?-1420:y>=402?-1410:-1406);x++)cells.push([y,x]);
+  // Keep the OC coast in the first request if the offshore batch fails.
+  if(tile==='oc')cells.sort((a,b)=>b[1]-a[1]);
   for(let i=0;i<cells.length;i+=85)jobs.push(batch(cells.slice(i,i+85)));
   // Only combine valid batches from the same model and exact UTC timestamp.
-  for(const part of await Promise.allSettled(jobs)){
+  const results=await Promise.allSettled(jobs);
+  for(const part of results){
     if(part.status!=='fulfilled')continue;
     for(const [ts,pts] of part.value){
       if(!combined.has(ts))combined.set(ts,[]);
       combined.get(ts).push(...pts);
     }
   }
-  return [...combined].sort(([a],[b])=>a-b).map(([ts,points])=>({time:iso(ts),points}));
+  const frames=[...combined].sort(([a],[b])=>a-b).map(([ts,points])=>({time:iso(ts),points}));
+  return {frames,complete:results.every(r=>r.status==='fulfilled'&&r.value.size>0)};
+}
+async function loadModel(){
+  return (await readTile('all')).frames;
 }
 
 function usable(record,model){
@@ -71,13 +88,15 @@ function usable(record,model){
   return frames.length&&now-Date.parse(frames.at(-1).time)<=4*HOUR?frames:[];
 }
 
-export async function directModel(){
- // Reuse the fixed public grid across page reloads for ten minutes at most.
- const key='kd:smocGrid1';
+export function directModel(target){
+ const tile=!target?'all':target.lat<33.1?'sd':target.lon<-118.1?'la':'oc';
+ const key='smoc:'+tile;
+ return together(key,()=>directTile(tile,key));
+}
+async function directTile(tile,key){
  try{
-  const item=JSON.parse(sessionStorage.getItem(key));
-  const age=Date.now()-item?.at;
-  if(age>=0&&age<600000){
+  const item=saved(key,600000);
+  if(item){
    const frames=usable(item,true);
    if(frames.length&&frames.every(f=>new Date(f.time).toISOString().replace('.000Z','Z')===f.time&&
     f.points.length<=340&&f.points.every(p=>Array.isArray(p)&&p.length===4&&p.every(finite)&&p[0]>=32&&p[0]<=34&&p[1]>=-119&&p[1]<=-117&&Math.hypot(p[2],p[3])<10))){
@@ -85,8 +104,10 @@ export async function directModel(){
    }
   }
  }catch{}
- const frames=usable({frames:await loadModel()},true);
- if(frames.length)try{sessionStorage.setItem(key,JSON.stringify({frames,at:Date.now()}))}catch{}
- return frames.length?{...SMOC,frames,cached:false,error:null,fetchedAt:Date.now()}:null
+ const tileData=await readTile(tile);
+ const frames=usable(tileData,true);
+ const at=Date.now();
+ if(frames.length&&tileData.complete)persist(key,{frames,at});
+ return frames.length?{...SMOC,frames,cached:false,error:null,fetchedAt:at}:null
 }
 export {SMOC,loadModel,usable,read};

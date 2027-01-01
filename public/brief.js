@@ -197,7 +197,7 @@ function paintBrief(pack){
  ${v.reasons.map(s=>`<p>${esc(s)}</p>`).join('')}
  <p>${context}</p></div>${calmerWindow(pack,v)}
  <div class="pCaption">${stamp} <span>${num(v.r?.weather?.code)?sky(v.r.weather.code)[0]:''}</span></div><div class="pScope">${esc(scope)}</div>
- ${pGrid(metricRows,d)}${coastLens.panel(a,cache,d,v.r)}${timeChart(pack)}
+ ${pGrid(metricRows,d)}${coastLens.panel(a,cache,d,v.r)}${kdArrival.panel(a)}${kdWeekend.tripTools(a,trip)}${timeChart(pack)}
  ${lens?pack.optics?`<div class="viRank">${visPair(outlook,latest,cache.posts,null,arrival)}${visDetails(outlook,a)}</div>`:`<p>${bi('核对水体透明度…','Checking water clarity…')}</p>`:''}
  <div class="pScope">${rules}</div>
  <div class="pCaption">${bi('当前观测与通报','Current reports')} · ${same?bi('今天','Today'):bi('不代表出行日','Not your trip date')}</div>

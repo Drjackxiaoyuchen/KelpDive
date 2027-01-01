@@ -1,0 +1,21 @@
+.kwButton{font-size:13px;font-weight:750;min-height:36px;padding:6px 10px;border-radius:11px;white-space:nowrap;gap:5px;background:#e5f5f5;color:#006a70}
+.kwButton b{display:inline-grid;place-items:center;font-size:11px;min-width:18px;line-height:18px;border-radius:15px;background:#b84029;color:#fff;padding:0 4px}
+.kw{font-size:14px}
+.kwRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kwRow select{min-width:0;flex:1;font:inherit;font-weight:700;padding:9px;border-radius:10px;border:1px solid #c8dce2;color:var(--ink);background:white}
+.kwRow button,.kwRow a{font-size:13px;min-height:36px;font-weight:700;white-space:nowrap;color:#007078}
+#kwFollow{background:#037c80;color:white;min-height:40px;padding:7px 11px;border-radius:10px}
+#kwFollow[aria-pressed=true]{color:#006870;background:#e7f5f5}
+.kwTypes{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 6px}
+.kwTypes button{border:1px solid #d8e5e9;color:#506679;min-height:36px;font-size:13px;border-radius:18px;padding:5px 11px;font-weight:650}
+.kwTypes [aria-pressed=true]{background:#e2f6f3;color:#006665;border-color:#a8d8d5}
+.kwTypes [aria-pressed=true]::before{content:'✓'}
+#modal .kw p,.kw small,.kwEmpty{font-size:13px;color:#526c7c}
+#kwPrefs small{display:block;margin-top:8px}
+#kwFeedback:not(:empty){display:block;margin-top:6px;color:#095f66}
+.kwInbox{border-top:1px solid #e5eef2;padding-top:10px}
+.kwEmpty{padding:14px;border-radius:10px;background:#f4f8fa}
+.kwInbox article{border-bottom:1px solid #e5eef2;padding:12px 0 5px;line-height:1.65;overflow-wrap:anywhere}
+.kwInbox article strong{display:block;margin-bottom:2px}
+.kwInbox .kwNew strong:before{content:'';display:inline-block;background:#008788;border-radius:50%;width:8px;height:8px;margin-right:6px}
+.kwInbox .kwRow{flex-wrap:wrap;gap:1px 5px}

@@ -122,7 +122,7 @@ const coastLens=(()=>{
   ${waterDetail(q)}
   ${area(a)}
   <b class="slTitle">${bi('逐时浪高对照','Hourly wave comparison')}${r?' · '+localDay(r.ms):''}</b>
-  ${chart(d,m)}
+  ${chart(d,m)}${kdWeekend.wind(a)}
   <div class="slRefs">${shared} ${d?.tide?.id?' · NOAA '+esc(d.tide.id):''} ${num(d?.marine?.km)?bi(' · 浪场格点距此 ',' · Wave grid offset ')+dist(d.marine.km,1):''}
   ${bi('邻近海湾可能共用浮标、潮站或预报格点。','Nearby coves can share buoys, tide stations or forecast cells.')}</div>
   </div></details>`
