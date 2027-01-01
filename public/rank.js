@@ -123,16 +123,17 @@ function rankCard(x,i,all,st){
  return `<article class="rkCard ${status}" id="rkCard${i}" data-key="${a.id}">
  <div class="rkTop"><button data-rpin="${i}" title="${bi('在地图查看','Locate on map')}"><span class="rkNum">${x.tag}</span><span>${esc(a.name)}<small>${icon('map-pin',12)} ${dist(km,1)} · ${esc(gPlace(a))}</small></span></button><b>${label}</b></div>
  <div class="rkMetrics">${metrics.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('')}</div>
+ <div class="kfLine">${kf.plan(d,r)}</div>
  ${!surf?`<div class="viRank">${visPair(x.forecast,viz,x.cache.posts,x.recent,x.arrival)}${visDetails(x.forecast,a)}</div>`:''}
  ${why&&status!=='stop'?`<p class="rkWhy">${why}</p>`:''}
  ${reasons.length?`<div class="rkWarn">${esc(reasons[0])}${reasons.length>1?`<details><summary>${bi('其余注意事项','More checks')} +${reasons.length-1}</summary>${reasons.slice(1).map(s=>`<p>${esc(s)}</p>`).join('')}</details>`:''}</div>`:''}
  ${st.sport==='spear'?`<p>${bi('仅有鳍鱼限定例外。核对鱼种、许可和实际边界。','Limited finfish exception. Check species, license and exact boundaries.')} ${link(captainRule(a).url,'CDFW')} · ${link(boundary,bi('边界','Map'))}</p>`:''}
  ${status!=='stop'&&r?`<details class="rkObs"><summary>${bi('为什么排在这里？','Why this position?')}</summary><p>${bi('同组按偏好得分排序，缺测项不加分。分数不表示安全概率。','Within each group, preference points determine order. Missing inputs add nothing. Points do not measure safety.')}</p>${parts}</details>`:''}
  <details class="rkObs"><summary>${bi('浮标实测、潮位与数据源','Buoy, tide & sources')}</summary>
- <p>${buoy?`${link(buoy.url||'https://www.ndbc.noaa.gov/','NDBC '+buoy.id)} · ${dist(buoy.km,1)} · ${pVal(buoy.wave,'wave')} · ${shoreDate(time(buoy.time))} ${x.near?bi('已计入','Weighted'):bi('仅供回顾','History only')}`:bi('暂无两小时内浮标观测','No buoy reading within 2 h')}</p>
- <p>${bi('到达时潮位','Arrival tide')} · ${pVal(r?.tide?.height,'height')} MLLW · ${esc(d?.tide?.name||'—')}</p>
+ <p>${buoy?`${link(buoy.url||'https://www.ndbc.noaa.gov/','NDBC '+buoy.id)} · ${dist(buoy.km,1)} · ${pVal(buoy.wave,'wave')} · ${shoreDate(time(buoy.time))} ${kf.buoy(buoy)} ${x.near?bi('已计入','Weighted'):bi('仅供回顾','History only')}`:bi('暂无两小时内浮标观测','No buoy reading within 2 h')}</p>
+ <p>${bi('到达时潮位','Arrival tide')} · ${pVal(r?.tide?.height,'height')} MLLW · ${esc(d?.tide?.name||'—')}${kf.forecast(d,'tide',true,r?.ms)}</p>
  <p>${link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo')} · ${bi('模型格点偏移','Grid offset')} ${num(d?.marine?.km)?dist(d.marine.km,1):'—'} · ${d?.time?shoreDate(time(d.time)):''}</p>
- <p>${link('https://www.weather.gov/safety/ripcurrent','NWS')} ${q?link(q,bi('水质公告','Water quality')):''}</p></details>
+ ${kf.forecast(d,'alerts',true)}<p>${link('https://www.weather.gov/safety/ripcurrent','NWS')} ${q?link(q,bi('水质公告','Water quality')):''}</p></details>
  <div class="rkFoot"><button data-rpin="${i}">${icon('map',15)}${bi('地图','Map')}</button>
  ${surf?`<button data-break-id="${a.id}">${bi('冲浪指南','Surf guide')} →</button>`:`<button data-atlas="${a.id}">${bi('入口与停车','Access')}</button><button data-rplan="${a.id}">${bi('带入行程','Use in plan')} →</button>`}</div></article>`
 }

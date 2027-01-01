@@ -51,6 +51,8 @@ function km(site,lat,lon) {
 const bay=site=>site.lat>=33.77&&site.lon<=-118.36;
 // Keep only resolved plain data in the isolate. Workers cannot share an I/O
 // promise across different request contexts. Revalidate ages when reusing data.
+// Keep upstream receipt times on cache hits and partial client retries.
+const receivedAt=new WeakMap();
 const cache=new Map();
 async function read(url,ttl) {
   const now=Date.now(), found=cache.get(url);
@@ -69,6 +71,7 @@ async function read(url,ttl) {
     if(value==null||value.error)throw Error('invalid data');
     for(const [k,entry] of cache)if(entry.until<=now)cache.delete(k);
     if(cache.size>=128)cache.delete(cache.keys().next().value);
+    receivedAt.set(value,iso(Date.now()));
     cache.set(url,{value,until:now+ttl*1000});
     return value;
   }catch(e){
@@ -246,7 +249,7 @@ export async function conditions(site,previous,early){
   const marine=(fields,models)=>'https://marine-api.open-meteo.com/v1/marine?'+params({
     ...coords,hourly:Object.values(fields).join(','),models
   });
-  const out={errors:{},time:iso(now),site:site.id};
+  const out={errors:{},fetched:{...previous?.fetched},time:iso(now),site:site.id};
   async function run(key,url,ttl,parse){
     try{
       if(previous){
@@ -257,7 +260,9 @@ export async function conditions(site,previous,early){
         if(key==='marine'&&previous.marine)return previous.marine;
         if(key==='swell'&&previous.marine&&!previous.errors?.swell)return null;
       }
-      const value=parse(await read(url,ttl));
+      const raw=await read(url,ttl);
+      out.fetched[key]=receivedAt.get(raw);
+      const value=parse(raw);
       if(value==null)out.errors[key]=key==='buoy'?'附近未获取到两小时内的有效浮标浪高':'缺少有效时段的数据';
       return value;
     }catch(e){
@@ -321,7 +326,8 @@ export async function planning(site,prior={}) {
   product:'predictions',begin_date:ymd(now-DAY),end_date:ymd(now+8*DAY),datum:'MLLW',station:site.tide,time_zone:'gmt',units:'metric',interval:'h',format:'json'
  });
  const alertUrl='https://api.weather.gov/alerts/active?point='+pointQuery;
- const get=(key,url,ttl,parse)=>prior[key] != null?prior[key]:read(url,ttl).then(parse).catch(()=>null);
+ const fetched={...prior.fetched};
+ const get=(key,url,ttl,parse)=>prior[key] != null?prior[key]:read(url,ttl).then(raw=>{fetched[key]=receivedAt.get(raw);return parse(raw)}).catch(()=>null);
  function forecast(raw,fields,required) {
   const rows=hours(raw,fields), offset=km(site,raw.latitude,raw.longitude);
   if(!(offset<=55)||!rows.some(r=>number(r[required])!=null&&Date.parse(r.time)>now))return null;
@@ -345,5 +351,5 @@ export async function planning(site,prior={}) {
    event:p.event,start:p.onset||p.effective,end:p.ends||p.expires,severity:p.severity
   })))
  ]);
- return {site:site.id,time:iso(now),weather,marine,tide,buoy:buoyObs,alerts,alertUrl};
+ return {site:site.id,time:iso(now),weather,marine,tide,buoy:buoyObs,alerts,alertUrl,fetched};
 }

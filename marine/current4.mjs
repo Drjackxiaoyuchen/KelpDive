@@ -82,7 +82,7 @@ async function field(origin,meta,fetchData){
     try{fresh=await fetchData()}catch{/* Fall back to a still-valid prior observation. */}
     const good=usable({frames:fresh},model);
     hit=!good.length;
-    rec={frames:hit?frames:fresh,failed:hit,next:Date.now()+(hit?60000:model?2*HOUR:600000)};
+    rec={frames:hit?frames:fresh,fetchedAt:hit?rec?.fetchedAt:Date.now(),failed:hit,next:Date.now()+(hit?60000:model?2*HOUR:600000)};
     memory[key]=rec;
     if(cache&&frames.length){
       try{
@@ -91,7 +91,7 @@ async function field(origin,meta,fetchData){
     }
     frames=usable(rec,model);
   }
-  return frames.length?{...meta,frames,error:null,cached:hit}:null;
+  return frames.length?{...meta,frames,error:null,cached:hit,fetchedAt:rec.fetchedAt}:null;
 }
 export async function currents(request){
   const origin=new URL(request?.url||BASE).origin;

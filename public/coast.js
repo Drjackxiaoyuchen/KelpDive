@@ -13,7 +13,7 @@ function currentHistory(r,p,i){
   const v=pt?Math.hypot(pt[2],pt[3])*1.94384:null;
   return {v,t:clock(f.time),deg:pt&&v?(Math.atan2(pt[2],pt[3])*180/Math.PI+360)%360:null}
  });
- b.innerHTML=`<div class="flowHead"><b>${icon('activity',17)} 同一格点的流速 · kn</b><small>${r.kind==='model'?'SMOC 模型':'HF 雷达'}　${p[0].toFixed(3)}°N ${Math.abs(p[1]).toFixed(3)}°W</small></div><div class="velocity">${rows.map(({v,t,deg},j)=>`<div class="${i===j?'nowV':''}">${arrow3(deg)}<b>${signed(v,2)}</b><span><i style="height:${Math.min(100,(v||0)*100/Math.max(.1,...rows.map(x=>x.v||0)))}%"></i></span><small>${t}</small></div>`).join('')}</div><small>箭头指流往方向 · 空白为缺测 · 地图选点或回放切换格点后，本表按新坐标重查。</small>`
+ b.innerHTML=`<div class="flowHead"><b>${icon('activity',17)} 同一格点的流速 · kn</b><small>${r.kind==='model'?'SMOC 模型':'HF 雷达'}　${p[0].toFixed(3)}°N ${Math.abs(p[1]).toFixed(3)}°W</small></div><div class="kfLine">${r.kind==='model'?'':bi('最新一帧','Latest frame')} ${kf.flow(r,r.frames.at(-1))}</div><div class="velocity">${rows.map(({v,t,deg},j)=>`<div class="${i===j?'nowV':''}">${arrow3(deg)}<b>${signed(v,2)}</b><span><i style="height:${Math.min(100,(v||0)*100/Math.max(.1,...rows.map(x=>x.v||0)))}%"></i></span><small>${t}</small></div>`).join('')}</div><small>箭头指流往方向 · 空白为缺测 · 地图选点或回放切换格点后，本表按新坐标重查。</small>`
 }
 function arrow3(deg){return num(deg)?`<i class="dir3" style="transform:rotate(${deg}deg)">${icon('arrow-up',16)}</i>`:'—'}
 function pickedBreak(){return BREAKS.find(s=>s.id===surfId)||BREAKS[0]}
@@ -61,8 +61,8 @@ function drawBreak(){
  const r=num(sea?.swell)?sea:surfForecast?.get(Math.floor(Date.now()/hour)*hour)||{};
  const k=surfPending?'载入中…':'待核实';
  $('#breakDial').innerHTML=`<div class="dial3"><span>N</span><span>E</span><span>S</span><span>W</span>${[[w.dir,'#9aee86'],[r.swellDir,'#4de3fe']].map(([dir,c],i)=>num(dir)?`<i style="--length:${i?37:28}%;background:${c};transform:rotate(${dir}deg)"></i>`:'').join('')}<b></b></div><small>风 · <em>涌浪</em> 来向</small>`;
- $('#surfNow').innerHTML=`<div><small>模型风 · ${direction(w.dir)||'—'}</small><b>${val(w.wind,'wind')} ${units('wind')}</b><small>阵风 ${val(w.gust,'wind')}</small></div><div><small>涌浪 · ${direction(r.swellDir)||'—'}</small><b>${val(r.swell,'wave')} ${units('wave')}</b><small>周期 ${signed(r.swellPeriod)} s</small></div><div><small>水温 · 浮标</small><b>${val(b?.water,'water')} ${units('water')}</b><small>${b?dist(b.km,1)+' · '+clock(b.time):k}</small></div>`;
- $('#surfSafety').innerHTML=`<div class="warn3 ${f?.risk==='High'?'bad3':''}">${icon('triangle-alert')} 离岸流风险 · ${esc(({High:'高 · 请远离水域',Moderate:'中等',Low:'低'})[f?.risk]||k)}</div><div class="dataRow"><span>区域碎浪</span><b>${esc(f?translateSurf(f.height):k)}</b></div><div class="dataRow"><span>雷暴可能性</span><b>${esc(({Chance:'有可能',None:'无',Likely:'可能性较高','Slight Chance':'小概率'})[f?.storm]||f?.storm||k)}</b></div><small>${f?date(f.time)+' '+clock(f.time)+' PT · NWS 分区预报':'请查看官方预报'}　<button data-wx-refresh class="text">${surfPending?'更新中':'刷新'}</button></small>`;
+ $('#surfNow').innerHTML=`<div><small>模型风 · ${direction(w.dir)||'—'}</small><b>${val(w.wind,'wind')} ${units('wind')}</b><small>阵风 ${val(w.gust,'wind')}</small>${num(w.wind)?kf.forecast(d,'weather',false,w.time):''}</div><div><small>涌浪 · ${direction(r.swellDir)||'—'}</small><b>${val(r.swell,'wave')} ${units('wave')}</b><small>周期 ${signed(r.swellPeriod)} s</small>${num(r.swell)?r===sea?kf.forecast(d,'swell',false,r.time):kf.forecast(surfForecast?.source,'marine',true,r.time):''}</div><div><small>水温 · 浮标</small><b>${val(b?.water,'water')} ${units('water')}</b><small>${b?dist(b.km,1)+' · '+clock(b.time):k}</small>${num(b?.water)?kf.obs('NDBC',b.time):''}</div>`;
+ $('#surfSafety').innerHTML=`<div class="warn3 ${f?.risk==='High'?'bad3':''}">${icon('triangle-alert')} 离岸流风险 · ${esc(({High:'高 · 请远离水域',Moderate:'中等',Low:'低'})[f?.risk]||k)}</div><div class="dataRow"><span>区域碎浪</span><b>${esc(f?translateSurf(f.height):k)}</b></div><div class="dataRow"><span>雷暴可能性</span><b>${esc(({Chance:'有可能',None:'无',Likely:'可能性较高','Slight Chance':'小概率'})[f?.storm]||f?.storm||k)}</b></div><small>${f?date(f.time)+' '+clock(f.time)+' PT · NWS 分区预报':'请查看官方预报'}　<button data-wx-refresh class="text">${surfPending?'更新中':'刷新'}</button></small>${kf.nws(f)}`;
  wxRender()
 }
 function wxRender(){
@@ -87,6 +87,14 @@ function wxRender(){
  let r=rows[i]||{},w=r.weather||{},m=r.marine||{};
  const top=`<div class="panelHead"><h2>${icon('wind',21)} 风浪对照</h2><div class="cGroup">${['今天','明天','后天'].map((k,j)=>`<button data-wday="${j}" aria-pressed="${wxDay===j}">${k}</button>`).join('')}</div></div>`;
  if(!rows.length){root.innerHTML=`<section class="panel wx3">${top}<p class="note">${pending?'读取逐小时风、阵风、云量和气压…':'没有可用数据。'} <button data-wx-refresh>重新获取</button></p></section>`;return}
+ function wxAge(idx,type){
+  if(type==='height')return kf.forecast(d,'tide');
+  if(surf&&(idx===6||idx===7))return kf.forecast(surfForecast?.source,'marine',true);
+  if(idx!==4&&idx!==5)return kf.forecast(d,'weather');
+  const waves=rows.filter(x=>num(x.marine?.swell));
+  const backup=x=>surf&&x.marine===surfForecast?.get(x.t);
+  return (waves.some(x=>!backup(x))?kf.forecast(d,'swell'):'')+(waves.some(backup)?kf.forecast(surfForecast.source,'marine',true):'')
+ }
  const grid=[
  ['天气','',x=>icon(sky(x.weather?.code)[1],18)],
  ['风来向','',x=>num(x.weather?.dir)?arrow3(x.weather.dir)+direction(x.weather.dir):'—'],
@@ -105,7 +113,7 @@ function wxRender(){
  ['湿度','%',x=>x.weather?.rh,null]
  ];
  root.innerHTML=`<section class="panel wx3">${top}<div class="wxPick"><div><b>${date(r.t)}　${clock(r.t)} PT</b>　${sky(w.code)[0]} ${val(w.air,'air')}${units('air')}　<span>大气能见度 ${num(w.airvis)?dist(w.airvis/1000,1):'—'}</span></div><div class="cGroup">${[3,1].map(t=>`<button data-step3="${t}" aria-pressed="${wxStep===t}">${t} h</button>`).join('')}</div></div>
- <div class="wxScroll"><table><thead><tr><th>加州时间</th>${rows.map((x,j)=>`<td class="${i===j?'sel3':''}"><button data-hour3="${x.t}">${clock(x.t)}</button></td>`).join('')}</tr></thead><tbody>${grid.map(([label,u,read,max,type])=>`<tr><th>${label} <small>${u}</small></th>${rows.map((x,j)=>{
+ <div class="wxScroll"><table><thead><tr><th>加州时间</th>${rows.map((x,j)=>`<td class="${i===j?'sel3':''}"><button data-hour3="${x.t}">${clock(x.t)}</button></td>`).join('')}</tr></thead><tbody>${grid.map(([label,u,read,max,type],idx)=>`<tr><th>${label} <small>${u}</small>${wxAge(idx,type)}</th>${rows.map((x,j)=>{
  const v=read(x),heat=max&&num(v)?Math.min(1,Math.max(0,v/max)):0,cl=heat>.74?'#ffbb83':heat>.49?'#ffe0a1':heat>.25?'#abe9df':'#dcf2fa';
  return `<td class="${i===j?'sel3':''}" data-wcell="${x.t}" style="background:${max&&num(v)?cl:''}">${typeof v==='string'?v:num(v)?val(v,type,type==='height'?2:['hPa','%'].includes(u)?0:1):'—'}</td>`
  }).join('')}</tr>`).join('')}</tbody></table></div>
@@ -124,7 +132,7 @@ function nearStations(s,key){
 }
 function stationInfo(x,s){
  let line=(l,v)=>`<div class="dataRow"><span>${l}</span><b>${v}</b></div>`;
- return `<p>${x.src==='METAR'?'机场风 · 可能受内陆地形影响':'海洋观测站'} · ${dist(kmBetween(x,s),1)} · ${date(x.time)} ${clock(x.time)} PT</p>${num(x.wind)?line('风速 · 来向',val(x.wind,'wind')+' '+units('wind')+' '+direction(x.dir))+line('阵风',val(x.gust,'wind')+' '+units('wind')):''}${num(x.wave)?line('有效浪高 · 来向',val(x.wave,'wave')+' '+units('wave')+' '+direction(x.waveDir))+line('主导周期',signed(x.period)+' s'):''}${num(x.water)?line('水温',val(x.water,'water')+units('water')):''}<p>${link(x.url,esc(x.id)+' 站点原报')}</p>`
+ return `<p>${x.src==='METAR'?'机场风 · 可能受内陆地形影响':'海洋观测站'} · ${dist(kmBetween(x,s),1)} · ${date(x.time)} ${clock(x.time)} PT</p>${kf.obs(x.src,x.time)}${num(x.wind)?line('风速 · 来向',val(x.wind,'wind')+' '+units('wind')+' '+direction(x.dir))+line('阵风',val(x.gust,'wind')+' '+units('wind')):''}${num(x.wave)?line('有效浪高 · 来向',val(x.wave,'wave')+' '+units('wave')+' '+direction(x.waveDir))+line('主导周期',signed(x.period)+' s'):''}${num(x.water)?line('水温',val(x.water,'water')+units('water')):''}<p>${link(x.url,esc(x.id)+' 站点原报')}</p>`
 }
 function stationPins(mark,m){
  let occupied=[];
@@ -138,7 +146,7 @@ function stationPins(mark,m){
 function renderStations(s){
  const root=$('#stationPanel');if(!root)return;
  const list=nearStations(s,stationTab).slice(0,6);
- root.innerHTML=`<section class="panel stations3"><div class="panelHead"><h2>${icon('radio-tower')} 附近实测</h2><div class="cGroup"><button data-stationtab="wave" aria-pressed="${stationTab==='wave'}">浮标浪高</button><button data-stationtab="wind" aria-pressed="${stationTab==='wind'}">实测风</button></div></div><div class="stationGrid">${list.map(x=>`<button data-station3="${x.id}"><span><b>${esc(x.name)}</b><small>${x.src} · ${dist(kmBetween(x,s),1)} · ${clock(x.time)} PT</small></span><span>${arrow3(stationTab==='wave'?x.waveDir:x.dir)} <b>${val(x[stationTab],stationTab)} ${units(stationTab)}</b><small>${stationTab==='wave'?'周期 '+signed(x.period)+' s':'阵风 '+val(x.gust,'wind')+' '+units('wind')}</small></span></button>`).join('')||`<p>${lastStations?'近两小时暂无有效观测。':'正在读取实测站…'}</p>`}</div><small>按距 ${s.name} 的直线距离排序 · 仅列两小时内报告 · 箭头指来向。机场风不代表海上风。</small></section>`
+ root.innerHTML=`<section class="panel stations3"><div class="panelHead"><h2>${icon('radio-tower')} 附近实测</h2><div class="cGroup"><button data-stationtab="wave" aria-pressed="${stationTab==='wave'}">浮标浪高</button><button data-stationtab="wind" aria-pressed="${stationTab==='wind'}">实测风</button></div></div><div class="stationGrid">${list.map(x=>`<button data-station3="${x.id}"><span><b>${esc(x.name)}</b><small>${dist(kmBetween(x,s),1)} · ${clock(x.time)} PT</small>${kf.obs(x.src,x.time)}</span><span>${arrow3(stationTab==='wave'?x.waveDir:x.dir)} <b>${val(x[stationTab],stationTab)} ${units(stationTab)}</b><small>${stationTab==='wave'?'周期 '+signed(x.period)+' s':'阵风 '+val(x.gust,'wind')+' '+units('wind')}</small></span></button>`).join('')||`<p>${lastStations?'近两小时暂无有效观测。':'正在读取实测站…'}</p>`}</div><small>按距 ${s.name} 的直线距离排序 · 仅列两小时内报告 · 箭头指来向。机场风不代表海上风。</small></section>`
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,[data-wcell]');if(!b)return;
@@ -177,7 +185,7 @@ async function camWeather(){
  }
  const w=d.weather?.current,b=d.buoy;
  panel.innerHTML=`<div class="camHead3">${s.name} · 周边参考点 <small>${date(d.time)} ${clock(d.time)} PT 查询</small></div>
- <div class="camWx3"><div><small>浮标有效浪高</small><b>${val(b?.wave,'wave')} ${units('wave')}</b><small>${b?dist(b.km,1)+' · '+clock(b.time)+' PT':'缺测'}</small></div><div><small>模型风速</small><b>${val(w?.wind,'wind')} ${units('wind')}</b><small>${direction(w?.dir)} · 阵风 ${val(w?.gust,'wind')}</small></div><div><small>离岸流风险</small><b class="${d.surf?.risk==='High'?'camHigh':''}">${({High:'高',Moderate:'中等',Low:'低'})[d.surf?.risk]||'待查'}</b><small>NWS 分区预报</small></div></div>`
+ <div class="camWx3"><div><small>浮标有效浪高</small><b>${val(b?.wave,'wave')} ${units('wave')}</b><small>${b?dist(b.km,1)+' · '+clock(b.time)+' PT':'缺测'}</small>${kf.buoy(b)}</div><div><small>模型风速</small><b>${val(w?.wind,'wind')} ${units('wind')}</b><small>${direction(w?.dir)} · 阵风 ${val(w?.gust,'wind')}</small>${num(w?.wind)?kf.forecast(d,'weather',false,w.time):''}</div><div><small>离岸流风险</small><b class="${d.surf?.risk==='High'?'camHigh':''}">${({High:'高',Moderate:'中等',Low:'低'})[d.surf?.risk]||'待查'}</b>${kf.nws(d.surf)||'<small>NWS 分区预报</small>'}</div></div>`
 }
 let zoneReq3=0,zoneCache3=[],zoneFetch3=0;
 const zoneTitle3={650:'圣巴巴拉海峡东部',655:'Point Mugu 至 San Mateo · Catalina',673:'Point Sal 至 Santa Cruz 岛外海',676:'Santa Cruz 岛至 San Clemente 岛外海',740:'San Mateo 至墨西哥边界 · 0–10 海里',745:'San Mateo 至墨西哥边界 · 10–60 海里'};
@@ -190,7 +198,7 @@ async function showZone3(id){
  }
  if(!$('#zoneBody3')||n!==zoneReq3)return;
  const s=zoneCache3.find(z=>z.id==='PZZ'+id&&isFresh(z.time,12)&&time(z.expires)>Date.now());
- $('#zoneBody3').innerHTML=s?`<p>${s.id} · ${date(s.time)} ${clock(s.time)} PT 发布</p>${s.alerts.map(a=>`<div class="warn3 bad3">${icon('triangle-alert')}${esc(a)}</div>`).join('')}${s.rows.map(a=>`<h4>${esc(a.label)}</h4><p>${esc(a.body)}</p>`).join('')}`:'当前分区预报暂不可用，请直接查看官方原报。'
+ $('#zoneBody3').innerHTML=s?`<p>${s.id} · ${date(s.time)} ${clock(s.time)} PT 发布</p>${kf.nws(s)}${s.alerts.map(a=>`<div class="warn3 bad3">${icon('triangle-alert')}${esc(a)}</div>`).join('')}${s.rows.map(a=>`<h4>${esc(a.label)}</h4><p>${esc(a.body)}</p>`).join('')}`:'当前分区预报暂不可用，请直接查看官方原报。'
 }
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.zone3)showZone3(d.zone3);if(d?.camRetry!==undefined)camWeather()});
 
@@ -225,6 +233,7 @@ function mountBreakFlow(m,overlay,spot){
   planData(spot,force).then(({d})=>{
    if(!active||turn!==mark)return;
    surfForecast=new Map((isFresh(d?.time,.5)?d.marine?.hourly||[]:[]).map(row=>[time(row.time),row]));
+   surfForecast.source=d;
    drawBreak()
   });
   const fresh=await readRadar(force,spot);
@@ -237,7 +246,7 @@ function mountBreakFlow(m,overlay,spot){
    const pts=frame.points.map(p=>({p,km:kmBetween(spot,{lat:p[0],lon:p[1]})})).sort((a,b)=>a.km-b.km);
    const {p,km}=pts[0],speed=Math.hypot(p[2],p[3]),degrees=(Math.atan2(p[2],p[3])*180/Math.PI+360)%360;
    const src=fieldData.kind==='model'?bi('SMOC 模型','SMOC model'):bi('HF 雷达','HF radar');
-   reading=`<span><b>${bi('表层流','Surface')} · ${(speed*1.94384).toFixed(2)} kn ${speed?arrow3(degrees)+Math.round(degrees)%360+'°':''}</b><small>${src} · ${clock(frame.time)} PT · ${dist(km,1)}</small></span>`
+   reading=`<span><b>${bi('表层流','Surface')} · ${(speed*1.94384).toFixed(2)} kn ${speed?arrow3(degrees)+Math.round(degrees)%360+'°':''}</b><small>${src} · ${clock(frame.time)} PT · ${dist(km,1)}</small>${kf.flow(fieldData,frame)}</span>`
   }
   paint();redraw()
  }

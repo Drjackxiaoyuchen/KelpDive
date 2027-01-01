@@ -141,10 +141,10 @@ function pBuoy(d){
 function pSources(sample,d){
  return `<div class="pSources">${link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo')} ${sample?.source?.startsWith('https://')?link(sample.source,bi('参考位置','Sample area')):''}
  ${d?.tide?link(d.tide.url,'NOAA · '+esc(d.tide.name)+(num(sample?.tideKm)?' · '+dist(sample.tideKm):'')):''}
- ${d?.alertUrl?link(d.alertUrl,'NWS'):''} ${d?.buoy?link(d.buoy.url,'NDBC'):''}</div>`
+ ${d?.alertUrl?link(d.alertUrl,'NWS'):''}${kf.forecast(d,'alerts',true)} ${d?.buoy?link(d.buoy.url,'NDBC'):''}</div>`
 }
-function pGrid(metrics){
- return `<div class="pMetrics">${metrics.map(([label,value,detail])=>`<div><small>${esc(label)}</small><b>${esc(value)}</b><small>${esc(detail)}</small></div>`).join('')}</div>`
+function pGrid(metrics,d){
+ return `<div class="pMetrics">${metrics.map(([label,value,detail],i)=>`<div><small>${esc(label)}</small><b>${esc(value)}</b><small>${esc(detail)}</small>${kf.forecast(d,['marine','weather','marine','marine','tide','marine'][i],true)}</div>`).join('')}</div>`
 }
 function calmerWindow(pack,current){
  if(!current.r||!trip.at||!pack.ok||trip.gas)return '';
@@ -181,7 +181,7 @@ function paintBrief(pack){
  const viz=point?pVal(point.visibility,'height')+' · '+shoreDate(point.observed):bi('暂无今日同点水下能见度实报','No underwater visibility report here today');
  const sourceTime=d?.time?shoreDate(time(d.time)):'—';
  const metricRows=planMetrics(v.r),scope=pScope(sample,d);
- const [level,label,note,url]=gVerdict(a,cache);
+ const [level,label,note,url,issue]=gVerdict(a,cache);
  const context=bi('海况预报不能确认下水安全。到场看岸浪、警旗与撤退路线。','Forecasts cannot clear entry. Check shore break, flags and exits on arrival.');
  const subtitle=trip.date+' · '+trip.at+' PT';
  const reminders=[a.access==='boat'?bi('向船方核对航次、实际目的地、接回与返航风浪。','Confirm destination, pickup and return conditions with your operator.'):bi('出发前查水质、停车和入口开放情况。','Check water quality, parking and access before leaving.'),
@@ -196,12 +196,12 @@ function paintBrief(pack){
  ${v.reasons.map(s=>`<p>${esc(s)}</p>`).join('')}
  <p>${context}</p></div>${calmerWindow(pack,v)}
  <div class="pCaption">${stamp} <span>${num(v.r?.weather?.code)?sky(v.r.weather.code)[0]:''}</span></div><div class="pScope">${esc(scope)}</div>
- ${pGrid(metricRows)}${timeChart(pack)}
+ ${pGrid(metricRows,d)}${timeChart(pack)}
  ${lens?pack.optics?`<div class="viRank">${visPair(outlook,latest,cache.posts,null,arrival)}${visDetails(outlook,a)}</div>`:`<p>${bi('核对水体透明度…','Checking water clarity…')}</p>`:''}
  <div class="pScope">${rules}</div>
  <div class="pCaption">${bi('当前观测与通报','Current reports')} · ${same?bi('今天','Today'):bi('不代表出行日','Not your trip date')}</div>
- <div class="pNow"><div>${esc(pBuoy(d))}</div><div>${esc(viz)}</div>
- <div>${esc(label)} · ${esc(note)} ${url?link(url,bi('详情','Details')):''}</div></div>
+ <div class="pNow"><div>${esc(pBuoy(d))}${d?.buoy?.km<=40&&isFresh(d.buoy.time,2)?kf.buoy(d.buoy):''}</div><div>${esc(viz)}${kf.report(latest)}</div>
+ <div>${esc(label)} · ${esc(note)} ${url?link(url,bi('详情','Details')):''}${kf.outlook(issue,url)}</div></div>
  <details class="pMore"><summary>${bi('停车、现场复核与联络','Parking, site checks & contacts')} · ${esc(gParkingLine(a))}</summary>
  ${gArrival(a)}${gExtraPhoto(a)}<ul>${reminders.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>
  <div class="pSources">${extra?link(extra,bi('水质与关闭','Water quality & closures')):''}
@@ -257,7 +257,7 @@ async function guideForecast(a){
  if(album&&shots.length)album.innerHTML=`<h3>${bi('潜友上传 · 未核实','Community photos · unverified')}</h3><div class="rPhotos">${gallery}</div>`;
  const r=briefDateRows(d,a,localDay(Date.now()),ptHour(Date.now()))?.r;
  el.innerHTML=`<h3>${bi('当前整点模型','Hourly model')} · ${ptHour(Date.now()).slice(0,2)}:00 PT</h3><div class="pScope">${esc(pScope(sample,d))}</div>
- ${r?pGrid(planMetrics(r)):bi('暂无预报','No forecast available')}<div class="pScope">${esc(pBuoy(d))}</div>${pSources(sample,d)}`
+ ${r?pGrid(planMetrics(r),d):bi('暂无预报','No forecast available')}<div class="pScope">${esc(pBuoy(d))}${d?.buoy?.km<=40&&isFresh(d.buoy.time,2)?kf.buoy(d.buoy):''}</div>${pSources(sample,d)}`
 }
 function referenceNav(){
  return `<div class="wrap kTabs"><a href="#species" class="${page==='species'?'active':''}">${bi('实拍图鉴','Species')}</a><a href="#fish" class="${page==='fish'?'active':''}">${bi('物种与渔规','Fish & rules')}</a><a href="#learn" class="${page==='learn'?'active':''}">${bi('行前安全','Trip safety')}</a></div>`

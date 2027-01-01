@@ -41,10 +41,10 @@ function wx(r){
 }
 function summary(r){
  const m=r.marine||{},w=r.weather||{},t=r.tide||{};
- const sub=(title,v,detail)=>`<div class="kdhr-cell"><span>${title}</span><strong>${v}</strong><div>${detail}</div></div>`;
+ const sub=(key,title,v,detail)=>`<div class="kdhr-cell"><span>${title}</span><strong>${v}</strong><div>${detail}</div>${kf.forecast(data,key,false,r.t)}</div>`;
  const waveDesc=(h,d,p)=>valid(h)&&h===0?'无有效来向':compass(d)+'<span>'+value(p,'period')+'</span>';
  return `<div class="kdhr-primary"><div><span>${date(r.t)} · 加州时间</span><b>${stamp(r)}</b></div><div>${wx(r)}<strong>${value(w.air,'air')}</strong></div></div>
- <div class="kdhr-cells">${sub('涌浪高度',value(m.swell,'wave',2),waveDesc(m.swell,m.swellDir,m.swellPeriod))}${sub('有效浪高',value(m.wave,'wave',2),waveDesc(m.wave,m.dir,m.period))}${sub('风速',value(w.wind,'wind'),compass(w.dir))}${sub('潮位 · MLLW',value(t.height,'height',2),'下一小时 '+tideChange(r)[1])}</div>`;
+ <div class="kdhr-cells">${sub('swell','涌浪高度',value(m.swell,'wave',2),waveDesc(m.swell,m.swellDir,m.swellPeriod))}${sub('marine','有效浪高',value(m.wave,'wave',2),waveDesc(m.wave,m.dir,m.period))}${sub('weather','风速',value(w.wind,'wind'),compass(w.dir))}${sub('tide','潮位 · MLLW',value(t.height,'height',2),'下一小时 '+tideChange(r)[1])}</div>`;
 }
 function table(){
  const k=cfg.tab,sea=k==='swell'||k==='wave';
@@ -57,7 +57,7 @@ function table(){
   return [t.height,'height',label,valid(delta)?(delta>0?'+':'')+value(delta,'height',2):'—'];
  });
  const nums=cells.map(a=>a[0]).filter(valid),min=Math.min(0,...nums),max=Math.max(0,...nums),range=max-min||1;
- return `<div class="kdhr-table"><div class="kdhr-line kdhr-labels"><span>时间</span>${head.map(h=>'<span>'+h+'</span>').join('')}</div><div class="kdhr-scroll">${cells.map(([h,u,a,b],i)=>{
+ return `<div class="kfLine">${kf.forecast(data,({wave:'marine',wind:'weather'})[k]||k)}</div><div class="kdhr-table"><div class="kdhr-line kdhr-labels"><span>时间</span>${head.map(h=>'<span>'+h+'</span>').join('')}</div><div class="kdhr-scroll">${cells.map(([h,u,a,b],i)=>{
    const r=current[i],pos=valid(h)?(Math.min(0,h)-min)/range*100:0,pct=valid(h)?Math.abs(h)/range*100:0;
    return `<button type="button" class="kdhr-line" data-kdhr-row="${i}" aria-pressed="${cfg.selected===r.t}"><span>${stamp(r)}</span><span class="kdhr-meter">${value(h,u,u==='wind'?1:2)}<i><u style="left:${pos}%;width:${pct}%;background:${h<0?'#9169af':k==='wind'?'#458ac3':k==='wave'?'#0086ab':'#079e92'}"></u></i></span><span>${a}</span><span>${b}</span></button>`
  }).join('')}</div></div>`;

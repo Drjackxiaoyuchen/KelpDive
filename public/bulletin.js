@@ -6,6 +6,12 @@ function latestPosts(){
  .sort((a,b)=>postEpoch(b)-postEpoch(a))
 }
 function postEpoch(x){return time(x.time||x.checkedAt||(x.date?x.date+'T08:00:00Z':'1970-01-01'))}
+function feedAge(x){
+ if(!x)return '';
+ const report=x.kind==='viz'||x.kind==='mine';
+ const checked=x.checkedAt||newsData?.sources?.find(s=>s.name===x.source&&s.ok)?.checkedAt;
+ return kf.tag(report?'report':x.kind==='alert'?'notice':'feed',x.source||bi('个人','Personal'),x.time||checked,report?240:1440,x.time?report?'report':'issue':'fetch')
+}
 function newsStamp(x){
  if(x.time)return date(x.time)+' '+clock(x.time)+' PT';
  if(x.date)return esc(x.date)+' · 日报';
@@ -19,9 +25,9 @@ function renderStrip(){
  const stamp=v?newsStamp(v)+(isFresh(v.time,4)?' · 潜店报告':' · 历史报告'):'无本站实报 · 现场确认';
  if($('#visRow'))$('#visRow').innerHTML=`<span>水下能见度</span><button class="text" data-feed-filter="viz">${v?esc(v.vis)+' · '+stamp:'查潜店报告 ↗'}</button>`;
  box.innerHTML=`<div class="links3">
- <button data-feed-filter="viz">${icon('eye')}<span><small>水下能见度 · ${site.name}</small><b>${v?esc(v.vis):'暂无本站读数'}</b><small>${stamp}</small></span>${icon('chevron-right',16)}</button>
- <button data-feed-filter="alert" data-scope3="${site.county}" class="${alerts.length?'alert3':''}">${icon('triangle-alert')}<span><small>${county[site.county]} · 安全快报</small><b>${alerts.length?esc(alerts[0].title):'查安全与关闭'}</b><small>${alerts.length?alerts.length+' 条公告 · 查看适用区域':subtitle}</small></span>${icon('chevron-right',16)}</button>
- <button data-feed-filter="catch" data-scope3="${site.county}">${icon('fish')}<span><small>${county[site.county]} · 船钓</small><b>${c?esc(c.source):'查看码头渔获'}</b><small>${c?newsStamp(c):subtitle}</small></span>${icon('chevron-right',16)}</button>
+ <button data-feed-filter="viz">${icon('eye')}<span><small>水下能见度 · ${site.name}</small><b>${v?esc(v.vis):'暂无本站读数'}</b><small>${stamp}</small>${feedAge(v)}</span>${icon('chevron-right',16)}</button>
+ <button data-feed-filter="alert" data-scope3="${site.county}" class="${alerts.length?'alert3':''}">${icon('triangle-alert')}<span><small>${county[site.county]} · 安全快报</small><b>${alerts.length?esc(alerts[0].title):'查安全与关闭'}</b><small>${alerts.length?alerts.length+' 条公告 · 查看适用区域':subtitle}</small>${feedAge(alerts[0])}</span>${icon('chevron-right',16)}</button>
+ <button data-feed-filter="catch" data-scope3="${site.county}">${icon('fish')}<span><small>${county[site.county]} · 船钓</small><b>${c?esc(c.source):'查看码头渔获'}</b><small>${c?newsStamp(c):subtitle}</small>${feedAge(c)}</span>${icon('chevron-right',16)}</button>
  </div><div id="flowPlot"></div>`;
  if(fixedPoint)currentHistory(fixedPoint.r,fixedPoint.p,fixedPoint.i)
 }
@@ -57,7 +63,7 @@ function paintFeed(){
  $('#bulletins').innerHTML=visible.map(x=>{
  const [l,i]=feedKinds[x.kind];
  let tag=x.kind==='alert'&&x.onset&&time(x.onset)>Date.now()?' · 预计生效':x.kind==='viz'&&!isFresh(x.time,4)?' · 历史报告':'';
- return `<article class="post3 p3-${x.kind}"><div class="postMeta"><span>${icon(i,16)}${l}${tag}</span><small>${newsStamp(x)}</small></div><h3>${esc(x.title)}</h3><p ${x.kind==="mine"?'translate="no"':""}>${esc(x.summary)}</p><div class="postEnd"><span>${icon('map-pin',14)} ${esc(x.place)}</span>${x.kind==='mine'?`<button data-remove3="${esc(x.id)}">删除记录</button>`:htmlSrc(x,x.source)}</div></article>`
+ return `<article class="post3 p3-${x.kind}"><div class="postMeta"><span>${icon(i,16)}${l}${tag}</span><small>${newsStamp(x)}</small></div>${feedAge(x)}<h3>${esc(x.title)}</h3><p ${x.kind==="mine"?'translate="no"':""}>${esc(x.summary)}</p><div class="postEnd"><span>${icon('map-pin',14)} ${esc(x.place)}</span>${x.kind==='mine'?`<button data-remove3="${esc(x.id)}">删除记录</button>`:htmlSrc(x,x.source)}</div></article>`
  }).join('')||`<div class="empty3">${newsBusy?'正在读取快报…':'暂无符合筛选条件的消息'}<p>${newsKind==='mine'?'选择「记现场」，留下自己的观测。':'可以查看来源原页或切换到全区。'}</p><button class="text" data-clear3>重置筛选</button></div>`;
  $('#sourceStatus').innerHTML=`<div class="post3"><h3>官方查询</h3><p>${link('https://www.weather.gov/sgx/','NWS 橙县 / 圣迭戈')}<br>${link('https://www.weather.gov/lox/','NWS 洛杉矶')}<br>${link(water.OC,'橙县海滩关闭与水质')}<br>${link('https://www.news.uscg.mil/Southwest-District/','USCG 西南区救援通报')}</p><small>非实时救援调度。紧急情况拨 911。</small></div><div class="post3"><h3>来源状态</h3>${sources.map(x=>`<div class="src3">${htmlSrc(x,x.name)}<small>${x.ok?x.count+' 条':'不可用'}</small></div>`).join('')||'尚未获取来源状态'}<small>条数按整次读取计算，各来源发布和缓存频率不同。</small></div>`
 }

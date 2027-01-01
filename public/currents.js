@@ -132,7 +132,7 @@ function initOcean(){
   if(layers.flow)mark(radMark,p[0],p[1],'radPoint',`<div><i style="transform:rotate(${deg}deg)">${speed?icon('arrow-up',18):'·'}</i></div>`,null,890);
   $('#reading').innerHTML=`<div class="readcap"><button data-map="info">${r.kind==='model'?'表层流 · SMOC 模型':'表层洋流 · HF 雷达'} ${icon('info',14)}</button><span>${r.km} km 网格</span></div>
   <div class="readbig"><div><strong>${(speed*1.94384).toFixed(2)}</strong> kn <small>${speed.toFixed(2)} m/s</small></div><div class="bearing"><i style="transform:rotate(${deg}deg)">${icon('arrow-up',21)}</i>${speed?'向'+direction(deg)+' '+Math.round(deg)%360+'°':'静止'}</div></div>
-  <button class="distRead" data-map="nearest">${sample?'所选海域 · 返回潜点':'最近格点距潜点 '+dist(km,1)} ${icon('crosshair',13)}</button>`
+  <button class="distRead" data-map="nearest">${sample?'所选海域 · 返回潜点':'最近格点距潜点 '+dist(km,1)} ${icon('crosshair',13)}</button>${kf.flow(r,f)}`
  }
  function setFrame(controls=true){
   if(!r)return;

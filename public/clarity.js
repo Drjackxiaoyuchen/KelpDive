@@ -40,7 +40,7 @@ async function opticPoint(type,dayKey,cell){
  return opticRequest(url,async res=>{
   const p=(await res.json())?.features?.[0]?.properties;
   if(p?.datasetId!==visData[type]||p.variableId!==type||p.units!==(type==='kd'?'m-1':'m')||!num(p.value)||p.value<=0||p.value>(type==='kd'?5:100)||!num(p.lat)||!num(p.lon)||kmBetween(p,cell)>1)return null;
-  return {value:p.value,lat:p.lat,lon:p.lon,day:dayKey}
+  return {value:p.value,lat:p.lat,lon:p.lon,day:dayKey,fetchedAt:Date.now()}
  })
 }
 async function localOptics(point,ms,type){
@@ -83,7 +83,7 @@ function visForecast(pack,r){
  const prior=model&&local?k*.45+z*.55:model?k:z;
  const score=visClamp(prior-.45*visClamp((wave-.45)/1.05)-.35*visClamp(rain/10));
  const grade=score<.34?0:score<.67?1:2;
- return {score,grade,model,local,wave,rain,ms:r.ms,limited:!local||!model||r.ms-Date.now()>48*3600000}
+ return {score,grade,model,local,wave,rain,ms:r.ms,fetched:pack.d?.fetched,limited:!local||!model||r.ms-Date.now()>48*3600000}
 }
 function visBlend(f,observation,recent){
  const observed=recent?visClamp(observation.visibility/12):0;
@@ -108,9 +108,9 @@ function visDetails(f,a){
  const model=f?.model,sat=f?.local,oc=a.county==='OC'||SITES.some(s=>s.id===a.id&&s.county==='OC')||a.reg==='oc';
  const sources=oc?link('https://nauticalnick.net/locations/california/orange','Nautical Nick · OC')+' '+link('https://www.marla.blue/diving/california/orange-county','Marla · OC')+(a.id==='shaws'?' '+link(shawsReport,'Beach Cities Scuba · Shaw’s Cove'):''):'';
  return `<details class="viDetail"><summary>${bi('预报依据与当地参考','Forecast details & local sources')}</summary>
- <div>${bi('区域光衰减 Kd','Regional attenuation Kd')} · ${model?model.value.toFixed(3)+' m⁻¹ · '+model.day+' UTC · '+dist(model.km,1):'—'}</div>
- <div>${bi('卫星垂直透明度 ZSD','Satellite Secchi depth')} · ${sat?pVal(sat.value,'height')+' · '+sat.day+' UTC · '+dist(sat.km,1):'—'}</div>
- ${f?`<div>${bi('前 6 小时至后 2 小时最大浪高','Peak waves (−6 to +2 h)')} ${pVal(f.wave,'wave')} · ${bi('26 小时降水','26 h rain')} ${f.rain.toFixed(1)} mm</div>`:''}
+ <div>${bi('区域光衰减 Kd','Regional attenuation Kd')} · ${model?model.value.toFixed(3)+' m⁻¹ · '+model.day+' UTC · '+dist(model.km,1):'—'}${model?kf.tag('fc','Copernicus',model.fetchedAt,60):''}</div>
+ <div>${bi('卫星垂直透明度 ZSD','Satellite Secchi depth')} · ${sat?pVal(sat.value,'height')+' · '+sat.day+' UTC · '+dist(sat.km,1):'—'}${sat?kf.tag('sat','Copernicus',sat.fetchedAt,60):''}</div>
+ ${f?`<div>${bi('前 6 小时至后 2 小时最大浪高','Peak waves (−6 to +2 h)')} ${pVal(f.wave,'wave')} · ${bi('26 小时降水','26 h rain')} ${f.rain.toFixed(1)} mm${kf.plan({fetched:f.fetched},{weather:true,marine:true,ms:f.ms})}</div><p translate="no">${bi('预期标记取各项输入中最早的获取时间。卫星日期为产品对应日。','Outlook age uses the oldest input fetch. The satellite date is the product day.')}</p>`:''}
  <p>${bi('KelpDive 实验性分档，未经本地校准。采用约 25 km 的日均光衰减预报和约 4 km 的卫星插值产品，距离为格点至潜点。光衰减越低或垂直透明度越大，背景水体越清。浪和降雨会下调预期。无光学数据或浪高降雨记录不全时不估算。','Experimental, uncalibrated bands. Daily regional attenuation (~25 km) and interpolated satellite data (~4 km) can cover multiple coves. Distances are to grid centers. Less attenuation or deeper Secchi depth favors clarity. Waves and rain lower the estimate. Requires optical data and complete wave and rain inputs.')}</p>
  <p>${bi('垂直透明度不能换算成潜水员的水平视距。仅对照相差不超过一小时的同点数据，不作准确率验证。实报按低于 3 米、3 至不足 8 米、8 米及以上分档，仅在同点相近时段作定性对照，不表示安全或水质合格。','Secchi depth is not a diver’s horizontal range. Reports are grouped below 3 m, 3 to under 8 m and 8 m or more. This is a same-site comparison within one hour, not a forecast accuracy test. This does not establish safety or water quality.')}</p>
  <div>Generated using E.U. Copernicus Marine Service Information · ${link('https://doi.org/10.48670/moi-00015','Kd')} · ${link('https://doi.org/10.48670/moi-00279','ZSD')} · ${link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo')}</div>
@@ -121,7 +121,7 @@ function visPair(f,obs,posts,weighted,arrival){
  const note=match||(!obs||!f?'':bi('时段不同','Different times'));
  const state=posts?bi('24 小时内暂无','None in 24 h'):bi('暂不可用','Unavailable');
  const observed=obs?`<strong>${pVal(obs.visibility,'height')}</strong><small>${obs.guest?bi('游客 · ','Guest · '):''}${shoreDate(obs.observed)}${weighted===true?bi(' · 计入排序',' · Weighted'):weighted===false?bi(' · 仅回顾',' · History'):''}</small>`:`<span>${state}</span>`;
- return `<div class="viPair"><div><small>${bi('水下能见度预期','Visibility outlook')}</small>${visStamp(f)} <small>${f?bi(f.limited?'低把握':'实验预报',f.limited?'Low confidence':'Experimental'):bi('数据不全','Data gap')}</small></div><div><small>${bi('同点实报','Site report')}${note?' · '+note:''}</small>${observed}</div></div>`
+ return `<div class="viPair"><div><small>${bi('水下能见度预期','Visibility outlook')}</small>${visStamp(f)} <small>${f?bi(f.limited?'低把握':'实验预报',f.limited?'Low confidence':'Experimental'):bi('数据不全','Data gap')}</small>${kf.visibility(f)}</div><div><small>${bi('同点实报','Site report')}${note?' · '+note:''}</small>${observed}${kf.report(obs)}</div></div>`
 }
 let viLive=null,viTimer,viSeq=0,viSlot=0;
 function visClear(){clearTimeout(viTimer);viSeq++;viLive=null}

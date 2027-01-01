@@ -104,13 +104,13 @@ function update(){
  [wx[1],'气温',w?.air,'air',w?wx[0]+' · 模型':missing],
  ['waves-arrow-up',t?.cached?'预测潮位 · 存档':'预测潮位',atNow(t?.hourly,'height'),'height',next?(next.type==='H'?'高潮 ':'低潮 ')+clock(next.time):t?'MLLW · 插值':missing]
  ];
- $('#stats').innerHTML=entries.map(([i,label,v,k,sub])=>`<button class="stat ${k}" data-do="sources"><span>${icon(i,21)}${label}</span><strong>${val(v,k,k==='period'?0:k==='height'?2:1)} <small>${units(k)}</small></strong><label>${num(v)?sub:missing}</label></button>`).join('');
+ $('#stats').innerHTML=entries.map(([i,label,v,k,sub])=>`<button class="stat ${k}" data-do="sources"><span>${icon(i,21)}${label}</span><strong>${val(v,k,k==='period'?0:k==='height'?2:1)} <small>${units(k)}</small></strong><label>${num(v)?sub:missing}</label>${kf.stat(data,k,v)}</button>`).join('');
  let partial=!b||!t||!w||!data?.marine||!data?.surf||entries.some(e=>!num(e[2]));
  $('#refresh').innerHTML=`<button data-do="reload" ${loading?'disabled':''} title="刷新海况" class="${partial?'warnDot':''}"><i></i>${loading?'正在更新…':!data?'海况不可用 · 点此重试':(partial?'部分缺测 · ':'')+(b?'浮标 '+b.id+' · '+dist(b.km,1)+' · '+(day(b.time)!==day(Date.now())?'昨日 ':'')+clock(b.time)+' PT':'浮标缺测')}${icon('refresh-cw',14)}</button><span>${date(Date.now())} · 加州时间</span>`;
  const sf=data?.surf,risk=sf?.risk,high=/high/i.test(risk||''),level=({High:'高',Moderate:'中等',Low:'低'})[risk]||risk||'待核实';
  const surfText=sf?translateSurf(sf.height):missing;
  $('#local').innerHTML=`<div class="panelHead"><h2>${icon('flag',21)}海滩提醒</h2>${link(report(),'NWS')}</div>
- <div class="risk ${high?'high':''}">${icon('triangle-alert',20)}<b>离岸流风险 · ${esc(level)}</b></div>
+ <div class="risk ${high?'high':''}">${icon('triangle-alert',20)}<b>离岸流风险 · ${esc(level)}</b></div>${kf.nws(sf)}
  <div class="dataRow"><span>区域碎浪</span><b>${esc(surfText)}</b></div>
  <div class="dataRow" id="visRow"><span>水下能见度</span>${site.id==='shaws'?link(shawsReport,'查潜店报告日期'):'<b>现场确认</b>'}</div>
  <div class="dataRow"><span>水质与关闭</span>${link(water[site.county],'查官方公告')}</div>
@@ -138,7 +138,7 @@ function chart(){
  const extreme=(src?.extremes||[]).filter(r=>day(r.time)===target);
  root.innerHTML=`<div class="panelHead"><h2>${icon('chart-spline',23)}海况趋势</h2><div class="seg">${['今天','明天','后天'].map((s,i)=>`<button class="${i===offset?'on':''}" data-day="${i}">${s}</button>`).join('')}</div></div>
  <div class="tabs">${Object.keys(kinds).map(x=>`<button data-series="${x}" class="${x===k?'on':''}">${kinds[x]}</button>`).join('')}</div>
- <div class="plot"></div><div class="highs"></div>
+ <div class="kfLine">${kf.forecast(data,tide?'tide':sea?'marine':'weather')}</div><div class="plot"></div><div class="highs"></div>${tide&&extreme.length?`<div class="kfLine">${bi('高低潮','Highs & lows')} ${kf.forecast(data,'extremes')}</div>`:''}
  <div class="note">${src?(tide?'NOAA · '+esc(src.name)+' · MLLW 天文潮预测'+(src.cached?' · NOAA 存档':''):esc(src.name)+' · 模型预报')+' · '+date(rows[0]?.time||Date.now())+' PT':'缺少对应数据源'}</div>`;
  const plot=$('.plot');
  if(rows.length<23||rows.some(r=>!num(r[k]))){plot.innerHTML=`<div class="empty">${loading?'正在加载预报…':'预报缺测或时段不完整'} <button class="text" data-do="reload">重试</button></div>`;return}
@@ -227,6 +227,8 @@ function sources(){
  data=clean(data);
  const b=data?.buoy,t=data?.tide,w=data?.weather,m=data?.marine,sf=data?.surf;
  show('数据来源与时效',`<b>${site.name} · 加州当地时间</b><p>${data?'上次请求 '+date(data.time)+' '+clock(data.time)+' PT。页面每 5 分钟请求更新，各数据源独立缓存。':'当前未取得数据。请检查网络并重试。'}</p>
+ <p translate="no">${bi('实测和实报按观察时间计，公告预报按发布时间计。模型只提供适用时段时，标记显示本站获取时间。琥珀色提示数据较早，例如浮标已满 1 小时或风速预报已获取 20 分钟。','Readings and reports use observation time. Bulletins use issue time. For models without issue times we show when KelpDive fetched the data. Amber marks older data, e.g. buoy readings at least 1 hour old or wind forecasts fetched 20 minutes ago or earlier.')}</p>
+ ${kf.list(data)}
  <h4>${link(b?.url||'https://www.ndbc.noaa.gov/','NOAA NDBC · 浮标实测')}</h4><p>${b?b.name+' #'+b.id+' · 距潜点 '+dist(b.km,1)+' · '+date(b.time)+' '+clock(b.time):'暂无两小时内的有效观测'}。浪高、主导周期、来向和水温来自同一参考浮标，不能代表入水点。缓存 5 分钟。</p>
  <h4>${link(report(),'NWS · 海滩分区预报')}</h4><p>${county[site.county]} · ${sf?date(sf.time)+' '+clock(sf.time)+' 发布':'当前时段缺报'}。区域碎浪与离岸流风险需结合现场判断。缓存 10 分钟。</p>
  <h4>${link(t?.url||data?.tideStation?.url||'https://tidesandcurrents.noaa.gov/','NOAA CO-OPS · 潮汐预测')}</h4><p>${t?t.name+' #'+t.id+' · 距潜点 '+dist(t.km,1):data?.tideStation?data.tideStation.name+' · '+bi('潮汐接口未响应，请点上方链接核对。','Tide feed unavailable. Check the official link above.'):'暂无预测'}。基准 MLLW，当前潮位按小时预测线性插值。高低潮时刻单独获取，风暴增水可能导致实际偏差。缓存 12 小时。${t?.cached?'正在使用 2026-12-31 获取的同站 NOAA 潮位预报存档，仅限覆盖期内。':''}</p>
