@@ -36,3 +36,13 @@
  .f18actions button{padding:9px;font-size:14px}
 }
 @media print{.f18 .noPrint,.f18head,.f18bar{display:none!important}#f18pack{display:block}.f18air{max-width:330px}.f18box{break-inside:avoid}}
+#f19conditions{margin-top:18px;padding:15px;border-radius:12px;color:#315569;background:#f2f6f9;font-size:14px}
+#f19conditions[data-state=ready]{background:#e9f6f6}
+#f19conditions dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#f19conditions dt{font-size:12px}
+#f19conditions dd{font-size:clamp(14px,2vw,18px);font-weight:700;color:#11384b;margin:0;font-variant-numeric:tabular-nums}
+#f19conditions small+small{margin-top:8px}
+#f19parking{margin-top:8px}
+#f19parking summary{cursor:pointer;padding:10px 0;color:#007b7c;font-size:15px;font-weight:650}
+#f19parking .f18box{padding:0;border:0}
+#f19parking h2{display:none}

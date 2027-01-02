@@ -230,5 +230,5 @@ const jlBook=(()=>{
   render();
  });
  document.addEventListener('change',e=>{if(e.target.id==='jl-day'&&e.target.validity.valid){focusDay=e.target.value||null;render()}});
- return {view,add:()=>editor()};
+ return {view,add:()=>editor(),count:()=>rows().length};
 })();

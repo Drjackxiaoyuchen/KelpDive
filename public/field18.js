@@ -113,10 +113,13 @@ const kdField=(()=>{
  }
  function form(r){
   const a=tripSite(),days=pDays(),x=r||{spot:a.id,date:trip.date||days[0],at:trip.at,back:'',meet:'',activity:activity()};
+  const reset=!r&&(!days.includes(x.date)||x.date===days[0]&&x.at&&x.at<ptHour(Date.now()));
+  if(reset)x.date=days[1];
   const spots=r?ATLAS.filter(y=>y.id===r.spot):[a];
   if(!r&&!candidates().includes(a))return `<p>${bi('请回规划页选择匹配的潜点。','Pick a compatible site in Planner first.')}</p>`;
   return `<form id="f18form"><h2>${bi('集合计划','Meetup')} · ${esc(spots[0]?.name||x.spot)}</h2>
   <input type="hidden" name="spot" value="${esc(x.spot)}"><input type="hidden" name="activity" value="${esc(x.activity)}">
+  ${reset?`<p class="f18warn">${bi('原计划已过或超出七天范围，暂选明天。创建前请确认集合日期和时间。','The original plan is past or outside the seven-day window. Tomorrow is preselected. Confirm the date and time before creating a link.')}</p>`:''}
   <label>${bi('加州日期','Date · PT')} · ${esc(title(x.activity))}<input required name="date" type="date" min="${days[0]}" max="${days[6]}" value="${esc(x.date)}"></label>
   <div class="f18times">${[['at',bi('集合','Meet')],['back',bi('当日预计返回','Return same day')]].map(([k,l])=>`<label>${l} · PT<input required type="time" name="${k}" value="${esc(x[k])}"></label>`).join('')}</div>
   <label>${bi('公共集合地点','Public meeting point')}<input name="meet" required maxlength="100" placeholder="${bi('例如，海滩楼梯上方','e.g. Top of the beach stairs')}" value="${esc(x.meet)}"></label>
@@ -127,9 +130,42 @@ const kdField=(()=>{
  function message(e){
   return ({400:bi('请核对日期、集合地点和当日返回时间。','Check the date, meeting point and same-day return time.'),401:bi('请重新登录。','Sign in again.'),404:bi('链接无效或已到期。','Link invalid or expired.'),409:bi('行程已变更或无权编辑，请刷新。','Plan changed or access denied. Refresh first.'),429:bi('24 小时内最多创建 10 份行程。','Limit of 10 new trips in 24 hours.')})[e]||bi('无法同步，请先联系潜伴确认。','Unable to sync. Confirm with your buddy.')
  }
+ function meetForecast(x,a,{d,sample}={}){
+  const day=localDay(Date.now()),hour=x.at.slice(0,2)+':00';
+  if(x.date<day||x.date===day&&x.at<ptHour(Date.now()))return ['past',bi('集合时间已过，不显示当前预报。','Meeting time has passed. Forecast hidden.')];
+  const missing=['missing',bi('暂无该潜点、该时段的有效网格预报。','No fresh grid forecast for this site and hour.')];
+  if(!a||a.id!==x.spot||sample?.kind!=='site'||sample.id!==a.id||!isFresh(d?.time,.5)||!pDays().includes(x.date))return missing;
+  const r=briefDateRows(d,a,x.date,x.at)?.r;
+  if(!r)return missing;
+  const w=isFresh(d.fetched?.weather,.5)&&r.weather,m=isFresh(d.fetched?.marine,.5)&&r.marine;
+  const items=[[bi('风速','Wind'),w?.wind,'wind'],[bi('阵风','Gust'),w?.gust,'wind'],[bi('有效浪高','Wave height'),m?.wave,'wave']];
+  const valid=v=>Number.isFinite(v)&&v>=0;
+  if(!items.some(([,v])=>valid(v)))return missing;
+  const stamps=[[w,'weather',bi('风','Wind')],[m,'marine',bi('浪','Waves')]].filter(([row])=>row).map(([,k,label])=>
+   label+' '+now(Date.parse(d.fetched[k]))+(Number.isFinite(d[k].km)?' · '+dist(d[k].km,1):''));
+  return ['ready',`<b>${bi('集合时段预报','Meetup forecast')} · ${hour} PT</b>
+   <dl>${items.map(([label,v,k])=>`<div><dt>${label}</dt><dd>${valid(v)?pVal(v,k):'—'}</dd></div>`).join('')}</dl>
+   <small>Open-Meteo · ${bi('获取时间与网格偏移','Retrieved and grid offset')}<br>${stamps.map(esc).join('<br>')}</small>
+   <small>${bi('整点模型，— 表示缺测或过期。请另查预警和现场状况。','Hourly model. Dashes mean missing or stale data. Check alerts and local conditions separately.')}</small>`]
+ }
  async function buddy(root){
   const key=location.hash.slice(7),single=location.hash.startsWith('#buddy/');
-  let record,editing=false,busy=false;
+  let record,editing=false,writing=false,readSeq=0,weatherSeq=0;
+  function clear(){
+   main.innerHTML='';record=null;editing=false;++weatherSeq;
+   const mine=root.querySelector('#f18mine');if(mine)mine.innerHTML=''
+  }
+  async function conditions(x){
+   const node=main.querySelector('#f19conditions'),a=atlasItem(x.spot),seq=++weatherSeq;
+   if(!node||!a)return;
+   const apply=result=>{
+    if(seq!==weatherSeq||!node.isConnected||record!==x)return;
+    node.dataset.state=result[0];node.innerHTML=result[1]
+   };
+   const fallback=meetForecast(x,a);
+   if(fallback[0]==='past')return apply(fallback);
+   try{apply(meetForecast(x,a,await planData(a)))}catch{apply(fallback)}
+  }
   const name=x=>esc(atlasItem(x.spot)?.name||x.spot);
   const status=t=>{root.querySelector('[role=status]').textContent=t};
   root.innerHTML=`<div class="f18grid"><section id="f18main" class="f18box"></section><section class="f18box"><h2>${bi('行程同步','Trip updates')}</h2>
@@ -139,6 +175,7 @@ const kdField=(()=>{
   const main=root.querySelector('#f18main');
   function showRecord(x){
    record=x;editing=false;
+   const a=!x.cancelled&&atlasItem(x.spot);
    main.innerHTML=`<small>${bi('版本','Revision')} ${x.revision} · ${now(x.updated)}</small>
    ${x.cancelled?`<h2 class="f18warn">${bi('行程已取消','Trip cancelled')}</h2>`:
     `<h2>${name(x)}</h2><p>${esc(title(x.activity))} · ${x.date} PT</p><div class="f18meet">${x.at} – ${x.back}</div><p>${bi('集合至预计返回','Meet to planned return')}</p>
@@ -147,22 +184,30 @@ const kdField=(()=>{
      <button class="primary" id="f18copy">${icon('copy',16)}${bi('复制链接','Copy link')}</button>
      ${x.mine?`<button class="place" id="f18edit">${bi('更改计划','Edit')}</button><button class="place" id="f18cancel">${bi('取消行程','Cancel trip')}</button>`:''}`}`;
    if(x.cancelled)return;
+   if(a){
+    main.insertAdjacentHTML('beforeend',`<div id="f19conditions" data-state="loading">${bi('正在核对集合时段预报…','Checking meetup forecast…')}</div>
+     <details id="f19parking"><summary>${bi('入口与停车','Access & parking')} · ${esc(gParkingLine(a))}</summary>${access(a)}</details>`);
+    conditions(x)
+   }
    main.querySelector('#f18copy').onclick=async()=>{
     const input=main.querySelector('input');input.select();
     try{await navigator.clipboard.writeText(input.value);status(bi('已复制','Copied'))}catch{status(bi('请手动复制选中的链接。','Copy the selected link manually.'))}
    };
    if(!x.mine)return;
-   main.querySelector('#f18edit').onclick=()=>{editing=true;main.innerHTML=form(x);main.querySelector('#f18discard').onclick=()=>showRecord(x)};
+   main.querySelector('#f18edit').onclick=()=>{if(writing)return;++readSeq;editing=true;main.innerHTML=form(x);main.querySelector('#f18discard').onclick=()=>{if(!writing)showRecord(x)}};
    main.querySelector('#f18cancel').onclick=()=>{if(confirm(bi('取消后无法恢复，链接将显示取消状态。','Cancel permanently? The link will show a cancellation.')))write({op:'cancel'})}
   }
   async function write(data){
-   if(busy)return;busy=true;
+   if(writing)return;writing=true;++readSeq;
    try{
     const x=await request({...data,id:record?.id,revision:record?.revision});
     if(!root.isConnected)return;
     if(!single)location.hash='buddy/'+x.id;
     else{showRecord(x);status(bi('行程已更新','Trip updated'))}
-   }catch(e){status(message(e));root.querySelector('[role=status]').scrollIntoView({block:'center'})}finally{busy=false}
+   }catch(e){
+    if([401,404,409].includes(e))clear();
+    status(message(e));root.querySelector('[role=status]').scrollIntoView({block:'center'})
+   }finally{writing=false}
   }
   main.onsubmit=e=>{
    e.preventDefault();const data=Object.fromEntries(new FormData(e.target));
@@ -170,22 +215,21 @@ const kdField=(()=>{
    write({...data,op:single?'update':'create'})
   };
   async function read(){
-   if(busy||editing||!root.isConnected)return;
-   busy=true;
+   if(writing||editing||!root.isConnected)return;
+   const seq=++readSeq;
    try{
     const x=await request(single?{op:'read',id:key}:{op:'mine'});
-    if(!root.isConnected||editing)return;
-    if(single){if(x.revision!==record?.revision||x.mine!==record?.mine)showRecord(x)}
-    else if(x.login)main.innerHTML=`<p>${bi('登录后可创建和管理行程。查看链接无需账号。','Sign in to create and manage plans. Guests can read shared links.')}</p><a target="_top" class="primary" href="${esc(x.login)}">${bi('使用 ChatGPT 登录','Sign in with ChatGPT')}</a>`;
+    if(seq!==readSeq||!root.isConnected||editing)return;
+    if(single){if(x.revision!==record?.revision||x.mine!==record?.mine||x.cancelled!==record?.cancelled)showRecord(x);else if(!x.cancelled)conditions(record)}
+    else if(x.login){clear();main.innerHTML=`<p>${bi('登录后可创建和管理行程。查看链接无需账号。','Sign in to create and manage plans. Guests can read shared links.')}</p><a target="_top" class="primary" href="${esc(x.login)}">${bi('使用 ChatGPT 登录','Sign in with ChatGPT')}</a>`}
     else{
      if(!main.querySelector('form'))main.innerHTML=form();
      root.querySelector('#f18mine').innerHTML=`<h3>${bi('我的行程','My trips')}</h3>`+x.trips.map(y=>`<p><a href="#buddy/${y.id}">${y.cancelled?bi('已取消','Cancelled')+' · '+now(y.updated):name(y)+' · '+y.date+' '+y.at}</a></p>`).join('')
     }
     status(x.login?bi('登录后可查看自己的行程。','Sign in to see your trips.'):bi('已同步','Synced')+' · '+now(Date.now()))
-   }catch(e){if(!editing){main.innerHTML='';record=null}status(message(e))}
-   finally{busy=false}
+   }catch(e){if(seq===readSeq&&root.isConnected){if(single||[401,404].includes(e))clear();status(message(e))}}
   }
-  root.querySelector('#f18refresh').onclick=()=>{if(!editing||confirm(bi('刷新会放弃修改，继续吗？','Discard edits and refresh?'))){editing=false;record=null;read()}};
+  root.querySelector('#f18refresh').onclick=()=>{if(writing)return;if(!editing||confirm(bi('刷新会放弃修改，继续吗？','Discard edits and refresh?'))){if(editing)clear();read()}};
   if(single)poll=setInterval(()=>{if(!document.hidden)read()},60000);
   read()
  }

@@ -1,0 +1,32 @@
+#kdCal19{max-width:1160px;overflow-wrap:anywhere;line-height:1.5}
+#kdCal19 h1,#kdCal19 h2,#kdCal19 h3,#kdCal19 p{margin:0}
+#kdCal19 h1{font-size:clamp(25px,4vw,36px)}
+#kdCal19 h2{font-size:22px}
+#kdCal19 h3{font-size:19px}
+#kdCal19 small,#kdCal19 label,#kdCal19 p{color:#476379;font-size:14px}
+#kdCal19 p{margin:10px 0}
+#kdCal19 a{font-size:14px;color:#007577}
+.cal19head,.cal19label,.cal19tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+#kdCal19 .cal19head small{color:#007577;font-size:12px;letter-spacing:.16em;font-weight:700}
+#cal19spot{display:block;border-radius:11px;border:1px solid #bfd7dd;background:#fff;color:#0e3247;padding:11px;font-size:16px;font-weight:600;min-width:224px}
+.cal19band,#cal19reports,.cal19card{background:white;border-radius:18px;border:1px solid #d8e5eb;overflow:hidden}
+.cal19band,#cal19reports{padding:clamp(14px,2vw,24px);margin:16px 0}
+.cal19label span{font-size:14px;color:#476379}
+.cal19months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:16px 0 8px}
+.cal19months button{display:grid;align-content:center;justify-items:center;border-radius:10px;background:#eff6f7;color:#17495b;gap:3px;min-width:0;padding:10px 4px;font-size:13px}
+.cal19months strong{font-size:19px}
+.cal19months i{height:4px;background:#129c93;border-radius:3px}
+.cal19months button[aria-pressed=true]{background:#076d75;color:white}
+.cal19months button[aria-pressed=true] i{background:#85f1dc}
+#kdCal19 summary{cursor:pointer;color:#126671;padding:10px 0;font-size:14px;font-weight:600}
+.cal19tools>div,.cal19meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#cal19reports{background:#e5f4f2}
+.cal19list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cal19card img{width:100%;aspect-ratio:1.85;display:block;object-fit:cover;background:#dceced}
+.cal19card>div{padding:16px}
+.cal19meta{margin:12px 0}
+.cal19meta span{background:#e1f3ef;border-radius:6px;font-size:12px;color:#126967;padding:4px 7px}
+.cal19credit{display:block;margin-top:12px;border-top:1px solid #dfebee;padding-top:10px}
+#kdCal19 .cal19credit a{font-size:12px;color:#50697a;font-weight:500}
+@media(max-width:960px){.cal19list{grid-template-columns:repeat(2,minmax(0,1fr))}.cal19months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:620px){.cal19list{grid-template-columns:100%}.cal19head label,#cal19spot{width:100%}.cal19months{gap:4px}.cal19months button{font-size:12px;padding:6px 1px}.cal19months strong{font-size:16px}.cal19tools button{font-size:14px}.cal19head{gap:12px}}

@@ -68,7 +68,7 @@ async function load(){
 function select(id){
  const found=SITES.find(s=>s.id===id);if(!found)return;
  site=found;save('site',site.id);data=null;offset=0;modal.close();
- if(page==='map'||page==='plan')location.hash='home';else render();
+ if(['map','plan','me','calendar'].includes(page))location.hash='home';else render();
  load();
 }
 function badge(s){return `<span class="tag ${s.rule}">${icon(s.rule==='none'?'shield-ban':'shield-alert',15)}${rule(s)}</span>`}
@@ -258,18 +258,17 @@ function action(key){
 function render(){
  kdField.leave();stopIntro?.();kdWeekend.reset();visClear();cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
- page=location.hash.slice(1)||'welcome';if(page.startsWith('buddy/'))page='buddy';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank','rescue','field','boat','buddy'].includes(page))page='home';
- $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||['learn','species'].includes(page)&&key==='fish')?'active':''}" href="#${key==='fish'?'species':key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
+ page=location.hash.slice(1)||'welcome';if(page.startsWith('buddy/'))page='buddy';if(page.startsWith('calendar/'))page='calendar';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank','rescue','field','boat','buddy','calendar','locker','me'].includes(page))page='home';
+ $('nav').innerHTML=kdNav.main();
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- $('#app').innerHTML=(['learn','fish','species'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,field:kdField.page,rescue:kdField.page,boat:kdField.page,buddy:kdField.page,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
- kdField.mount();if(page==='welcome')mountIntro();
+ $('#app').innerHTML=kdNav.sub()+(['learn','fish','species','calendar'].includes(page)?referenceNav():'')+({welcome,me:kdNav.me,calendar:()=>kdCalendar.html(),locker:()=>kdLocker.html(),about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,field:kdField.page,rescue:kdField.page,boat:kdField.page,buddy:kdField.page,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
+ kdNav.mount();kdField.mount();if(page==='welcome')mountIntro();
  if(page==='home'){initOcean();mountShore();visHome();kdWeekend.loadRadar();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.do)action(d.do);
- if(d.moreMenu!==undefined)show('更多功能', '<div class="extraLinks">'+kdField.more()+Object.entries(routes).slice(5).map(([k,[l,i]])=>`<button data-go="${k==='fish'?'species':k}">${icon(i)}${l}${icon('chevron-right',15)}</button>`).join('')+'</div>');
  if(d.locate!==undefined)locate();
  if(d.clearGeo!==undefined){originPoint=null;render()}
  if(d.map==='hour')$('#hourlyPane')?.scrollIntoView({behavior:'smooth'});
@@ -278,7 +277,7 @@ document.addEventListener('click',e=>{
  if(d.unit){metric=d.unit==='m';save('metric',metric);render()}
  if(d.site)select(d.site);
  if(d.fav){favorites=favorites.includes(d.fav)?favorites.filter(s=>s!==d.fav):[...favorites,d.fav];save('favorites',favorites);
-  if(page==='map'&&!modal.open)render();else $$('[data-fav="'+d.fav+'"]').forEach(el=>el.outerHTML=fav(ATLAS.find(s=>s.id===d.fav)||SITES.find(s=>s.id===d.fav)))}
+  if((page==='map'||page==='me')&&!modal.open)render();else $$('[data-fav="'+d.fav+'"]').forEach(el=>el.outerHTML=fav(ATLAS.find(s=>s.id===d.fav)||SITES.find(s=>s.id===d.fav)))}
  if(d.day){offset=+d.day;chart()}
  if(d.series){series=d.series;chart()}
  if(d.region){region=d.region;render()}

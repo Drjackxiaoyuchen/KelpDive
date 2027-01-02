@@ -1,0 +1,75 @@
+.n19mobile,.n19s0,.n19s1{display:none}
+.n19wide{display:contents}
+.n19sub{background:#fff;border-bottom:1px solid #dee8ed}
+.n19sub .wrap{display:flex;gap:14px;padding:6px 0}
+.n19sub a{min-height:36px;font-size:14px;color:#446077;justify-content:center;gap:6px;border-radius:10px;padding:6px 12px}
+.n19sub a.active,.n19sub a:hover{background:#e5f4f3;color:#007471;text-decoration:none}
+.n19sub a[href="#rescue"]{color:#a03521}
+.n19sub a[href="#live"]:before{content:"";width:6px;height:6px;border-radius:50%;background:#ee635b}
+.n19sub a[href="#live"] svg{display:none}
+.n19head,.n19prefs,.n19tile,.n19actions,.n19place{display:flex;align-items:center;gap:12px}
+.n19head{justify-content:space-between;flex-wrap:wrap;margin:4px 0 15px}
+.n19head h1,.n19head h2{margin:0}
+.n19head h1{font-size:clamp(26px,3vw,36px)}
+.n19head h2{font-size:21px}
+.n19head .kwButton{border-radius:12px;background:white;color:#007875;padding:10px 14px;border:1px solid #dbe7eb}
+.n19tiles,.n19spots{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.n19tile,.n19spot,.n19prefs{background:#fff;border:1px solid #dce7ec;border-radius:16px;padding:20px;min-width:0}
+.n19tile{color:var(--ink);line-height:1.35;overflow-wrap:anywhere}
+.n19tile:hover,.n19place:hover{color:var(--teal);text-decoration:none;border-color:#77bdb9}
+.n19tile svg{flex-shrink:0;color:#007f7d}
+.n19tile svg:first-child{box-sizing:content-box;background:#ebf7f6;padding:10px;border-radius:14px}
+.n19tile[href="#rescue"] svg:first-child{background:#fff1eb;color:#b13c28}
+.n19tile svg:last-child{margin-left:auto}
+.n19 small,.n19 p{display:block;color:#50697a;font-weight:500;font-size:13px;margin:5px 0 0}
+.n19 small.n19due{color:#a1411e;font-weight:700}
+.n19dot{background:#fbe5cd;border-radius:12px;padding:1px 7px;font-size:12px;color:#984e18}
+.n19prefs{margin:14px 0 30px;flex-wrap:wrap}
+.n19prefs .slProfile{margin:0;padding:0;border:0;flex:1}
+.n19spots{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+.n19spot{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+.n19place{text-align:left;justify-content:flex-start;line-height:1.3;font-size:17px;padding-right:34px;overflow-wrap:anywhere}
+.n19place img{width:74px;height:67px;object-fit:cover;border-radius:11px}
+.n19fav{position:absolute;right:9px;top:12px;width:42px;height:42px;color:#50697a}
+.n19fav[aria-pressed=true] svg{fill:#007875;color:#007875}
+.n19actions{gap:8px 16px;flex-wrap:wrap;border-top:1px solid #e3edf1;padding-top:13px}
+.n19actions>*{font-size:14px;font-weight:700;color:#007474;min-height:30px}
+.n19 .n19credit{font-size:12px;margin-top:16px}
+.f18bar button:last-child{grid-column:auto}
+.kTabs{flex-wrap:wrap}
+@media(max-width:1050px){
+ .n19tiles,.n19spots{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .n19prefs .slProfile small{margin-left:0}
+}
+@media(max-width:700px){
+ .bar nav .n19wide{display:none}
+ .n19mobile{display:contents}
+ .n19s0,.n19s1{display:block}
+ .bar nav .n19mobile a{flex:1 1 0;min-height:42px;justify-content:center;gap:3px;font-size:11px}
+ .bar nav .n19mobile a.active:after{display:none}
+ .bar nav .n19mobile a.active svg{stroke-width:2.6}
+ .bar nav .n19mobile a.active{font-weight:800}
+ .n19sub .wrap,.kTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .n19sub .wrap{padding:4px 0}
+ .n19sub a,.kTabs a{font-size:12px;padding:6px 1px;justify-content:center;gap:4px;text-align:center;line-height:1.25;min-height:38px}
+ .n19sub a svg{width:15px}
+ .n19tiles{gap:8px}
+ .n19tile{padding:14px 10px;gap:8px;font-size:14px}
+ .n19tile svg:first-child{padding:6px;width:17px;height:17px;border-radius:9px}
+ .n19tile svg:last-child{display:none}
+ .n19tile small{font-size:11px}
+ .n19prefs{display:block;margin-bottom:22px}
+ .n19prefs .slProfile{display:grid;grid-template-columns:1fr}
+ .n19prefs .place{margin-top:12px;width:100%}
+ .n19spots{grid-template-columns:1fr;gap:10px}
+ .n19spot,.n19prefs{padding:15px}
+ .n19spot{gap:12px}
+ .n19actions{padding-top:10px}
+ .n19place img{height:54px}
+}
+@media(max-width:375px){.n19sub a svg{display:none}.n19tile{flex-direction:column;align-items:start}.n19actions{column-gap:10px}}
+@media print{.n19sub{display:none}}
+@media(max-width:480px){
+ .ge-tabs button{min-width:0;flex:1 1 auto;gap:4px;padding-inline:5px;font-size:13px}
+}
+@media(max-width:375px){.ge-tabs button svg{display:none}}

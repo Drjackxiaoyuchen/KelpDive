@@ -265,7 +265,7 @@ async function startRanking(force=false){
  }catch(err){if(run===rankRun){console.warn(err);title.textContent=bi('暂时无法比较，请刷新。','Comparison unavailable. Refresh to retry.')}}
 }
 document.addEventListener('change',e=>{
- if(e.target.id==='slSkill'){coastLens.setProfile(false);startRanking();return}
+ if(e.target.id==='slSkill'){coastLens.setProfile(false);if(page==='rank')startRanking();return}
  const k=e.target.dataset.rfield;if(!k)return;
  if(k==='city'){kdWeekend.clear();originPoint=null;rankState.city=Number(e.target.value);render();return}
  rankState[k]=k==='radius'?Number(e.target.value):e.target.value;startRanking()
@@ -273,6 +273,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
  if(d.rankOpen){kdWeekend.clear();rankState.sport=d.rankOpen;location.hash='rank';return}
+ if(page==='me'&&e.target.closest('#slSteps')){coastLens.setProfile(true);$('.slProfile').outerHTML=coastLens.profile();return}
  if(page!=='rank')return;
  if(e.target.closest('#slSteps')){
   coastLens.setProfile(true);

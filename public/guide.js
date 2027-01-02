@@ -122,7 +122,7 @@ function guideDetail(a){
  <div class="gLocation">${icon('map-pin',15)} ${esc(gPlace(a))} · ${catDepth(a)} · ${accessName[a.access]}</div>
  <h3>${bi('今天出发前','Before you go')} · ${date(Date.now())} PT</h3>
  <div data-daily="${a.id}" data-full>${gConditions(a,true)}</div>
- <div class="gActions">${live?`<button class="primary" data-site="${a.id}">${icon('waves')} ${bi('洋流与风浪','Currents & surf')}</button>`:''}${a.access==="view"?"":`<button data-trip="${a.id}">${icon('clipboard-check',17)} ${bi('加入行程','Add to trip')}</button>`}<button data-compose="${a.id}">+ ${bi('发布观察','Post report')}</button></div>
+ <div class="gActions">${kdNav.coves.includes(a.id)?'<button data-go="calendar/'+a.id+'">'+icon('calendar-days',17)+bi('生物日历','Sea life')+'</button>':''}${live?`<button class="primary" data-site="${a.id}">${icon('waves')} ${bi('洋流与风浪','Currents & surf')}</button>`:''}${a.access==="view"?"":`<button data-trip="${a.id}">${icon('clipboard-check',17)} ${bi('加入行程','Add to trip')}</button>`}<button data-compose="${a.id}">+ ${bi('发布观察','Post report')}</button></div>
  <div id="pSpot" aria-live="polite">${bi('查询当前风浪…','Checking the current forecast…')}</div>
  <h3>${bi('现场环境','Site overview')}</h3><p>${esc(tipFor(a))}</p>${live?`<p>${esc(live.access)} ${esc(live.caution)}</p>`:''}
  <div id="gLocator"></div><div class="gSmall">${point} · ${bi('只供辨位，不用于导航','Orientation only')}</div>

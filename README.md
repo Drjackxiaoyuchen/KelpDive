@@ -6,6 +6,13 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 以南加州海岸为中心的双语工具，可查风浪、潮汐、表层洋流、出入口、停车、潜店和采捕限制。目录也收录部分加州中部与墨西哥水域。欢迎一起补充实地资料与程序。
 
+## V19 · [My coast / 我的海岸](https://kelpdive-socal.jackchen38652.chatgpt.site/#me)
+
+- **[Marine life calendar / 生物日历](https://kelpdive-socal.jackchen38652.chatgpt.site/#calendar/shaws)** — Compare monthly counts for 10 species near Shaw’s Cove, Diver’s Cove, Crescent Bay, Woods Cove, Crystal Cove and Salt Creek. The six-year [iNaturalist](https://www.inaturalist.org/) snapshot covers 2021–2026 research-grade observations with open locations within 200 m of each pin. Nearby circles may overlap. Observer effort varies. Counts cannot predict the chance of an encounter. Run `node scripts/calendar19.mjs` to reproduce the query. 可切换六个地点和月份，另列同点最近 100 条社区实报中的同月鱼讯。历史记录、季节介绍和实报请分开看，采捕限制仍需另查。
+- **[Buddy trips / 潜伴同行](https://kelpdive-socal.jackchen38652.chatgpt.site/#buddy)** — Open a shared trip for access notes, parking and hourly model data for the meetup. Check the retrieval time and grid offset. 缺失、过期和已过集合时间的预报不会作为当前海况显示。链接持有人均可查看，请只填写公共集合点。
+- **[Gear locker / 装备库](https://kelpdive-socal.jackchen38652.chatgpt.site/#locker)** — Track maintenance history and set your own due dates. Me and Planner show due and upcoming items within 30 days, Pacific time. 装备数据仅留在当前浏览器，清除站点数据会丢失。站内提醒以自填日期为准，不发送推送，也不判断装备是否适用。
+- **Mobile / 手机导航** — Today includes currents, surf and live cameras. Explore includes the site guide, species and dive shops. 在「我的」可管理收藏、偏好、日志、订阅和装备。用 `node tests/check-19.cjs` 可在已启动的本地服务器上复测中英文与四种屏宽，需 Playwright 和 Chrome。
+
 ## V18 · [Field tools / 行前工具](https://kelpdive-socal.jackchen38652.chatgpt.site/#plan)
 
 - **Offline / 离线行程** — Open the planner, choose a site and time, then download a standalone HTML file or print to PDF. The snapshot includes available access aerials, parking and emergency information. Check the briefing timestamp, reopen the file before departure and verify conditions online. 在行程页先选潜点和时间，等简报加载后下载。可离线查看入口航拍、停车和紧急资料。文件不自动刷新，不含实时地图、直播或私人联系人。

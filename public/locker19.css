@@ -1,0 +1,40 @@
+#locker19{max-width:1080px;overflow-wrap:anywhere}
+#locker19 :is(h1,h2,p,dd){margin:0}
+#locker19 p,#locker19 small{color:#486478;line-height:1.55}
+#locker19 p{margin:12px 0}
+#locker19 .lk-row,#locker19 .lk-buttons{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#locker19 .lk-row{justify-content:space-between}
+#locker19 .lk-buttons{margin-top:14px}
+#locker19 .lk-grid,#locker19 .lk-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#locker19 .lk-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0}
+#locker19 .lk-tabs button{display:grid;text-align:left;justify-content:start;gap:0;padding:14px 20px;border-radius:14px;background:white;color:#33536a;border:1px solid var(--line);font-size:14px}
+#locker19 .lk-tabs b{font-size:28px}
+#locker19 .lk-tabs [aria-pressed=true]{background:#0b4657;color:white}
+#locker19 .lk-tabs [data-view=due][aria-pressed=true]{background:#983c23}
+#locker19 .lk-badge{padding:4px 10px;border-radius:30px;color:#36576a;background:#edf2f6;font-size:13px}
+#locker19 .lk-badge.due{background:#ffede9;color:#a43316}
+#locker19 .lk-badge.soon{background:#fff3d7;color:#824714}
+#locker19 .lk-empty{text-align:center;padding:42px 18px;color:#395b71}
+#locker19 .lk-empty svg{color:var(--teal)}
+#locker19 h2{font-size:21px;margin:8px 0}
+#locker19 dl{border-block:1px solid var(--line);padding:12px 0;font-variant-numeric:tabular-nums}
+#locker19 dt{color:#486478}
+#locker19 .lk-next dd{color:#006564;font-weight:750}
+#locker19 .lk-danger,#locker19 [role=alert]{color:#a2331b}
+#locker19 button{min-height:40px}
+#locker19 summary{color:#085c61;cursor:pointer;font-weight:650;padding:14px 0 0}
+#locker19 .lk-history{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+#locker19 .lk-history button{margin-right:18px}
+#locker19 form{max-width:580px;margin:auto}
+#locker19 label:not([hidden]){display:grid;gap:5px;margin-bottom:14px}
+#locker19 [hidden]{display:none}
+#locker19 :is(input,select){font:inherit;font-size:16px;color:var(--ink);appearance:none;background:#f8fbfc;border:1px solid #ccdce3;border-radius:10px;padding:9px 12px;min-width:0;width:100%;height:46px}
+#locker19 select{appearance:auto}
+#locker19 .lk-note{font-size:13px}
+@media(max-width:760px){
+ #locker19 .lk-grid{grid-template-columns:minmax(0,1fr)}
+ #locker19 .lk-tabs{gap:6px}
+ #locker19 .lk-tabs button{padding:10px;font-size:12px}
+ #locker19 .lk-tabs b{font-size:23px}
+ #locker19 h1{font-size:24px}
+}

@@ -66,7 +66,7 @@ const kdGear=(()=>{
  function view(){
   stop();
   return `<div class="wrap inside ge"><div class="ge-head"><div><h1>潜店与装备</h1><p>${tab==='shops'?'查找附近的充气、租赁与维修服务，出发前先联系门店。':'在本地找二手装备，或前往专业商家的回收与寄售专区。'}</p></div>
-   <div class="ge-tabs"><button data-ge-tab="shops" aria-pressed="${tab==='shops'}">${icon('map-pin',17)}附近潜店</button><button data-ge-tab="market" aria-pressed="${tab==='market'}">${icon('bookmark',17)}二手市场</button></div></div>
+   <div class="ge-tabs"><button data-go="locker">${icon('watch',17)}${bi('装备库','Locker')}</button><button data-ge-tab="shops" aria-pressed="${tab==='shops'}">${icon('map-pin',17)}附近潜店</button><button data-ge-tab="market" aria-pressed="${tab==='market'}">${icon('bookmark',17)}二手市场</button></div></div>
    ${tab==='shops'?shops():market()}</div>`
  }
  function shops(){
