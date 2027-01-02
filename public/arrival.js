@@ -133,5 +133,5 @@ const kdArrival=(()=>{
    <small>${bi('仅本设备。页面打开时，剩 10 分钟和到期时提醒。不会续费，请另设手机闹钟。','This device only. Reminders appear on the open site at 10 minutes and at expiry. No meter extension. Set a phone alarm too.')}</small>
    </div></details>`
  }
- return {panel,parking}
+ return {panel,parking,access:id=>places[id]}
 })();

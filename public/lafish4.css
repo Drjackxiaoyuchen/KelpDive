@@ -3,6 +3,8 @@
 .la4>summary span{display:inline-block;margin-left:8px;font-size:12px;font-weight:500;color:#526d80}
 .la4 .la4-body{padding:0 18px 18px}
 .la4 .la4-body p{margin:0 0 12px;font-size:14px;line-height:1.7;color:inherit}
+.la4 .la4-local{margin:0 0 14px;padding:14px;background:#edf8f6;border-radius:12px;color:#15484c}
+.la4 .la4-local p{margin:6px 0}
 .la4 .la4-stop{background:#fff3ec;color:#893d23;margin:0 0 14px;padding:14px;border-radius:12px}
 .la4-stop>b{font-size:16px;margin-right:10px}
 .la4-protected{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}

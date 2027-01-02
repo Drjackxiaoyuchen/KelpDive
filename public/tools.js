@@ -91,7 +91,7 @@ function tripPage(){
  const sel=(k,l,items,off=false)=>`<label>${l}<select data-tripfield="${k}" ${off?'disabled':''}>${opts(items,trip[k])}</select></label>`;
  const input=(k,l,type='text')=>`<label>${l}<input type="${type}" data-triptext="${k}" value="${esc(trip[k])}" maxlength="120"></label>`;
  return `<div class="wrap inside trip">${rankTabs()}<div class="pageHeading"><div><h1>行程规划</h1><p>${bi('选择潜点和到达时间，比较未来七天的风浪。','Choose a spot and arrival time to compare seven days of wind and waves.')}</p></div>${angling?'':`<div class="links"><button class="place" data-go="gas">${icon('calculator')}用气试算</button><button class="primary" data-kd="log">${icon('notebook-pen')}记入日志</button></div>`}</div>
- <div class="tripGrid"><div class="pSide"><section class="panel tripSettings">
+ ${kdField.nav()}<div class="tripGrid"><div class="pSide"><section class="panel tripSettings">
  <h2>${bi('地点与活动','Spot & activity')}</h2>
  <button class="pImage" data-atlas="${a.id}"><img src="${esc(guidePicture(a,true).pic.file)}" alt=""><span>${guidePicture(a,true).pic.portIds?.includes(a.id)?bi('参考登船港航拍','Example departure port'):guidePicture(a).pic.entryIds?.includes(a.id)?bi('入口航拍','Access aerial'):guidePicture(a).exact?(guidePicture(a).pic.archive?bi('资料照','Archive'):bi('地点照片','Site photo')):bi('参考图','Reference')} ↗</span></button>
   ${gReal(a)}

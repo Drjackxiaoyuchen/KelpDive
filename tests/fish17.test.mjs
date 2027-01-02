@@ -5,7 +5,7 @@ import vm from 'node:vm'
 const context={window:{},document:{addEventListener(){}}}
 for(const path of ['fieldPhotos.js','lafish4.js'])vm.runInNewContext(read('public/'+path,'utf8'),context)
 const win=context.window
-for(const en of [false,true])test('LA/OC guide renders nine credited photos and 2026 exceptions '+(en?'EN':'ZH'),()=>{
+for(const en of [false,true])test('LA/OC guide renders nine credited photos and seasonal exceptions '+(en?'EN':'ZH'),()=>{
  win.KD_EN=en
  const html=win.laFishHTML()
  assert.equal(html.match(/data-la-photo=/g)?.length,9)

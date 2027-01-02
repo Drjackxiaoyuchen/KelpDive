@@ -158,7 +158,7 @@ function calmerWindow(pack,current){
  return `<button type="button" data-pday="${date}" class="pAlternative">${bi('比较较平静时段','Compare calmer conditions')} · ${date.slice(5).replace('-','/')} ${trip.at} · ${bi('浪高','Wave')} ${pVal(v.r.marine.wave,'wave')} ↗</button>`
 }
 function paintBrief(pack){
- const out=$('#briefOut');if(!out||page!=='plan'||pack.a.id!==tripSite().id)return;
+ const out=$('#briefOut');if(!out||!['plan','field'].includes(page)||pack.a.id!==tripSite().id)return;
  const {a,d,sample,cache}=pack;
  const v=evaluateWindow(pack,trip.date,trip.at),same=trip.date===localDay(Date.now());
  const opticsTime=v.r?.ms;
@@ -167,7 +167,7 @@ function paintBrief(pack){
  if(lens&&pack.opticsDay!==visKey){
   pack.opticsDay=visKey;pack.optics=null;
   visOptics(pack.sample,opticsTime).then(result=>{
-   if(pack!==activePack||pack.opticsDay!==visKey||page!=='plan')return;
+   if(pack!==activePack||pack.opticsDay!==visKey||!['plan','field'].includes(page))return;
    pack.optics=result;paintBrief(pack)
   })
  }
@@ -192,6 +192,7 @@ function paintBrief(pack){
  const rules=bi('色条依次表示橙色改期、黄色待核实、青色候选。按整点起算，检查本小时及随后两小时的模型。浪高 ≥ 1 m、风 ≥ 6 m/s 或阵风 ≥ 9 m/s 是本站偏好平静海况的筛选值，不是安全标准。表层流不能代表水下或离岸流。','Orange means postpone, amber means review and teal marks a candidate. The arrival hour and two subsequent hours are screened for waves ≥ 1 m, wind ≥ 6 m/s or gusts ≥ 9 m/s. These are calm-water preferences, not safety limits. Surface flow cannot predict rip or underwater currents.');
  const extra=water[gRegion(a).toUpperCase()];
  const stamp=trip.at?bi('到达整点预报','Forecast at the hour')+' · '+trip.at.slice(0,2)+':00 PT':bi('待选时间','Select arrival');
+ if(page==='plan'){
  $('#pWeek').innerHTML=weekStrip(pack);
  out.innerHTML=`<div class="pAdvice ${v.status}"><small>${esc(subtitle)} · ${bi('行前简报','Briefing')}</small><h3>${pLabel(v.status)}</h3>
  ${v.reasons.map(s=>`<p>${esc(s)}</p>`).join('')}
@@ -212,11 +213,13 @@ function paintBrief(pack){
  const gasText=$('.packing pre');if(gasText)gasText.textContent=gasSummary();
  const sc=out.querySelector('.pScroll'),active=sc?.querySelector('[aria-pressed=true]');
  if(active)sc.scrollLeft=active.offsetLeft-sc.clientWidth/2+active.clientWidth/2;
+ }
  briefKey=lens&&!pack.optics?'':briefInputs();
  const parking=GUIDE_PORTS[a.id]||gAccess(a);
  briefCopy=[subtitle,pLabel(v.status),...v.reasons,context,scope,stamp,...(lens?[bi('实验性能见度预期 ','Experimental visibility outlook ')+visLabel(outlook)]:[]),...metricRows.map(row=>row.join(' · ')),rules,
  bi('当前报告，非出行日预报','Current reports, not a trip forecast'),sourceTime,pBuoy(d),viz,label,note,url||'',
  parking.address,gParkingLine(a),gText(parking.hours),gText(parking.parking),...reminders].filter(Boolean).join('\n');
+ if(page==='field'&&briefKey)kdField.ready();
 }
 async function makeBrief(force=false){
  const a=tripSite(),out=$('#briefOut');if(!out)return;
@@ -227,7 +230,7 @@ async function makeBrief(force=false){
  if(run!==briefRun||!out.isConnected)return;
  const pack={sample,d,a,ok:candidates().includes(a),index:indexPlan(d),cache:{...alerts,seas,posts:posts?.posts}};
  activePack=pack;paintBrief(pack);
- briefTimer=setTimeout(()=>{if(page==='plan')makeBrief(true)},300000)
+ if(page==='plan')briefTimer=setTimeout(()=>{if(page==='plan')makeBrief(true)},300000)
  }catch(err){if(run===briefRun){out.textContent=bi('未能完成核对，请刷新。','Brief unavailable. Please refresh.');console.warn(err)}}
 }
 function changeSchedule(date,at){

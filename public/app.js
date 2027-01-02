@@ -185,7 +185,7 @@ const photo={calico:['Paralabrax_clathratus.jpg','Steve Lonhart / MBNMS · NOAA'
 function credit(id){const [file,author,cc]=photo[id];if(id==='whiteseabass')return link(file,author)+' · '+link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+bi(' · 已缩放或转码',' · Resized or converted');if(id==='halibut')return link(file,author)+' · '+link('https://creativecommons.org/publicdomain/zero/1.0/','CC0 1.0');
  return link('https://commons.wikimedia.org/wiki/File:'+file,author+' · Wikimedia Commons')+' · '+(cc?link('https://creativecommons.org/licenses/by-sa/2.5/','CC BY-SA 2.5'):'公有领域')}
 function fishPage(){
- return `<div class="wrap inside">${heading('鱼类与渔规','南加州休闲潜水 · 2026 年 12 月 31 日人工核对，出发当天请查季内变更。')}
+ return `<div class="wrap inside">${heading('鱼类与渔规','南加州休闲潜水 · 2027 年 1 月 1 日人工核对，出发当天请查季内变更。')}
  ${laFishHTML()}<section class="panel notice"><h2>${badge(site)}${site.name} · ${area(site)}</h2><p>${restriction(site)}</p>
  <div class="links">${link(mpa(site),'当地规定')}${link(boundary,'查保护区边界')}${link(south,'CDFW 南区规则')}${link(CDFW+'Fishing/Ocean/Regulations/Inseason','季内变更')}<button class="text" data-do="license">渔证与报告卡 ${icon('chevron-right',15)}</button></div></section>
  <p class="hint">以下是区域物种资料，不代表该潜点一定能见到或获准捕捞。点击查看辨识、尺寸、季节和渔法。</p>
@@ -197,7 +197,7 @@ function fishDetail(f){
  show(f.name,`<img class="photo" src="assets/${f.id}.jpg" alt="${f.en}"><small>${f.en} · <i>${f.latin}</i></small>
  <div class="callout"><b>${site.name} · ${speciesStatus(f)}</b><p>${restriction(site)}</p></div>
  <h4>辨识要点</h4><p>${f.look}</p><h4>南区通则 · 仅适用于开放水域</h4><p>${f.rule}</p><p>${f.season}</p><p>${f.method}</p>
- <p class="note">2026-12-31 人工核查 · 仍须确认季内变更和合计限额。</p>
+ <p class="note">2027-01-01 人工核查 · 仍须确认季内变更和合计限额。</p>
  <div class="links">${link(f.url,f.source)}${link(mpa(site),'潜点规定')}${link(boundary,'官方地图')}</div><hr><small>${credit(f.id)}</small>`)
 }
 const buddy='https://dan.org/safety-prevention/diver-safety/case-summaries/you-should-still-do-buddy-checks/';
@@ -236,7 +236,7 @@ function sources(){
  <p>© Open-Meteo · NOAA/NCEP · ECMWF，已整理和换算，${link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}。免费接口限非商业使用。</p>
  <h4>Laguna Beach 现场信息</h4><p>${link(shawsReport,'Beach Cities Scuba')} 提供 Shaw’s Cove 潜店观察，先看报告日期和时间，不能套用到其他海湾。本站未接入水下能见度传感器。另可对照 ${link(lagunaWeather,'市政海况')} 与 ${link('https://ocbeachinfo.com/','橙县水质公告')}。</p>
  <h4>洋流和涌浪</h4><p>${link('https://hfradar.ndbc.noaa.gov/','NOAA NDBC 高频雷达')} 约 6 km 网格、上层约 2.4 m。动画仅表示测点间局部流向和相对速度，不是漂移路线。涌浪由 ${link('https://open-meteo.com/en/docs/marine-weather-api','Météo-France 海浪模型')} 单独提供，位置和分辨率不同于 ECMWF 总浪模型。</p>
- <h4>当地规则与地图</h4><p>渔规核查于 2026-12-31，未自动同步。请核实 ${link(south,'CDFW 南区通告')} 和 ${link(boundary,'法定边界')}。点位为海滩大致位置，距 Laguna Hills 市区为估算直线距离。地图 © OpenStreetMap 贡献者。首页海底地形来自 Mapzen Terrain Tiles，非导航用途。</p>
+ <h4>当地规则与地图</h4><p>渔规核查于 2027-01-01，未自动同步。请核实 ${link(south,'CDFW 南区通告')} 和 ${link(boundary,'法定边界')}。点位为海滩大致位置，距 Laguna Hills 市区为估算直线距离。地图 © OpenStreetMap 贡献者。首页海底地形来自 Mapzen Terrain Tiles，非导航用途。</p>
  <p>物种图像署名见图鉴。界面使用 ${link('assets/lucide-static-LICENSE.txt','Lucide')}、${link('assets/manrope-LICENSE.txt','Manrope')} 和 ${link('assets/leaflet-LICENSE.txt','Leaflet')}。</p>`);
 }
 function action(key){
@@ -252,24 +252,24 @@ function action(key){
   let sf=clean(data)?.surf;
   show('海滩预报 · '+county[site.county],`<p>以下为 NWS 区域预报原文摘录，英尺为原始单位。预警可能随时变化，出发前请核对最新公告。</p>${sf?`<h4>${date(sf.time)} ${clock(sf.time)} PT 发布</h4><p>碎浪 · ${esc(sf.height)}<br>离岸流风险 · ${esc(sf.risk)}<br>雷暴可能性 · ${esc(sf.storm||'待确认')}</p>${(sf.notes||[]).map(v=>'<p>'+esc(v)+'</p>').join('')}`:'<p>当前区域数据不可用。请直接查官方预报。</p>'}${link(report(),'NWS 最新分区预报')}<p>${link(water[site.county],'本县水质与海滩关闭')}</p>`);break}
  case 'details':show(site.name,`${badge(site)}<p>${site.city} · ${site.terrain}</p><h4>到达与停车</h4><p>${site.access}</p><h4>现场留意</h4><p>${site.caution}</p><p>${restriction(site)}</p><div class="links">${link(route(site),'驾车导航')}${link(site.url,'海滩管理方')}${link(mpa(site),'核实保护区')}</div>`);break;
- case 'license':show('渔证与报告卡',`<p>年满 16 岁的休闲潜水捕捞者通常须有有效渔证。Point Arguello 以南海域还要核对 Ocean Enhancement Validation，一日或两日渔证可豁免该签注。</p><p>捕刺龙虾人人都需要当季报告卡，包括未满 16 岁者。2026–27 季最迟应在 2027 年 4 月 30 日报告，零渔获或未出行也要报。</p><p>日捕与持有限额不可相加。还有合计限额和地方限制。核查时间为 2026-12-31。</p>${link(CDFW+'Licensing/Fishing','CDFW 证件')}&nbsp; ${link(CDFW+'Conservation/Marine/Invertebrates/Lobster','龙虾专页')}`);break;
+ case 'license':show('渔证与报告卡',`<p>年满 16 岁的休闲潜水捕捞者通常须有有效渔证。Point Arguello 以南海域还要核对 Ocean Enhancement Validation，一日或两日渔证可豁免该签注。</p><p>捕刺龙虾人人都需要当季报告卡，包括未满 16 岁者。2026–27 季最迟应在 2027 年 4 月 30 日报告，零渔获或未出行也要报。</p><p>日捕与持有限额不可相加。还有合计限额和地方限制。核查时间为 2027-01-01。</p>${link(CDFW+'Licensing/Fishing','CDFW 证件')}&nbsp; ${link(CDFW+'Conservation/Marine/Invertebrates/Lobster','龙虾专页')}`);break;
  }
 }
 function render(){
- stopIntro?.();kdWeekend.reset();visClear();cleanCoast();invalidateBrief();clearRanking();
+ kdField.leave();stopIntro?.();kdWeekend.reset();visClear();cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
- page=location.hash.slice(1)||'welcome';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank'].includes(page))page='home';
+ page=location.hash.slice(1)||'welcome';if(page.startsWith('buddy/'))page='buddy';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank','rescue','field','boat','buddy'].includes(page))page='home';
  $('nav').innerHTML=Object.entries(routes).map(([key,[label,i]])=>`<a class="${(key===page||['learn','species'].includes(page)&&key==='fish')?'active':''}" href="#${key==='fish'?'species':key}">${icon(i,18)}${label}</a>`).join('')+`<button class="extraTabs" data-more-menu>${icon('layout-grid',19)}更多</button>`;
  $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- $('#app').innerHTML=(['learn','fish','species'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
- if(page==='welcome')mountIntro();
+ $('#app').innerHTML=(['learn','fish','species'].includes(page)?referenceNav():'')+({welcome,about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,field:kdField.page,rescue:kdField.page,boat:kdField.page,buddy:kdField.page,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
+ kdField.mount();if(page==='welcome')mountIntro();
  if(page==='home'){initOcean();mountShore();visHome();kdWeekend.loadRadar();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.do)action(d.do);
- if(d.moreMenu!==undefined)show('更多功能', '<div class="extraLinks">'+Object.entries(routes).slice(5).map(([k,[l,i]])=>`<button data-go="${k==='fish'?'species':k}">${icon(i)}${l}${icon('chevron-right',15)}</button>`).join('')+'</div>');
+ if(d.moreMenu!==undefined)show('更多功能', '<div class="extraLinks">'+kdField.more()+Object.entries(routes).slice(5).map(([k,[l,i]])=>`<button data-go="${k==='fish'?'species':k}">${icon(i)}${l}${icon('chevron-right',15)}</button>`).join('')+'</div>');
  if(d.locate!==undefined)locate();
  if(d.clearGeo!==undefined){originPoint=null;render()}
  if(d.map==='hour')$('#hourlyPane')?.scrollIntoView({behavior:'smooth'});

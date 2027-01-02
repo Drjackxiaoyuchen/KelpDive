@@ -49,3 +49,17 @@
 .jl-year article{border-top:1px solid var(--line);padding:14px 0;font-size:14px}
 .jl-compare [role=status]:not(:empty){background:var(--light);border-radius:10px;padding:12px;line-height:1.7;font-size:14px}
 @media(max-width:620px){.jl-measures{grid-template-columns:1fr 1fr}.jl-months{gap:1px}}
+
+.jl-intro .jl-actions{flex-wrap:wrap}
+.jl-import{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:14px}
+.jl-import-intro,.jl-import .jl-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.jl-import small{display:block;color:var(--gray);line-height:1.6}
+.jl-import label,#jli-status{font-weight:650}
+.jl-import :is(input:not([type=checkbox]),select){display:block;width:100%;min-width:0;padding:9px 10px;background:white;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:16px;font-weight:400;margin:5px 0}
+.jl-import input[type=checkbox]{accent-color:var(--teal)}
+.jl-import :is(#jli-error,#jli-status,#jli-preview):empty{display:none}
+.jl-import #jli-error,.jli-skip{color:#a83d22;overflow-wrap:anywhere}
+.jl-import #jli-preview{max-height:40vh;overflow:auto;overscroll-behavior:contain;display:grid;gap:8px}
+.jli-entry,.jli-skip{padding:12px 14px;background:var(--light);border-radius:12px;min-width:0}
+.jli-entry small:last-child{color:var(--teal)}
+.jl-import button:disabled{cursor:default;opacity:.5}

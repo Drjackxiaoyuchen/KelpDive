@@ -6,6 +6,19 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 以南加州海岸为中心的双语工具，可查风浪、潮汐、表层洋流、出入口、停车、潜店和采捕限制。目录也收录部分加州中部与墨西哥水域。欢迎一起补充实地资料与程序。
 
+## V18 · [Field tools / 行前工具](https://kelpdive-socal.jackchen38652.chatgpt.site/#plan)
+
+- **Offline / 离线行程** — Open the planner, choose a site and time, then download a standalone HTML file or print to PDF. The snapshot includes available access aerials, parking and emergency information. Check the briefing timestamp, reopen the file before departure and verify conditions online. 在行程页先选潜点和时间，等简报加载后下载。可离线查看入口航拍、停车和紧急资料。文件不自动刷新，不含实时地图、直播或私人联系人。
+- **Emergency / 紧急信息** — Coordinates are requested only on tap, with time and accuracy. Contacts stay in this browser. A planned landmark is not a verified rescue entrance. 在美国遇险先拨 911，再联系 [DAN](https://dan.org/alert-diver/article/dan-emergency-hotline/)。[Laguna Beach Marine Safety](https://www.lagunabeachcity.net/government/departments/marine-safety/marine-safety-staff-directory)、[Crystal Cove](https://www.parks.ca.gov/?page_id=644) 和 [Salt Creek](https://www.ocparks.com/beaches/salt-creek-beach) 的咨询电话仅供非紧急用途。
+- **Buddy trip / 潜伴同行** — Signed-in owners create or revise a same-day outing. Anyone with the link can read it for seven days. The open page polls every minute. Cancellation clears meeting details. Expired records are purged on subsequent creation. 集合地点只填公共地标。收到链接的人可查看行程，取消后仅保留状态。变更请直接通知潜伴，无自动报警或推送。
+- **Boat trips / 船潜计划** — Compare near-port forecasts at departure and return for Dana Point and Newport. Check linked schedules and [NWS PZZ655](https://marine.weather.gov/MapClick.php?zoneid=PZZ655) directly. 船期与余位向船方核实。近岸模型不代表航道、离岛或潜点实况。
+- **Import / 电脑表导入** — Preview uncompressed Subsurface XML or KelpDive CSV in the journal, up to 250 dives or 3 MB per file. Review time zone, duplicates and site before saving locally. 只导入摘要，原始曲线请保留在原软件里。橙县六个试点可另行手动对照历史预报。
+
+[Fish ID / 识鱼与尺寸速查](https://kelpdive-socal.jackchen38652.chatgpt.site/#fish) uses the [Jan 1, 2027 amendments](https://fgc.ca.gov/Regulations/2026-New-and-Proposed) for [three bass species](https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=247915&inline=#page=81) and [white seabass](https://nrm.dfg.ca.gov/FileHandler.ashx?DocumentID=247915&inline=#page=83). 三种鲈鱼和白海鲈的整鱼量法已更新。南区摘要仍含 2026 年资料，出发前复核 [CDFW 南区通告](https://wildlife.ca.gov/Fishing/Ocean/Regulations/Fishing-Map/Southern) 和 [保护区边界](https://wildlife.ca.gov/OceanSportfishMap)。
+
+For local QA, run `node tests/check-buddy.cjs` after database migration and dev startup. This creates and cancels one loopback-only trip. With Chrome and Playwright installed, `node tests/check-field.cjs` exercises the mobile and desktop flows. Passing a hosted URL only tests guest reads and browser-local actions.
+
+
 ## V17 · [Visibility history / 预报复盘](https://kelpdive-socal.jackchen38652.chatgpt.site/#community)
 
 Choose **Vis history** in Community. Six OC sites compare archived KelpDive outlooks with public diver observations over 90 days. Coverage starts with V17. Scheduled updates run every six hours alongside on-demand plans. A blank archive means no qualifying outlook was saved. Agreement appears after 10 matched site-hours and measures bands, not accuracy in meters. See [the matching method](SOURCES.md#forecast-history).
@@ -16,7 +29,7 @@ The journal summarizes each Pacific calendar year locally. Including saved accou
 
 个人年报默认只读本机日志。可以单独加入账号中保存的实报，或按条对照当时预报。对照请求的参数只含潜点及时间。私人日志不计入公开统计。
 
-[Fish ID / 识鱼与尺寸速查](https://kelpdive-socal.jackchen38652.chatgpt.site/#fish) includes nine credited, zoomable photos, two no-take examples and the 2026 LA/OC season and limit reference. Check the applicable year, local boundaries and current CDFW notices before any take.
+[Fish ID / 识鱼与尺寸速查](https://kelpdive-socal.jackchen38652.chatgpt.site/#fish) includes nine credited, zoomable photos, two no-take examples and the LA/OC season and limit reference. Check the applicable year, local boundaries and current CDFW notices before any take.
 
 ![KelpDive field guide preview · 页面示例](docs/preview.jpg)
 

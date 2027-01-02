@@ -9,7 +9,9 @@ async function main(){
   await page.waitForSelector('.kdc-frame iframe')
   for(const id of ['laguna','newport','newpier','sanc','scripps','smp']){
    try {
-    await page.click('[data-kdc-select="'+id+'"]')
+    // Selecting an already active feed destroys its iframe. Test its initial playback first.
+    const camera=page.locator('[data-kdc-select="'+id+'"]')
+    if(await camera.getAttribute('aria-pressed')!=='true')await camera.click()
     const iframe=await page.waitForSelector('.kdc-frame iframe')
     const frame=await iframe.contentFrame()
     await frame.waitForURL(await iframe.getAttribute('src'),{waitUntil:'domcontentloaded',timeout:15000})

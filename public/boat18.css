@@ -1,0 +1,32 @@
+.bt18{container-type:inline-size;line-height:1.55;overflow-wrap:anywhere}
+.bt18 h3,.bt18 h4,.bt18 p,.bt18 dl,.bt18 dd{margin:0}
+.bt18 h3{font-size:19px;line-height:1.35}
+.bt18 h4{font-size:16px;margin-top:18px}
+.bt18 p{margin:7px 0;color:#385668;font-size:15px}
+.bt18 .bt18-ports,.bt18 .bt18-top,.bt18 .bt18-links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.bt18 .bt18-ports{gap:8px;margin:14px 0}
+.bt18 button{min-height:42px;padding:7px 14px;border:1px solid #c9dde3;border-radius:11px;color:#145264;font-size:15px;background:#fff;font-weight:700}
+.bt18 button[aria-pressed=true]{background:#08797b;color:#fff;border-color:#08797b}
+.bt18 button:disabled{opacity:.6;cursor:default}
+.bt18 .bt18-trip,.bt18 .bt18-legs,.bt18 .bt18-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bt18 .bt18-trip>div,.bt18 .bt18-model{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.bt18 .bt18-fields{gap:10px;margin-top:16px}
+.bt18 label{font-size:14px;color:#39546a;min-width:0;font-weight:650}
+.bt18 input{display:block;width:100%;min-width:0;border:1px solid #c7d9de;border-radius:8px;background:white;color:var(--ink);height:43px;padding:6px;margin-top:4px;font-size:16px}
+.bt18 .bt18-model{margin-top:16px}
+.bt18 .bt18-top{justify-content:space-between}
+.bt18 [data-out]{margin:14px 0}
+.bt18 [data-out] p,.bt18 [data-save]{font-size:14px;color:#516877}
+.bt18 .bt18-legs>div{background:#eef8f8;color:#095c63;border-radius:12px;padding:14px}
+.bt18 dl{margin-top:7px;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between}
+.bt18 dt{font-size:14px;color:#3e636e}
+.bt18 dd{font-size:17px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+@container (max-width:760px){
+ .bt18 .bt18-trip,.bt18 .bt18-legs{grid-template-columns:minmax(0,1fr);gap:12px}
+ .bt18 .bt18-trip>div,.bt18 .bt18-model{padding:15px}
+ .bt18 .bt18-ports button{flex:1;padding:8px;font-size:14px}
+}
+@container (max-width:370px){
+ .bt18 .bt18-fields label:first-child,.bt18 .bt18-fields label:nth-child(2){grid-column:span 2}
+ .bt18 dl{gap:8px}
+}

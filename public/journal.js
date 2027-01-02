@@ -126,7 +126,7 @@ const jlBook=(()=>{
  function card(r){
   const vals=[['最大深度',fmtValue(r.depth,'depth')],['时长',r.minutes?r.minutes+' min':'—'],['水温',fmtValue(r.temp,'temp')],['能见度',fmtValue(r.vis,'vis')]];
   return `<article class="panel jl-card"><div class="jl-top"><div><small>${esc(r.date)}　${esc(r.start)} PT</small><h2>${esc(r.name)}</h2></div><div class="jl-actions"><button data-jl="edit" data-jlid="${esc(r.id)}">编辑</button><button data-jl="delete" data-jlid="${esc(r.id)}">删除</button></div></div>
-   <div class="jl-tags">${[r.type,r.purpose,r.period].map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   <div class="jl-tags">${[r.type,r.purpose,r.period].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
    <dl>${vals.map(([n,v])=>`<div><dt>${n}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
    ${[['fish','观察物种',r.seen],['heart','潜伴',r.buddy],['clipboard-check','清单快照',r.checks],['book-open','备注',r.note]].filter(a=>a[2]).map(([i,t,v])=>`<div class="jl-detail"><span>${icon(i,15)}${t}</span><div>${esc(v)}</div></div>`).join('')}
    ${compare(knownSite(r.name),instant(r),r.vis)}
@@ -139,7 +139,7 @@ const jlBook=(()=>{
   ${heading('潜水日志','加州时间 · 日志仅保存在本浏览器，可导出全部记录备份。')}
   <section class="panel jl-intro"><div class="jl-summary">
    ${[['累计潜次',entries.length],['记录时长',minutes.length?minutes.reduce((a,r)=>a+r.minutes,0)+' min':'—'],['最大深度',depths.length?fmtValue(Math.max(...depths),'depth'):'—']].map(([lbl,v])=>`<div><small>${lbl}</small><strong>${v}</strong></div>`).join('')}
-   </div><div class="jl-actions"><button data-jl="csv" class="jl-secondary" ${entries.length?'':'disabled'}>${icon('arrow-down',16)}导出 CSV</button><button class="primary" data-jl="add">${icon('book-open',17)}记录潜水</button></div></section>
+   </div><div class="jl-actions"><button data-jl="import" class="jl-secondary" translate="no">${bi('导入日志','Import logs')}</button><button data-jl="csv" class="jl-secondary" ${entries.length?'':'disabled'}>${icon('arrow-down',16)}导出 CSV</button><button class="primary" data-jl="add">${icon('book-open',17)}记录潜水</button></div></section>
   <section class="panel jl-year" translate="no">${annual(entries)}</section>
   <div class="jl-tools"><div class="jl-picker"><button data-jl="prev" aria-label="前一天">${icon('chevron-left',17)}</button>
    <input aria-label="日志日期" id="jl-day" type="date" value="${focusDay||today}" min="1900-01-01" max="${today}">
@@ -150,7 +150,7 @@ const jlBook=(()=>{
   </div>`;
  }
  function selectField(n,title,options,value){
-  return `<label>${title}<select name="${n}">${options.map(o=>`<option${value===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`
+  return `<label>${title}<select name="${n}">${(value===''?['',...options]:options).map(o=>`<option${value===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`
  }
  function editor(old){
   const plan=summary(),si=metric,origin=old||plan;
@@ -207,6 +207,19 @@ const jlBook=(()=>{
   const btn=e.target.closest('[data-jl]');if(!btn)return;
   const op=btn.dataset.jl,id=btn.dataset.jlid,rec=id?rows().find(a=>a.id===id):null;
   if(op==='add')return editor();
+  if(op==='import')return kdImport18.open({
+   sites:sites(),fmtValue,persist,
+   canCompare:r=>exactOC.has(knownSite(r.name))&&instant(r)!==null,
+   current:()=>{
+    // Distinguish an empty journal from a failed read. Never overwrite unreadable storage.
+    try{
+     const raw=localStorage.getItem('kd:'+key),items=raw===null?[]:JSON.parse(raw);
+     if(Array.isArray(items)&&items.every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'&&typeof x.start==='string'))return items;
+    }catch{}
+    throw Error(bi('无法读取原日志，已停止导入。','Cannot read existing logs. Import stopped.'));
+   },
+   done:()=>{modal.close();focusDay=null;if(page==='journal')render();else location.hash='journal'}
+  });
   if(op==='csv')return download();
   if(op==='edit'&&rec)return editor(rec);
   if(op==='delete'&&rec)return show('删除这条日志？',`<p>${esc(rec.date)} · ${esc(rec.start)} PT<br>${esc(rec.name)}</p><p>删除后无法恢复。</p><div id="jl-error" role="alert"></div><div class="jl-actions"><button data-do="close">取消</button><button data-jl="confirm" class="primary" data-jlid="${esc(id)}">确认删除</button></div>`);
