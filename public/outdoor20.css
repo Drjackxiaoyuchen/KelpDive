@@ -1,0 +1,43 @@
+.odSetting{margin:0 0 14px}
+#outdoor20{display:flex;width:100%;text-align:left;justify-content:flex-start;gap:12px;padding:13px 16px;background:#fff;border:1px solid #dce7ec;border-radius:15px;color:var(--ink);line-height:1.3}
+#outdoor20 svg{color:#9e5300}
+#outdoor20 small{margin:3px 0 0;font-size:12px}
+#outdoor20 i{flex:none;width:44px;padding:3px;border-radius:20px;background:#596e7e;margin-left:auto}
+#outdoor20 i:before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
+#outdoor20[aria-checked=true]{border-color:#006562;background:#ebf9f7}
+#outdoor20[aria-checked=true] i{background:#00504d}
+#outdoor20[aria-checked=true] i:before{transform:translateX(18px)}
+#odNotice:empty{display:none}
+@media screen{
+ .kdOutdoor body:not(.kdLanding){--ink:#031724;--gray:#223b49;--teal:#005453;--line:#a9bec7;--bg:#e8f0f4;font-weight:600}
+ .kdOutdoor :focus-visible{outline:3px solid #c64b00;outline-offset:2px}
+ .kdOutdoor .bar nav a:not(.active),.kdOutdoor .n19sub a:not(.active,[href="#rescue"]),.kdOutdoor .units button:not(.on){color:#193449;font-weight:700}
+ .kdOutdoor .bar nav a.active,.kdOutdoor .n19sub a.active,.kdOutdoor .units button.on{background:#003d49;color:white}
+ .kdOutdoor .bar nav a.active{border-radius:8px}
+ .kdOutdoor .bar nav a.active:after{display:none}
+ .kdOutdoor .bar .n19wide a.active{background:none;color:#004747;box-shadow:inset 0 -4px #004747}
+ .kdOutdoor :is(.pControls,.rkInputs,.gFilters,.slProfile,.tripSettings,.wk) :is(input,select),.kdOutdoor .place{border-color:#68848f;color:#062739}
+ .kdOutdoor :is(.n19 p,.n19 small:not(.n19due),
+  .slProfile small,.slBody,.slRefs,.slCounty,.slChart b,.kfList small,
+  .pControls label,.pScope,.pSources,.pMetrics small,.pAxis,
+  .rkMetrics,.rkInputs label,.rkHeading p,.rkInfo,.rkTop small,
+  .gLocation,.gArrival dt,.gSmall,.gContent p,.gLine,.gViz,
+  .kdsp-summary,.kdsp-foot,.kdsp-copy i,
+  .kdc-head p,.kdc-sort,.kdc-label small,.kdc-distance,.kdc-foot,.kdc-context p,
+  .wkMetrics small,.wkSub,.wkMeta,.wkNote,.wkWeek button,.breakNote p,.post3 p,.post3 small,.src3){color:var(--gray);font-weight:650}
+ .kdOutdoor :is(.n19actions>*,.rkLink,.rkLocate,.rkAlt,.rkFoot button,.rkLine button,.rkWhy,.gFoot button:last-child,.gActions button:not(.primary),.kdsp-copy small,.kdc-context b,.n19head .kwButton){color:var(--teal);font-weight:750}
+ .kdOutdoor :is(.pWeek,.pScroll,.rkSports,.kdsp-filters,.capBar,.kdc-filter) button:not([aria-pressed=true]){color:#142f43;font-weight:700}
+  .kdOutdoor .n19tile small,.kdOutdoor #outdoor20 small{font-size:13px}
+ .kdOutdoor .wk{--wk-ink:var(--ink);--wk-sea:var(--teal)}
+ .kdOutdoor .kdc{--cam-dark:#031727;--cam-tint:var(--teal)}
+ .kdOutdoor .kdc-support,.kdOutdoor .kdc-title small{color:white;font-weight:700}
+ .kdOutdoor .kdc-support :is(button,a){min-height:34px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+ .kdOutdoor #oceanStage .glass,.kdOutdoor .surfHero :is(.breakBadge,#surfNow,#breakDial,.sfFlowBtn){background:#031727}
+ .kdOutdoor #oceanStage :is(.locator,.stationSub,.readcap,.distRead,.readbig small,.playing small,.mapbar button:not([aria-pressed=true]),.scrub button,.scaleFlow small),.kdOutdoor #surfNow small{color:white;font-weight:700}
+ .kdOutdoor #oceanStage .mapbar button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #031727;color:#031727;background:#8effe7}
+ .kdOutdoor kd-age{--muted-age:#213948;--older-age:#793b00;font-weight:750}
+ .kdOutdoor kd-age time{font-weight:650}
+ .kdOutdoor :is(#reading,.sfFlowBtn,#surfNow) kd-age{--muted-age:white;--older-age:#ffd192}
+ .kdOutdoor .slPanel summary :is(.sl-warning,.sl-rain,.sl-advisory,.sl-uncertain),.kdOutdoor .slCaution{color:#754000}
+ .kdOutdoor :is(.slPanel summary .sl-closure,.gStatus.stop,.f18bar [data-go=rescue]){color:#851d0c}
+}

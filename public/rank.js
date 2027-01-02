@@ -13,7 +13,7 @@ function clearRanking(){
  rankRun++;clearTimeout(rankTimer);rankMap?.remove();rankMap=null;rankMarkers=[];rankPacks=[]
 }
 function rankTabs(){
- return `<div class="rkTabs"><button data-go="plan" aria-pressed="${page==='plan'}">${icon('clipboard-check',16)}${bi('按地点规划','Plan by spot')}</button><button data-go="rank" aria-pressed="${page==='rank'}">${icon('map-pin',16)}${bi('按时间找点','Find by time')}</button></div>`
+ return `<div class="rkTabs"><button data-go="plan" aria-pressed="${page==='plan'}">${icon('clipboard-check',16)}${bi('按地点规划','Plan by spot')}</button><button data-go="rank" aria-pressed="${page==='rank'}">${icon('map-pin',16)}${bi('按时间找点','Find by time')}</button><button data-go="compare" aria-pressed="${page==='compare'}">${icon('layers-2',16)}${bi('潜点对比','Compare')}</button></div>`
 }
 function rankLink(surf=false){
  return `<button class="rkLink" data-rank-open="${surf?'surf':'scuba'}">${icon('map-pin',16)}${bi('附近推荐','Nearby picks')}</button>`

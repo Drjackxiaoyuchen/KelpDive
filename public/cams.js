@@ -24,11 +24,85 @@ const sorted=()=>cams.filter(c=>mode==='saved'?stars.includes(c.id):mode==='all'
 const getStar=c=>`<button type="button" class="kdc-star" data-kdc-star="${c.id}" title="收藏 ${esc(c.city+' '+c.title)}" aria-label="收藏 ${esc(c.city+' '+c.title)}" aria-pressed="${stars.includes(c.id)}">${icon('heart',18)}</button>`;
 const nearSite=c=>dist(kmBetween(site,c),1);
 const frame=c=>`<iframe allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" title="${esc(c.city+' · '+c.title)}" src="${esc(c.player)}"></iframe>`;
+const alternate='https://www.skylinewebcams.com/en/webcam/united-states/california/laguna-beach/laguna-beach.html';
+function recoveryPanel(){
+ return `<div class="kdc-recovery" translate="no">
+  <div><button data-kdc-rescue type="button" aria-pressed="false"></button>
+   ${link(alternate,bi('Laguna 其他视角','Other Laguna view'))}</div>
+  <small role="status"></small></div>`
+}
+let dispose=()=>{};
+window.leaveCams=()=>{dispose();dispose=()=>{}};
+function watchLaguna(root){
+ leaveCams();
+ const panel=root.querySelector('.kdc-recovery');
+ if(!panel)return;
+ const area=root.querySelector('.kdc-frame'),button=panel.querySelector('button'),note=panel.querySelector('small');
+ const controller=new AbortController(),opts={signal:controller.signal};
+ let timer,frameNode,waiting=false,interrupted=false,attempt=0,assisted=false;
+ function paint(msg=''){
+  button.setAttribute('aria-pressed',String(assisted));
+  button.textContent=assisted?bi('停止重试','Stop retrying'):bi('卡住了？自动重试','Stuck? Auto-retry');
+  note.textContent=msg
+ }
+ function stop(msg){
+  clearTimeout(timer);attempt=0;assisted=false;paint(msg)
+ }
+ function ready(){
+  return !document.hidden&&navigator.onLine&&panel.isConnected
+ }
+ function arm(){
+  clearTimeout(timer);
+  if(!ready()||(!assisted&&!waiting))return;
+  timer=setTimeout(()=>{
+   if(!ready())return;
+   if(attempt>=2)return stop(bi('重试已结束。仍无画面可查看其他视角。','Retries finished. Try the other view if needed.'));
+   attempt++;
+   reload()
+  },15000)
+ }
+ function track(){
+  frameNode=area.querySelector('iframe');waiting=true;
+  frameNode.addEventListener('load',e=>{
+   if(e.target!==frameNode)return;
+   waiting=false;
+   // A cross-origin document load says nothing about video progress.
+   if(!assisted)stop('')
+  },{once:true,signal:controller.signal});
+  arm()
+ }
+ function reload(){
+  if(!ready())return;
+  interrupted=false;
+  area.innerHTML=frame(cams.find(c=>c.id==='laguna'));
+  track();
+  paint(assisted?bi('每 15 秒重连，最多再试 '+(2-attempt)+' 次。画面恢复后请停止。','Retrying every 15s, '+(2-attempt)+' remaining. Stop when playback resumes.'):bi('重新连接 Laguna…','Reconnecting to Laguna…'))
+ }
+ function offline(){
+  interrupted=true;stop(bi('网络断开，恢复后自动重连。','Offline. Will reconnect when back online.'))
+ }
+ function resume(){
+  if(!ready()){clearTimeout(timer);return}
+  if(interrupted)reload();else arm()
+ }
+ button.onclick=()=>{
+  if(assisted)return stop(bi('已停止重试，保留当前画面。','Retries stopped. Current player kept.'));
+  if(!navigator.onLine)return offline();
+  attempt=0;assisted=true;reload()
+ };
+ window.addEventListener('offline',offline,opts);
+ window.addEventListener('online',resume,opts);
+ document.addEventListener('visibilitychange',resume,opts);
+ dispose=()=>{clearTimeout(timer);controller.abort()};
+ paint();track();if(!navigator.onLine)offline()
+}
+
 function player(c){
  if(!c)return `<div class="kdc-empty">${icon('heart',32)}<h2>还没有收藏的镜头</h2><button data-kdc-group="all">去看所有海滩 ${icon('arrow-right',16)}</button></div>`;
  return `<div class="kdc-title"><div><small>${icon('map-pin',14)} ${county[c.county]} · ${c.title}</small><h2>${c.city}</h2></div>${getStar(c)}</div>
  <div class="kdc-frame">${c.player?frame(c):`<div class="kdc-external">${icon('camera',34)}<strong>${c.city} · ${c.title}</strong><span>此镜头由 ${c.source} 提供</span>${link(c.url,'前往原站播放')}</div>`}</div>
  <div class="kdc-support"><span>${icon(c.player?'radio':'square-arrow-out-up-right',16)} ${esc(c.source)}</span><div>${c.player?`<button type="button" data-kdc-reload>${icon('refresh-cw',14)}重载</button>`:''}${link(c.url,'打开原站')}</div></div>
+ ${c.id==='laguna'?recoveryPanel():''}
  <div id="camWeather3" data-cam="${c.id}"></div><div class="kdc-context"><b>${icon('navigation',15)}距 ${esc(site.name)} 约 ${nearSite(c)}</b><p>${c.note}</p></div>`;
 }
 function list(items){
@@ -63,8 +137,15 @@ window.mountCams=function(){
   if(reset||!options.some(c=>c.id===active))active=(options.find(c=>c.player)||options[0])?.id||'';
   root.querySelectorAll('[data-kdc-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kdcGroup===mode)));
   root.querySelector('.kdc-rows').innerHTML=list(options);
-  if(prior!==active)root.querySelector('.kdc-spot').innerHTML=player(cams.find(c=>c.id===active));
+  if(prior!==active){root.querySelector('.kdc-spot').innerHTML=player(cams.find(c=>c.id===active));watchLaguna(root)}
   if(active)root.querySelector('.kdc-title .kdc-star').outerHTML=getStar(cams.find(c=>c.id===active));
+ };
+ watchLaguna(root);
+ window.refreshCamUnits=()=>{
+  refresh();
+  const c=cams.find(c=>c.id===active);
+  if(c)root.querySelector('.kdc-context b').innerHTML=icon('navigation',15)+bi('距 '+esc(site.name)+' 约 '+nearSite(c),'About '+nearSite(c)+' from '+esc(site.name));
+  camWeather()
  };
  camWeather();
  root.querySelector('#kdc-origin').onchange=e=>{sortBy=e.target.value;refresh();root.querySelector('.kdc-rows').scrollTop=0};
@@ -73,11 +154,14 @@ window.mountCams=function(){
   if(d.kdcStar){const id=d.kdcStar;stars=stars.includes(id)?stars.filter(x=>x!==id):stars.concat(id);save('cameraStars',stars);refresh()}
   if(d.kdcGroup){mode=d.kdcGroup;refresh(true);root.querySelector('.kdc-rows').scrollTop=0}
   if(d.kdcSelect){
-   active=d.kdcSelect;
-   root.querySelector('.kdc-spot').innerHTML=player(cams.find(c=>c.id===active));
+   if(active!==d.kdcSelect){
+    active=d.kdcSelect;
+    root.querySelector('.kdc-spot').innerHTML=player(cams.find(c=>c.id===active));
+    watchLaguna(root)
+   }
    refresh();if(window.innerWidth<920)root.querySelector('.kdc-spot').scrollIntoView({block:'start'});
   }
-  if('kdcReload' in d)root.querySelector('.kdc-frame').innerHTML=frame(cams.find(c=>c.id===active));
+  if('kdcReload' in d){root.querySelector('.kdc-frame').innerHTML=frame(cams.find(c=>c.id===active));watchLaguna(root)}
   if('locate' in d)sortBy='me';camWeather();
  };
 };

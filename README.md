@@ -6,6 +6,13 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 以南加州海岸为中心的双语工具，可查风浪、潮汐、表层洋流、出入口、停车、潜店和采捕限制。目录也收录部分加州中部与墨西哥水域。欢迎一起补充实地资料与程序。
 
+## V20 · [Compare shore sites / 岸潜点对比](https://kelpdive-socal.jackchen38652.chatgpt.site/#compare)
+
+- **Compare two or three shore sites** at one Pacific hour over the next seven calendar days. Saved sites appear first. Compare wind, wave height, surface currents, experimental visibility, recent reports, access and parking, then carry the selected site and time into Planner. 对比同一时刻的风浪、表层流速与能见度预期。当前通告和近 24 小时实报另列。仅有区域预报的地点会单独标注，缺测不等于海况良好。
+- **[Outdoor mode / 户外模式](https://kelpdive-socal.jackchen38652.chatgpt.site/#me)** increases contrast for text and controls. The setting stays in this browser. 在「我的」中开启，直播画面与洋流地图保留原色。
+- **[Laguna Beach live / 拉古纳直播](https://kelpdive-socal.jackchen38652.chatgpt.site/#live)** reconnects after a network outage and retries slow player page loads twice at 15-second intervals. The publisher does not report video progress to the page. If the player loads but the picture freezes, choose **Stuck? Auto-retry**, then stop once it plays. 断网恢复后自动重连。只有画面卡住时，点「卡住了？自动重试」立即重连，之后每隔 15 秒最多再试两次。画面恢复后点「停止重试」。[备用视角](https://www.skylinewebcams.com/en/webcam/united-states/california/laguna-beach/laguna-beach.html)拍摄位置不同。
+- Run `node tests/check-20.cjs <site-url>` with Playwright and Chrome. The recovery checks use a controlled test frame. `node tests/check-live.cjs <site-url>` checks actual publisher video playback separately.
+
 ## V19 · [My coast / 我的海岸](https://kelpdive-socal.jackchen38652.chatgpt.site/#me)
 
 - **[Marine life calendar / 生物日历](https://kelpdive-socal.jackchen38652.chatgpt.site/#calendar/shaws)** — Compare monthly counts for 10 species near Shaw’s Cove, Diver’s Cove, Crescent Bay, Woods Cove, Crystal Cove and Salt Creek. The six-year [iNaturalist](https://www.inaturalist.org/) snapshot covers 2021–2026 research-grade observations with open locations within 200 m of each pin. Nearby circles may overlap. Observer effort varies. Counts cannot predict the chance of an encounter. Run `node scripts/calendar19.mjs` to reproduce the query. 可切换六个地点和月份，另列同点最近 100 条社区实报中的同月鱼讯。历史记录、季节介绍和实报请分开看，采捕限制仍需另查。

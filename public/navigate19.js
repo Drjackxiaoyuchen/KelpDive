@@ -3,7 +3,7 @@ const kdNav=(()=>{
  const coves=['shaws','divers','crescent','woods','salt','crystal'];
  const groups=[
   ['home','surf','live'],['map','species','fish','calendar','learn','gear'],
-  ['plan','rank','field','gas','boat','buddy','rescue'],['community'],['me','journal','locker','about']
+  ['plan','rank','compare','field','gas','boat','buddy','rescue'],['community'],['me','journal','locker','about']
  ];
  const active=()=>groups.findIndex(g=>g.includes(page));
  const item=(k,i,t,current)=>`<a href="#${k}"${current?' class="active" aria-current="page"':''}>${icon(i,19)}${t}</a>`;
@@ -50,6 +50,7 @@ const kdNav=(()=>{
   const due=gear.due?bi(gear.due+' 件到期',gear.due+' due now'):gear.soon?bi(gear.soon+' 件将在 30 天内到期',gear.soon+' due within 30 days'):bi(gear.total+' 件装备',gear.total+' items');
   return `<div class="wrap inside n19" translate="no">
    <div class="n19head"><h1>${bi('我的海岸','My coast')}</h1>${kdWatch.button(site)}</div>
+   ${kdOutdoor.html()}
    <div class="n19tiles">
     ${tile('journal','notebook-pen',bi('潜水日志','Dive log'),bi('本机记录 '+count+' 潜',count+' dives on this device'))}
     ${tile('locker','watch',bi('装备库','Gear locker'),due,gear.due||gear.soon)}
@@ -57,13 +58,15 @@ const kdNav=(()=>{
     ${tile('rescue','life-buoy',bi('紧急信息','Emergency'),bi('定位与求助','Location & contacts'))}
    </div>
    <section class="n19prefs">${coastLens.profile()}<button class="place" data-go="rank">${bi('按偏好找点','Find a spot')}${icon('chevron-right',15)}</button></section>
-   <div class="n19head"><h2>${saved.length?bi('收藏的潜点','Saved spots')+' · '+saved.length:bi('橙县精选','Orange County picks')}</h2><a href="#map">${bi('全部地点','All spots')}${icon('chevron-right',15)}</a></div>
+   <div class="n19head"><h2>${saved.length?bi('收藏的潜点','Saved spots')+' · '+saved.length:bi('橙县精选','Orange County picks')}</h2><a class="n20compare" href="#compare">${icon('layers-2',16)}${bi('潜点对比','Compare spots')}</a><a href="#map">${bi('全部地点','All spots')}${icon('chevron-right',15)}</a></div>
    ${saved.length?'':`<p>${bi('点击爱心，把常去的潜点放在这里。','Tap a heart to save your favorite spots here.')}</p>`}
    <div class="n19spots">${collection.map(spot).join('')}</div>
    <p class="n19credit">${bi('入口航拍','Access aerials')} · USGS / USDA · ${link('https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer','NAIP')} · Public domain · WebP</p>
    </div>`
  }
  function mount(){
+  if(page==='me')kdOutdoor.mount();
+  if(page==='compare')kdCompare.mount();
   if(page==='calendar')kdCalendar.mount();
   if(page==='locker')kdLocker.mount();
   if(page==='plan'){

@@ -68,7 +68,7 @@ async function load(){
 function select(id){
  const found=SITES.find(s=>s.id===id);if(!found)return;
  site=found;save('site',site.id);data=null;offset=0;modal.close();
- if(['map','plan','me','calendar'].includes(page))location.hash='home';else render();
+ if(['map','plan','me','calendar','compare'].includes(page))location.hash='home';else render();
  load();
 }
 function badge(s){return `<span class="tag ${s.rule}">${icon(s.rule==='none'?'shield-ban':'shield-alert',15)}${rule(s)}</span>`}
@@ -255,13 +255,18 @@ function action(key){
  case 'license':show('渔证与报告卡',`<p>年满 16 岁的休闲潜水捕捞者通常须有有效渔证。Point Arguello 以南海域还要核对 Ocean Enhancement Validation，一日或两日渔证可豁免该签注。</p><p>捕刺龙虾人人都需要当季报告卡，包括未满 16 岁者。2026–27 季最迟应在 2027 年 4 月 30 日报告，零渔获或未出行也要报。</p><p>日捕与持有限额不可相加。还有合计限额和地方限制。核查时间为 2027-01-01。</p>${link(CDFW+'Licensing/Fishing','CDFW 证件')}&nbsp; ${link(CDFW+'Conservation/Marine/Invertebrates/Lobster','龙虾专页')}`);break;
  }
 }
+function unitButtons(){
+ $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+}
+function rankTabsWrap(){return `<div class="wrap n20tabs">${rankTabs()}</div>`}
 function render(){
+ leaveCams();
  kdField.leave();stopIntro?.();kdWeekend.reset();visClear();cleanCoast();invalidateBrief();clearRanking();
  field?.remove();field=null;map?.remove();map=null;
- page=location.hash.slice(1)||'welcome';if(page.startsWith('buddy/'))page='buddy';if(page.startsWith('calendar/'))page='calendar';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank','rescue','field','boat','buddy','calendar','locker','me'].includes(page))page='home';
+ page=location.hash.slice(1)||'welcome';if(page.startsWith('buddy/'))page='buddy';if(page.startsWith('calendar/'))page='calendar';document.body.classList.toggle('kdLanding',page==='welcome');document.documentElement.classList.remove('kdOpening');if(!['welcome',...Object.keys(routes),'species','learn','plan','gas','rank','rescue','field','boat','buddy','calendar','locker','me','compare'].includes(page))page='home';
  $('nav').innerHTML=kdNav.main();
- $$('[data-unit]').forEach(b=>{const on=(b.dataset.unit==='m')===metric;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- $('#app').innerHTML=kdNav.sub()+(['learn','fish','species','calendar'].includes(page)?referenceNav():'')+({welcome,me:kdNav.me,calendar:()=>kdCalendar.html(),locker:()=>kdLocker.html(),about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,field:kdField.page,rescue:kdField.page,boat:kdField.page,buddy:kdField.page,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
+ unitButtons();
+ $('#app').innerHTML=kdNav.sub()+(['learn','fish','species','calendar'].includes(page)?referenceNav():'')+({welcome,compare:()=>rankTabsWrap()+kdCompare.html(),me:kdNav.me,calendar:()=>kdCalendar.html(),locker:()=>kdLocker.html(),about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,field:kdField.page,rescue:kdField.page,boat:kdField.page,buddy:kdField.page,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
  kdNav.mount();kdField.mount();if(page==='welcome')mountIntro();
  if(page==='home'){initOcean();mountShore();visHome();kdWeekend.loadRadar();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
@@ -274,7 +279,7 @@ document.addEventListener('click',e=>{
  if(d.map==='hour')$('#hourlyPane')?.scrollIntoView({behavior:'smooth'});
  if(d.map==='market')openMarket();
  if(d.go){modal.close();if(d.go==='plan'&&page==='home'&&trip.id!==site.id){setTrip(atlasItem(site.id));scrollTo(0,0);return}location.hash=d.go;scrollTo(0,0)}
- if(d.unit){metric=d.unit==='m';save('metric',metric);render()}
+ if(d.unit){metric=d.unit==='m';save('metric',metric);if(page==='live'){unitButtons();refreshCamUnits()}else render()}
  if(d.site)select(d.site);
  if(d.fav){favorites=favorites.includes(d.fav)?favorites.filter(s=>s!==d.fav):[...favorites,d.fav];save('favorites',favorites);
   if((page==='map'||page==='me')&&!modal.open)render();else $$('[data-fav="'+d.fav+'"]').forEach(el=>el.outerHTML=fav(ATLAS.find(s=>s.id===d.fav)||SITES.find(s=>s.id===d.fav)))}

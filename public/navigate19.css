@@ -73,3 +73,15 @@
  .ge-tabs button{min-width:0;flex:1 1 auto;gap:4px;padding-inline:5px;font-size:13px}
 }
 @media(max-width:375px){.ge-tabs button svg{display:none}}
+.n19head h2{margin-right:auto}
+.n20compare{border-radius:10px;background:#dff2f1;color:#00686c;padding:9px 12px;font-size:14px;font-weight:750}
+.n20tabs{margin-top:28px;max-width:1000px}
+.n20tabs+#cmp20{padding-top:2px}
+@media(max-width:540px){
+ .rkTabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .rkTabs button{padding:10px 1px;font-size:12px}
+ .rkTabs button svg{display:none}
+ .n19head h2{font-size:18px}
+ .n19head a{font-size:13px}
+ .n19head .n20compare{padding:8px}
+}
