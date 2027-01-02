@@ -1,0 +1,18 @@
+#dash21bar,#dashboard21 .dash21Actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dash21bar{margin:18px 0 8px;color:var(--ink);font-size:16px}
+#dash21bar~:is(#wxPanel,#stationPanel,#hourlyPane,.lower){margin:0 0 20px}
+#dash21bar~:is(#wxPanel,#stationPanel,#hourlyPane)>.panel{margin:0}
+#dash21edit,#dashboard21 button{min-height:44px;font-size:14px;border-radius:10px}
+#dash21edit,#dashboard21 button:not(.primary){color:var(--teal);font-weight:650}
+#dash21edit{padding:0 8px}
+#dashboard21 p{margin:0 0 12px;font-size:14px;line-height:1.6}
+#dashboard21 ol{list-style:none;margin:0;padding:0}
+#dashboard21 li{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+#dashboard21 li>svg{color:var(--teal);flex:none}
+#dashboard21 li span{color:var(--gray);font-variant-numeric:tabular-nums}
+#dashboard21 li b{flex:1;overflow-wrap:anywhere}
+#dashboard21 li button{flex:0 0 44px;background:var(--light);padding:0;justify-content:center}
+#dashboard21 li button:disabled{opacity:.35;cursor:default}
+#dashboard21 [role=status]{min-height:2em;font-size:13px;margin:8px 0;color:var(--ink)}
+#dashboard21 button:focus-visible,#dash21edit:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media(max-width:410px){#dashboard21 li>svg{display:none}#dash21bar{font-size:14px}#dash21edit,#dashboard21 .dash21Actions button{font-size:13px;padding:0 6px}}

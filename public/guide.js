@@ -114,6 +114,36 @@ function gArrival(a){
  ${row(bi('拥挤提示','Demand'),gText(p.crowd,bi('没有实时车位数据','Live occupancy unavailable')))}</dl>
  <div class="gSmall">${bi('无实时余位','No live space count')} · ${esc(p.checked||(dock?'2026-12-31':''))} ${[...new Set([source,...(p.urls||[])])].filter(x=>typeof x==='string'&&x.startsWith('https://')).map(u=>link(u,new URL(u).hostname.replace('www.',''))).join(' ')}</div></div>`
 }
+// Keep one set of live panels and one dialog. The sheet shortcuts scroll to
+// those panels, so late water-quality and forecast updates stay in sync.
+function guideSheet(a){
+ const dock=a.access==='boat',parking=dock?bi('登船','Boarding'):bi('停车','Parking');
+ const close=bi('关闭','Close'),expand=bi('展开详情','Expand details'),collapse=bi('收起详情','Collapse details');
+ const body=modal.querySelector('.body'),x=modal.querySelector('.close');
+ body.id='gs21body';
+ x.setAttribute('aria-label',close);
+ x.insertAdjacentHTML('beforebegin',`<button id="gs21expand" aria-controls="gs21body" aria-expanded="false" aria-label="${expand}">${icon('chevron-down',20)}</button>`);
+ const toggle=modal.querySelector('#gs21expand');
+ function resize(full){
+  toggle.setAttribute('aria-expanded',String(full));
+  toggle.setAttribute('aria-label',full?collapse:expand);
+ }
+ toggle.onclick=()=>resize(toggle.getAttribute('aria-expanded')!=='true');
+ body.querySelector('.gLocation').insertAdjacentHTML('afterend',`<button class="gs21parking" data-gs21=".gArrival">${icon(dock?'anchor':'navigation',16)}<span><b>${parking}</b> · ${esc(gParkingLine(a))}</span>${icon('chevron-down',16)}</button>`);
+ modal.insertAdjacentHTML('beforeend',`<div class="gs21bar">
+  <button data-gs21="#pSpot">${icon('waves',18)}${bi('海况','Forecast')}</button>
+  <button data-gs21=".gArrival">${icon(dock?'anchor':'navigation',18)}${parking}</button>
+  ${a.access==='view'?`<button data-reports-at="${a.id}">${icon('eye',18)}${bi('实报','Reports')}</button>`:`<button data-trip="${a.id}">${icon('clipboard-check',18)}${bi('加入行程','Add to trip')}</button>`}
+  <button data-do="close">${icon('x',18)}${close}</button>
+ </div>`);
+ for(const b of modal.querySelectorAll('[data-gs21]'))b.onclick=()=>{
+  resize(true);
+  const section=body.querySelector(b.dataset.gs21);
+  section.tabIndex=-1;
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:'start'});
+ };
+}
 function guideDetail(a){
  const s=gPoint(a),p=gAccess(a),live=getLive(a.id);
  const point=s?`${bi('参考点','Reference')} · ${s.lat.toFixed(5)}, ${s.lon.toFixed(5)} · ${dist(distance(s),1)}`:bi('区域参考 · 无核实坐标','Area only · Coordinates unverified');
@@ -130,6 +160,7 @@ function guideDetail(a){
  ${stores.length?`<h3>${bi('附近潜店 · 直线距离','Nearby shops · Straight line')}</h3>${stores.map(t=>`<p>${link(t.url,esc(t.name))} · ${dist(kmBetween(s,t),1)}<br>${esc(t.address)} ${link('tel:'+(t.phone||"").replace(/[^0-9+]/g,''),esc(t.phone))}</p>`).join('')}`:''}
  <div class="gRules">${capDetail(a)}</div><div class="links">${[...new Set([live?.url,...a.urls])].filter(Boolean).map(u=>link(u,esc(new URL(u).hostname.replace('www.','')))).join('')}</div>
  <div class="gActions"><button ${s?`data-shop-near="${a.id}"`:'data-go="gear"'}>${bi('潜店和装备','Shops & gear')}</button>${link(guideBase+'/issues/new?title='+encodeURIComponent(a.name+' · '),bi('补充信息','Contribute'))}</div></div>`);
+ guideSheet(a);
  guideForecast(a);gMap?.remove();const center=s?[s.lat,s.lon,14]:guideAreas[a.reg]||guideAreas.unknown;
  gMap=reportMap('gLocator',center.slice(0,2),center[2]);
  if(s)L.circleMarker(center.slice(0,2),{radius:9,weight:3,color:'#fff',fillColor:'#00776d',fillOpacity:1}).addTo(gMap).bindTooltip(esc(a.name)).openTooltip();

@@ -6,6 +6,14 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 以南加州海岸为中心的双语工具，可查风浪、潮汐、表层洋流、出入口、停车、潜店和采捕限制。目录也收录部分加州中部与墨西哥水域。欢迎一起补充实地资料与程序。
 
+## V21 · [OC water notices / 橙县水质公告](https://kelpdive-socal.jackchen38652.chatgpt.site/#home)
+
+- **Today → Water** overlays [OC Beachinfo](https://ocbeachinfo.com/) notices at 13 Orange County locations. Tap a cluster or the legend for the source, station and Pacific check time. Nearby stations are labeled. Notices are independent of the flow timeline. After 10 minutes without a fresh check, the map shows unknown. A missing notice does not establish safe conditions.
+- **今日 → 水质** 覆盖橙县 13 个地点。点标记或图例可看公告来源、站点与核对时间。邻站单独标明，洋流时间轴不会改变公告。超过 10 分钟未成功核对时显示未知。没有匹配公告也不能据此判断安全。
+- **Mobile site details / 手机潜点详情** — Tap the selected marker to expand details and jump to conditions, parking or trip planning. 点选中潜点的图钉，可展开详情、查看海况和停车信息，或加入行程。
+- **[Me / 我的](https://kelpdive-socal.jackchen38652.chatgpt.site/#me)** — Reorder four Today panels in this browser or find home-screen setup instructions. The map and alerts stay above the movable panels. The web app opens Today and still needs a connection for live data. 可在当前浏览器调整四个板块顺序，地图与提醒固定在前。主屏幕入口直达「今日」，实时数据仍需联网。
+- With Playwright and Chrome, run `node tests/check-21.cjs <site-url>` and `node tests/check-sheet21.cjs <site-url>` for the new flows. Continue to run `check-coast.cjs` and `check-live.cjs` for both flow maps and six camera feeds.
+
 ## V20 · [Compare shore sites / 岸潜点对比](https://kelpdive-socal.jackchen38652.chatgpt.site/#compare)
 
 - **Compare two or three shore sites** at one Pacific hour over the next seven calendar days. Saved sites appear first. Compare wind, wave height, surface currents, experimental visibility, recent reports, access and parking, then carry the selected site and time into Planner. 对比同一时刻的风浪、表层流速与能见度预期。当前通告和近 24 小时实报另列。仅有区域预报的地点会单独标注，缺测不等于海况良好。

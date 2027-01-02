@@ -24,7 +24,7 @@ function currentHome(){
  <div id="reading" aria-live="polite">正在获取表层流…</div>
  <div class="stationButtons"><button data-do="details">${icon('info',15)}潜点详情</button><button data-go="fish">${icon('shield-check',16)}${rule(site)}</button></div></section>
  <aside class="maptools glass"><button aria-label="定位到我的位置" title="定位并选择最近潜点" data-locate>${icon('locate-fixed')}</button><button title="放大" data-map="in">${icon('plus')}</button><button title="缩小" data-map="out">${icon('minus')}</button><button title="回到所选潜点" data-map="reset">${icon('crosshair')}</button><button title="全屏地图" data-map="expand">${icon('maximize')}</button></aside>
- <div class="mapbar glass"><button data-layer="flow" aria-pressed="true">${icon('waves',17)}洋流</button><button data-layer="sites" aria-pressed="true">${icon('map-pin',16)}潜点</button><button data-layer="store" aria-pressed="false">${icon('store',16)}潜店</button><button data-layer="wx" aria-pressed="false">${icon('wind',16)}实测</button><button data-layer="surf" aria-pressed="false">${icon('waves-ladder',16)}浪点</button><button data-layer="posts" aria-pressed="true">${icon("messages-square",16)}实报</button></div>
+ <div class="mapbar glass"><button data-layer="flow" aria-pressed="true">${icon('waves',17)}洋流</button>${window.kdWater21?`<button data-layer="water" aria-pressed="false" translate="no">${icon('droplet',16)}${bi('水质','Water')}</button>`:''}<button data-layer="sites" aria-pressed="true">${icon('map-pin',16)}潜点</button><button data-layer="store" aria-pressed="false">${icon('store',16)}潜店</button><button data-layer="wx" aria-pressed="false">${icon('wind',16)}实测</button><button data-layer="surf" aria-pressed="false">${icon('waves-ladder',16)}浪点</button><button data-layer="posts" aria-pressed="true">${icon("messages-square",16)}实报</button></div>
  <div id="radarTime" class="glass"></div></div></section>
  <div class="wrap under"><section id="viHome" class="panel"></section><div id="spotNews"></div><div id="coastActions">${coastActions()}</div><div class="siteWeather"><h2>${site.name}<span>天气与海况</span></h2><div class="quick"><button data-do="surf" id="riskTop">海滩预报</button><button data-map="hour">${icon('table-2',16)}逐小时</button><button data-trip="${site.id}" class="primary">加入行程 ${icon('arrow-right',16)}</button></div></div></div>`
 }
@@ -78,10 +78,11 @@ function initOcean(){
  const canvas=L.DomUtil.create('canvas','flowCanvas',el);
  const markers=L.layerGroup().addTo(ocean),radMark=L.layerGroup().addTo(ocean);
  let stopped=false,running=true,timer=null,frameNo=-1,r=null,sample=null,raf,last=0,animating=!matchMedia('(prefers-reduced-motion: reduce)').matches;
- const layers={posts:true,flow:true,sites:true,store:false,wx:false,surf:false};
+ const layers={posts:true,flow:true,sites:true,store:false,wx:false,surf:false,water:false};
  const base=()=>{let z=el.clientWidth>900?10.5:el.clientWidth>620?10.25:9.75;
  const p=ocean.project([site.lat,site.lon],z);ocean.setView(ocean.unproject(p.subtract([el.clientWidth*(el.clientWidth>700?.115:.03),-el.clientHeight*(el.clientWidth>700?.145:.155)]),z),z,{animate:false})};
  base();
+ window.kdWater21?.mount(ocean,stage);
  const pt=(p)=>ocean.latLngToContainerPoint([p.lat,p.lon]);
  function mark(group,lat,lon,css,html,cb,z=0,title=''){
  const m=L.marker([lat,lon],{icon:L.divIcon({className:'geoMark '+css,html,iconSize:[0,0]}),zIndexOffset:z,keyboard:!!cb,interactive:!!cb,title}).addTo(group);if(cb)m.on('click',cb);return m
@@ -89,7 +90,7 @@ function initOcean(){
  function drawSites(){if(stopped)return;
   markers.clearLayers();const origin=locationOrigin(),sp=pt(site),op=pt(origin),reserved=[sp,op];let pins=[];
   const near=(a,b,dx=90,dy=28)=>Math.abs(a.x-b.x)<dx&&Math.abs(a.y-b.y)<dy;
-  if(layers.sites){
+  if(layers.sites&&!layers.water){
    mark(markers,site.lat,site.lon,'selectedSite',`<button class="pinSite" aria-label="${site.name}">${icon('map-pin',19)}</button><span>${site.name}${visPin(site)}</span>`,()=>action('details'),910,site.name);
    pins.push(sp);
    for(const s of SITES)if(s!==site){
@@ -97,7 +98,7 @@ function initOcean(){
     mark(markers,s.lat,s.lon,'spotPin',`<button aria-label="${s.name}"></button>`,()=>select(s.id),440,s.name);pins.push(p)
    }
   }
-  if(layers.posts)markReports((...a)=>mark(markers,...a),ocean);
+  if(layers.posts&&!layers.water)markReports((...a)=>mark(markers,...a),ocean);
   if(layers.wx)stationPins((...args)=>mark(markers,...args),ocean);
   if(layers.surf)for(const s of BREAKS)mark(markers,s.lat,s.lon,'breakPin',`<button aria-label="冲浪 ${s.name}">${icon('waves-ladder',15)}</button>`,()=>pickBreak(s.id),991,s.name);
   if(layers.store)for(const s of SHOPS){
@@ -146,7 +147,18 @@ function initOcean(){
  function control(e){
   let b=e.target.closest('button');if(!b)return;
   let d=b.dataset,k=d.map;
-  if(d.layer){const l=d.layer;layers[l]=!layers[l];b.setAttribute('aria-pressed',String(layers[l]));drawSites();if(r)setFrame()}
+  if(d.layer){
+   const l=d.layer,wasWater=layers.water;
+   // Water pins replace site/report pins. Restore the previous selection on exit.
+   if(wasWater&&['sites','posts'].includes(l)){layers.water=false;layers[l]=true}
+   else layers[l]=!layers[l];
+   if(wasWater!==layers.water)window.kdWater21?.toggle(layers.water);
+   for(const btn of stage.querySelectorAll('[data-layer]')){
+    const id=btn.dataset.layer;
+    btn.setAttribute('aria-pressed',String(layers[id]&&!(layers.water&&['sites','posts'].includes(id))))
+   }
+   drawSites();if(r)setFrame()
+  }
   if(d.frame){if(timer)toggleTimer();frameNo=+d.frame;setFrame()}
   if(k==='time'&&r)toggleTimer();if(k==='animate'){animating=!animating;drawTime()}
   if(k==='nearest'){sample=null;readPoint();base()}
@@ -170,7 +182,7 @@ function initOcean(){
  raf=requestAnimationFrame(tick);fetchMap(false);
  const wake=()=>{if(!document.hidden&&(!r||!isFresh(r.frames.at(-1)?.time,4)||Date.now()-lastRadarCheck>=600000))fetchMap(true)};
  const id=setInterval(wake,60000);document.addEventListener('visibilitychange',wake);
- field={drawSites,remove(){stopped=true;clearInterval(timer);clearInterval(id);document.removeEventListener('visibilitychange',wake);document.removeEventListener('keydown',escMap);cancelAnimationFrame(raf);ocean.remove()}}
+ field={drawSites,remove(){stopped=true;window.kdWater21?.leave();clearInterval(timer);clearInterval(id);document.removeEventListener('visibilitychange',wake);document.removeEventListener('keydown',escMap);cancelAnimationFrame(raf);ocean.remove()}}
 }
 
 function flowPainter(el,ocean,overlay,canvas){

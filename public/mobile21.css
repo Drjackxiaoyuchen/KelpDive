@@ -1,0 +1,33 @@
+.m21prefs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.m21prefs button{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;min-height:44px;font-size:14px;border-radius:12px;background:#e0f4f4;color:#065d65;font-weight:700}
+.m21prefs button:hover{background:#ccedee}
+.m21help img{border-radius:13px}
+.m21help h3{margin:12px 0 4px}
+.m21help p{font-size:15px;line-height:1.55}
+.m21help a{overflow-wrap:anywhere;font-size:14px;text-decoration:underline}
+@media(max-width:550px){
+ .m21prefs button{flex:1;padding:7px 5px;font-size:13px}
+ .m21prefs svg{flex-shrink:0}
+}
+
+/* Keep both map layers and the flow animation control reachable at narrow widths. */
+@media(min-width:701px) and (max-width:1090px){
+ #oceanStage .mapbar button[data-layer]{padding:8px 7px;font-size:12px;gap:4px}
+}
+@media(min-width:701px) and (max-width:920px){
+ #oceanStage .mapbar button[data-layer] svg{display:none}
+ #oceanStage .mapbar button[data-layer]{padding:9px 6px}
+}
+@media(max-width:700px){
+ #oceanStage .mapbar{flex-wrap:nowrap;gap:0}
+ #oceanStage .mapbar button[data-layer]{flex:1 0 auto;padding:7px 2px}
+ #oceanStage .w21key{left:132px;right:48px;min-height:41px;bottom:148px;white-space:nowrap;justify-content:center}
+ #oceanStage .w21key>span{display:none}
+}
+@media(max-width:465px){
+ #oceanStage .mapbar button[data-layer] svg{display:none}
+}
+@media(max-width:355px){
+ #oceanStage .mapbar button[data-layer]{padding:8px 1px;font-size:10.5px}
+ #oceanStage .w21key{font-size:12px}
+}

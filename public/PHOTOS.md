@@ -325,3 +325,9 @@ Images sourced from Wikimedia Commons include a link to the file page and, where
 - The [San Clemente municipal camera](https://www.sanclemente.gov/322/Beach-Camera-Live-Weather-Links) uses YouTube’s player. Five more webcams use the original Ozolio and IPCamLive players ([Surf & Sand](https://www.surfandsandresort.com/live-laguna-beach-cam), [Blackie’s](https://blackiesbar.com/pages/surf-cams), [Scripps Inn](https://www.scrippsinn.com/live-webcam), [Pacific Park](https://pacpark.com/santa-monica-pier-live-cams/pier/)). Five cameras, site videos and trip galleries open on the original sites. KelpDive does not record, copy or proxy those streams.
 - Community photos remain with their rights holders. Publication on the site grants no general reuse permission. Report problems privately via the contact on [About](https://kelpdive-socal.jackchen38652.chatgpt.site/#about).
 - 社区照片由上传人提供，权利归相应权利人。需要更正署名或移除内容时，请通过关于页的小红书私信提供页面链接、作品信息和权属说明。
+
+## Home screen · 主屏幕
+
+KelpDive project artwork, exported from the existing vector wave mark on a navy background. 本项目原有波浪标志的深蓝底导出版本。
+
+[Apple 180](assets/kelp-180.png) · [Web 192](assets/kelp-192.png) · [Web 512](assets/kelp-512.png)

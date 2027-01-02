@@ -251,7 +251,7 @@ function action(key){
  case 'surf':{
   let sf=clean(data)?.surf;
   show('海滩预报 · '+county[site.county],`<p>以下为 NWS 区域预报原文摘录，英尺为原始单位。预警可能随时变化，出发前请核对最新公告。</p>${sf?`<h4>${date(sf.time)} ${clock(sf.time)} PT 发布</h4><p>碎浪 · ${esc(sf.height)}<br>离岸流风险 · ${esc(sf.risk)}<br>雷暴可能性 · ${esc(sf.storm||'待确认')}</p>${(sf.notes||[]).map(v=>'<p>'+esc(v)+'</p>').join('')}`:'<p>当前区域数据不可用。请直接查官方预报。</p>'}${link(report(),'NWS 最新分区预报')}<p>${link(water[site.county],'本县水质与海滩关闭')}</p>`);break}
- case 'details':show(site.name,`${badge(site)}<p>${site.city} · ${site.terrain}</p><h4>到达与停车</h4><p>${site.access}</p><h4>现场留意</h4><p>${site.caution}</p><p>${restriction(site)}</p><div class="links">${link(route(site),'驾车导航')}${link(site.url,'海滩管理方')}${link(mpa(site),'核实保护区')}</div>`);break;
+ case 'details':if(matchMedia('(max-width:700px)').matches&&atlasItem(site.id)){guideDetail(atlasItem(site.id));break}show(site.name,`${badge(site)}<p>${site.city} · ${site.terrain}</p><h4>到达与停车</h4><p>${site.access}</p><h4>现场留意</h4><p>${site.caution}</p><p>${restriction(site)}</p><div class="links">${link(route(site),'驾车导航')}${link(site.url,'海滩管理方')}${link(mpa(site),'核实保护区')}</div>`);break;
  case 'license':show('渔证与报告卡',`<p>年满 16 岁的休闲潜水捕捞者通常须有有效渔证。Point Arguello 以南海域还要核对 Ocean Enhancement Validation，一日或两日渔证可豁免该签注。</p><p>捕刺龙虾人人都需要当季报告卡，包括未满 16 岁者。2026–27 季最迟应在 2027 年 4 月 30 日报告，零渔获或未出行也要报。</p><p>日捕与持有限额不可相加。还有合计限额和地方限制。核查时间为 2027-01-01。</p>${link(CDFW+'Licensing/Fishing','CDFW 证件')}&nbsp; ${link(CDFW+'Conservation/Marine/Invertebrates/Lobster','龙虾专页')}`);break;
  }
 }
@@ -268,7 +268,7 @@ function render(){
  unitButtons();
  $('#app').innerHTML=kdNav.sub()+(['learn','fish','species','calendar'].includes(page)?referenceNav():'')+({welcome,compare:()=>rankTabsWrap()+kdCompare.html(),me:kdNav.me,calendar:()=>kdCalendar.html(),locker:()=>kdLocker.html(),about:aboutPage,home,surf:surfPage,community:bulletinPage,live:camHTML,map:catalogPage,species:speciesIndex,fish:fishPage,learn:learnPage,rank:rankPage,plan:tripPage,field:kdField.page,rescue:kdField.page,boat:kdField.page,buddy:kdField.page,gas:gasPage,gear:gearPage,journal:journalPage})[page]();
  kdNav.mount();kdField.mount();if(page==='welcome')mountIntro();
- if(page==='home'){initOcean();mountShore();visHome();kdWeekend.loadRadar();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
+ if(page==='home'){window.kdDashboard21?.mount();initOcean();mountShore();visHome();kdWeekend.loadRadar();update();loadBulletin();fetchStations()}if(page==='surf'){mountSurf();mountShore()}if(page==='community')mountBulletin();if(page==='live')mountCams();if(page==='gear')initGear();if(page==='map')mountShore();guideMount();if(page==='plan')makeBrief();if(page==='rank')startRanking();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
