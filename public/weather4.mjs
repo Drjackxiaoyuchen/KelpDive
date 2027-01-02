@@ -373,7 +373,7 @@ export async function planning(site,prior={}) {
  function forecast(raw,fields,required) {
   const rows=hours(raw,fields), offset=km(site,raw.latitude,raw.longitude);
   if(!(offset<=55)||!rows.some(r=>number(r[required])!=null&&Date.parse(r.time)>now))return null;
-  return {km:round1(offset),hourly:rows};
+  return {km:round1(offset),grid:[raw.latitude,raw.longitude],hourly:rows};
  }
  const [weather,marine,tide,buoyObs,alerts,compare]=await Promise.all([
   get('weather',airUrl,600,r=>forecast(r,{...AIR,isDay:'is_day'},'wind')),

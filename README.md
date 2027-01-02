@@ -6,6 +6,15 @@ KelpDive helps divers, surfers and anglers around Southern California compare co
 
 以南加州海岸为中心的双语工具，可查风浪、潮汐、表层洋流、出入口、停车、潜店和采捕限制。目录也收录部分加州中部与墨西哥水域。欢迎一起补充实地资料与程序。
 
+## V22 · [Laguna Beach & Orange County / 拉古纳海滩与橙县](https://kelpdive-socal.jackchen38652.chatgpt.site/#home)
+
+- **Surface currents / 表层洋流** — Today and [Surf](https://kelpdive-socal.jackchen38652.chatgpt.site/#surf) can start drawing before the terrain finishes loading. A failed relief download retries up to twice. A transient feed error gets one retry. The water overlay no longer resets the animation. Both views prefer the newest frame within four hours containing a sample within 18 km of the site, then look within 40 km. These distances are display criteria. Check the source, time and grid distance. Blank areas have no mapped reading. Surface vectors cannot resolve surf-zone rips.
+- 首页与冲浪页使用独立的海陆边界。洋流可在地形图加载前显示，水质开关不会重置动画。优先显示近四小时内距所选地点 18 公里以内有数据的最近一帧，其次查找 40 公里内的区域数据。距离是显示筛选条件。请查看来源、时刻与网格距离。空白区域不能当作静水，表层洋流不能用来判断近岸离岸流。
+- **[Compare / 岸潜点对比](https://kelpdive-socal.jackchen38652.chatgpt.site/#compare)** — Wind speed and wave height show changes since the previous distinct download on this browser. Both downloads must match the same site, grid and target hour. Up to 96 comparisons are kept locally, with a 48-hour lookback. The first download establishes the baseline. A change does not measure forecast accuracy.
+- 风速和浪高与本浏览器 48 小时内上一次获取的同地点、同网格、同一到达时刻的预报对比。首次获取只记基准。同一份缓存不会当成新预报。变化值不代表预报误差。
+- **[Appearance / 外观](https://kelpdive-socal.jackchen38652.chatgpt.site/#me)** — Choose Light, Dark or System. Outdoor mode temporarily takes priority. 支持浅色、深色和跟随系统，开启户外模式时以户外模式为准。
+- Run `npm test` and use Chrome with Playwright to run `node tests/check-flow22.cjs <site-url>` and `node tests/check-theme22.cjs <site-url>`. The fault checks inject synthetic responses in isolated browsers. Also run `check-21.cjs`, `check-coast.cjs` and `check-live.cjs` with unmodified network responses.
+
 ## V21 · [OC water notices / 橙县水质公告](https://kelpdive-socal.jackchen38652.chatgpt.site/#home)
 
 - **Today → Water** overlays [OC Beachinfo](https://ocbeachinfo.com/) notices at 13 Orange County locations. Tap a cluster or the legend for the source, station and Pacific check time. Nearby stations are labeled. Notices are independent of the flow timeline. After 10 minutes without a fresh check, the map shows unknown. A missing notice does not establish safe conditions.

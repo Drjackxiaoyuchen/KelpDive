@@ -51,6 +51,7 @@ const kdNav=(()=>{
   return `<div class="wrap inside n19" translate="no">
    <div class="n19head"><h1>${bi('我的海岸','My coast')}</h1>${kdWatch.button(site)}</div>
    ${kdOutdoor.html()}
+   ${window.kdTheme22?.html()||''}
    ${window.kdMobile21?.html()||''}
    <div class="n19tiles">
     ${tile('journal','notebook-pen',bi('潜水日志','Dive log'),bi('本机记录 '+count+' 潜',count+' dives on this device'))}
@@ -66,7 +67,7 @@ const kdNav=(()=>{
    </div>`
  }
  function mount(){
-  if(page==='me'){kdOutdoor.mount();window.kdMobile21?.mount()}
+  if(page==='me'){kdOutdoor.mount();window.kdTheme22?.mount();window.kdMobile21?.mount()}
   if(page==='compare')kdCompare.mount();
   if(page==='calendar')kdCalendar.mount();
   if(page==='locker')kdLocker.mount();

@@ -40,11 +40,12 @@ window.kdCompare=(()=>{
   const [level,text,,url,checked]=gVerdict(a,cache);
   const warning=level==='stop'?`<b class="cp20warn">${esc(text)}</b>${url?`<small>${link(url,bi('公告','Notice'))} ${esc(gAge(checked))}</small>`:''}`:'';
   const current=q?`<span>${esc(coastLens.waterText(q))}</span>${q.checkedAt?`<small>OC · ${stamp(q.checkedAt)}</small>`:''}`:'';
+  const trend=key=>window.kdTrend22?.render(sample,d,row,key)||'';
   const reading=(v,key)=>num(v)&&v>=0?pVal(v,key):'—';
   return [
    (warning+current)||bi('请核实','Verify locally'),
-   `<strong>${reading(sea?.wave,'wave')}</strong>${sea?`<small>${source('marine')}</small>`:''}`,
-   `<strong>${reading(wind?.wind,'wind')}</strong><small>${bi('阵风','Gust')} ${reading(wind?.gust,'wind')}</small>${wind?`<small>${source('weather')}</small>`:''}`,
+   `<strong>${reading(sea?.wave,'wave')}</strong>${sea?`<small>${source('marine')}</small>${trend('wave')}`:''}`,
+   `<strong>${reading(wind?.wind,'wind')}</strong><small>${bi('阵风','Gust')} ${reading(wind?.gust,'wind')}</small>${wind?`<small>${source('weather')}</small>${trend('wind')}`:''}`,
    sea&&num(sea.flow)&&sea.flow>=0?pSpeed(sea.flow)+`<small>${source('marine')}</small>`:'—',
    `<b>${visLabel(f)}</b>${f?`<small>${f.limited?bi('低把握','Low confidence'):bi('实验预报','Experimental')}</small>${kf.visibility(f)}`:''}`,
    obs?`<b>${pVal(obs.visibility,'height')}</b><small>${obs.guest?bi('游客 · ','Guest · '):''}${esc(shoreDate(obs.observed))}</small>`:cache.posts?bi('暂无实报','No report'):bi('暂不可用','Unavailable')
@@ -92,7 +93,8 @@ window.kdCompare=(()=>{
    }));
    if(!active())return;
    if(!valid())return update();
-   status.textContent=when+' · '+at+' PT · '+bi('风浪小字为获取时间与网格偏移。区域预报仅供参考，— 表示缺测或过期。','Forecast notes show retrieval time and grid offset. Area data are regional only. Dashes indicate gaps or stale data.');
+   status.textContent=when+' · '+at+' PT · '+bi('风浪标注获取时间和网格距离。区域预报仅供参考，— 表示缺测或过期。','Wind and waves show retrieval time and grid distance. Area data are regional. Dashes mark missing or stale data.')+
+    (window.kdTrend22?bi(' 变化值对比本机 48 小时内上次获取的同地点、同网格、同一时段预报。',' Changes compare the previous forecast downloaded here within 48 h for the same site, grid and arrival hour.'):'');
    draw(places,packs,'ready');
    timer=setTimeout(()=>{if(active())update()},300000)
   }

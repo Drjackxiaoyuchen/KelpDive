@@ -1,0 +1,114 @@
+.theme22,.theme22 label{display:flex;align-items:center;gap:12px}
+.theme22{justify-content:space-between;padding:10px 16px;background:white;border:1px solid var(--line);border-radius:15px}
+.theme22 label{font-weight:750;line-height:1.3}
+.theme22 svg{color:#346b86}
+.theme22 small{display:block;font-size:12px;margin-top:3px}
+.theme22 select{background:var(--bg);color:var(--ink);border:1px solid #b0c4ce;border-radius:10px;font:inherit;font-size:16px;padding:7px;min-height:44px}
+.theme22 select:disabled{opacity:.7}
+@media(max-width:360px){.theme22{padding:10px}.theme22 label{gap:7px}}
+
+/* Scope to the application. Keep photos, films, player frames and geographic layers in source colors. */
+@media screen{
+ .kdDark body:not(.kdLanding){
+  color-scheme:dark;
+  --bg:#061723;--ink:#edf7fc;--gray:#b0c7d5;--line:#2b4759;
+  --teal:#76ecda;--light:#16434b;--panel:#102837;--control:#183949;
+  --amber:#ffd291;--coral:#ffb5a1;--shadow:0 4px 18px #0002
+ }
+ .kdDark body:not(.kdLanding) :is(header,.bar nav,.n19sub,.panel,dialog,dialog>.panelHead,.gFilters,.gCard,.briefSheet,.gAbout,.rednoteCard,
+ #outdoor20,.theme22,.n19tile,.n19spot,.n19prefs,.cp20box,.arPanel,.slPanel,.slVal,.cal19band,#cal19reports,.cal19card,
+ .links3>button,.stationGrid button,.post3,.empty3,.feedChoices,.rBox,#rForm,.rDetails,#rAccount:not(:empty),.vaFc,.kdc-spot,.kdc-list,
+ .rkForm,.rkPanel,.rkCard,.rkInfo,.kdsp-item,.kdsp-search,.gBox,.f18box,.f18bar,.gs21bar,.pMetrics>div,.wxScroll th,.wxScroll thead td,
+ .kdhr-labels,.la4,.la4-protected article,.ge-search label,.bt18 .bt18-legs>div,.bt18 .bt18-model){
+  color:var(--ink);background:var(--panel);border-color:var(--line)
+ }
+ .kdDark body :is(.panel,.wrap,#modal) :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden]),textarea,select,option){
+  background-color:var(--bg);color:var(--ink);border-color:#486477
+ }
+ .kdDark body :is(input,textarea)::placeholder{color:#99b5c4}
+ .kdDark body :is(.units,.seg,.wkFocus,.viSlots button,.viPair,.cp20label,.kTabs a,.links3,.cGroup,.gToday,.kdhr-dates,.slCounty,
+ .arClock,.gSpecs span:not(.capTag),.gSurf,.vaBadges span,.rReadings span,.gStats>div,.kfList,.pNow,.pLoading,.pWeek button,.pScroll button,.bt18-trip>div,
+ .rkTabs,.rkDays button,.rkSports,.rkMetrics,.ge-tabs,.ge-more,.cal19meta span,#kwEmpty,.kwEmpty,.gBox:has(input[readonly])){
+  background:var(--control);color:var(--ink);border-color:var(--line)
+ }
+ .kdDark body :is(#cmp20status,.cp20cell,.n19actions,.n19sub,.gs21bar,.gFoot,.kdc-row,.kdc-foot,.w21row,.arPanel,.viPair>div,.kdhr-cell,.la4-list>div,.rDetails,hr){border-color:var(--line)}
+ .kdDark .kdc{--cam-edge:var(--line);--cam-tint:var(--teal)}
+ .kdDark .wk{background:linear-gradient(115deg,#102f39,#0c2131);border-color:var(--line)}
+ .kdDark :is(.wk,.wkTools,.wkSwap,.wkWind){--wk-ink:var(--ink);--wk-sea:var(--teal)}
+ .kdDark body :is(.wk button,.wkTools button,.wkSwap button,.breaks3 button,.quick button,#coastActions button,#feedNav button,.place,.cSoft,.gFilters button,
+ .m21prefs button,.n20compare,.kwButton,.kwTypes button,.slProfile button,.capBar button,.bt18 button,.arDirections a,.arClock button,.rkLocate,.rkLink,.rkAlt,.jl-secondary,
+ .rCommands button,.rShelfTabs button,.kdsp-filters button,.kdsp-end button,#gs21expand,.gs21parking,.gs21bar button,#dashboard21 [data-shift],#locker19 .lk-tabs button,
+ #cmp20toggle,.ge-filter button,.ge-region button,.cal19months button,.f18bar button,.kdc-teaser,.kdc-row:hover,.kdc-row.kdc-selected,.w21row.w21picked,.w21row:hover){
+  color:var(--teal);background:var(--light);border-color:#2b555d
+ }
+ .kdDark body :is(.wkWeek button,.kdhr-dates button,.rkTabs button,.cGroup button,.tabs button,.kdhr-tabs button,.ge-tabs button,.rkSports button,.kdc-filter button){color:var(--gray)}
+ .kdDark body :is(.units .on,.seg .on,.n19sub a.active,.n19sub a:hover,.kTabs a.active,.cGroup button[aria-pressed=true],
+ .kdhr-dates [aria-pressed=true],.kdhr-tabs [aria-pressed=true],.rkTabs [aria-pressed=true],.ge-tabs [aria-pressed=true],.kdhr-scroll [aria-pressed=true]){
+  background:#225464;color:var(--teal)
+ }
+ .kdDark body :is(.primary,#dashboard21 .primary,.gs21bar button:is([data-trip],[data-reports-at]),.wkActs button:first-child,
+ .viSlots button[aria-pressed=true],.pWeek button[aria-pressed=true],.pScroll button[aria-pressed=true],
+ .breaks3 button[aria-pressed=true],.kdc-filter button[aria-pressed=true],.slProfile button[aria-pressed=true],
+ #locker19 .lk-tabs button[aria-pressed=true],.kwTypes [aria-pressed=true],.kdsp-filters button[aria-pressed=true]){
+  color:white;background:#076e72;border-color:#64cdc1;box-shadow:none
+ }
+ .kdDark body :is(.primary:hover,.primary:focus-visible){background:#00585c}
+ .kdDark body :is(.n19place,.wkWeek b,.arPanel>summary,.slPanel summary,.slTitle,.slTerrain b,.slChart b,.slChart strong,.cp20cell strong,.kdc-label b,.kdc-context b,
+ .brief3 b,.gLine,.gBar b,.pMetrics b,.kdhr-primary>div,.kdhr-cell>div,.va h3,.vaCount strong,.rKey b,.kdsp-copy strong,.capResult b,.la4-list b,#w21list .w21row){color:var(--ink)}
+ .kdDark body:not(.kdLanding) :is(p,footer,.bar nav a,.n19sub a,.units button:not(.on),.seg button:not(.on),.n19 small,.cp20controls label,#cmp20status,.cp20cell small,.kdc-label small,
+ .kdc-sort,.kdc-foot,.kdc-distance,.gSmall,.gLocation,.gFigure figcaption,.stat span,.stat small,.dataRow span,.empty,.close,.w21row small,
+ .siteWeather h2 span,.wkWhere span,.wkSub,.wkNote,.wkMeta,.wkWind,.wkMetrics small,.wkWeek button:not([aria-pressed=true]),
+ .arBody small,.arClock label,.viWait,.viDetail,.viPair small,.slProfile,.slProfile small,.slBody,.slRefs,.slCounty,#homeLens,#surfLens,.formgrid label,
+ .rkInputs label,.rkTop small,.rkWhy,.rkDays em,.kdhr-cell>span,.kdhr-box small,.kfList small,.stationGrid small,.links3 small,.stations3 small,.pAxis,.checks h4,
+ .postMeta,.postEnd,.src3,.post3 small,.rHead small,.rKey,.rHint,.va small,.vaCount span,.kdsp-summary,.kdsp-foot,.kdsp-copy span,.ge-block small,.kdsp-copy small,
+ .f18box label,.f18box small,.f18copy,.f18actions span,#locker19 small,#locker19 dt,.bt18 label,.bt18 dt,.la4 small,.la4 dt,#kdCal19 small,.cal19label span){
+  color:var(--gray)
+ }
+ .kdDark body:not(.kdLanding) :is(.bar nav a.active,.n19sub a.active,.logo span,.theme22 svg,.n19tile svg,.n19actions>*,.n19fav,.gLocation svg,.pSources a,.pMore a,.pSources button,
+ .wkWind a,.wkWeek i.compare,.slWater,.slPanel summary>svg,.viDetail a,.slProfile a,.text:hover,.rkLine button,.rkFoot button,.rkPage summary,.gCard h2 button:hover,
+ .kdc-external a,.kdc-recovery a,.kdc-recovery button,.kdc-selected .kdc-label b,.arDirections a,.pScope a,.f18 a:not(.primary),.rLogin,.va summary,.vaAdd,.la4-body a,
+ #kdCal19 a,#kdCal19 summary,#locker19 summary,.ge-source a,.ge-see,.ge-more summary,.kdhr-slider-wrap button,#rAccount button,#rAccount a,.kwRow button,.kwRow a){color:var(--teal)}
+ .kdDark .n19fav[aria-pressed=true] svg{color:var(--teal);fill:var(--teal)}
+ .kdDark .n19tile svg:first-child{background:var(--light)}
+
+ .kdDark body kd-age{--ink-age:#9bd2ff;--muted-age:var(--gray);--older-age:var(--amber)}
+ .kdDark body kd-age[data-kind=obs]{--ink-age:var(--teal)}
+ .kdDark body kd-age[data-kind=report]{--ink-age:#d7bdff}
+ .kdDark body :is(.warn3,.gReview,.gWarn,.risk,.pAdvice,.kdc-recovery,.la4-local,.f18warn,.callout){
+  background:#443421;color:var(--amber);border-color:#775530
+ }
+ .kdDark body :is(.warn3.bad3,.risk.high,.blocker,.gCritical,.pAdvice.stop,.la4-stop,.links3 .alert3){background:#482a2b;color:var(--coral)}
+ .kdDark body :is(.pAdvice.compare,.pAlternative,.pActual,.highs,.velocity,.arDirections a,.gRadio [aria-pressed=true],.kdhr-scroll button:hover){background:var(--light);color:var(--teal)}
+ .kdDark body:not(.kdLanding) :is(.n19sub a[href="#rescue"],.f18bar [data-go=rescue],.gStatus.stop,.wkWeek i.stop,.wkName .stop,.cp20cell .cp20warn,.slWater.sl-closure,.slPanel summary .sl-closure,.rkDays .stop,.gRed,.n19 small.n19due,#locker19 .lk-danger,#rError){color:var(--coral)}
+ .kdDark body:not(.kdLanding) :is(.slPanel summary,.slWater):is(.sl-uncertain,.sl-warning,.sl-advisory,.sl-rain),
+ .kdDark body:not(.kdLanding) :is(.gStatus,.wkWeek i.wait,.wkName .wait,.rkDays .wait,.slCaution,.slPanel summary .sl-rain,.slPanel summary .sl-warning,.slPanel summary .sl-advisory,.slPanel summary .sl-uncertain,#outdoor20 svg){color:var(--amber)}
+ .kdDark body :is(.heart:hover,.close:hover,#modal:has(#gs21expand) .panelHead .close){background:var(--control);color:var(--ink)}
+ .kdDark body :is(.wkName .stop,.wkName .wait,.wkName .compare,.wkName span){background:var(--control)}
+ .kdDark .ge{--ge:var(--teal);--ge-ink:var(--ink);--ge-text:var(--gray);--ge-line:var(--line)}
+ .kdDark .ge :is(.ge-dot,.ge-num){background:#007a78}
+ .kdDark body :is(.gDetail a,.gAddress a,.gFigure figcaption a,.gSmall a,.gToday a,.gResults button,.gFoot button,.gActions button:not(.primary),
+ .rKey strong,.rBar button[aria-pressed=true],#rAuth a,.viDetail summary,.pNow a,.pConfig summary,.pMore summary,.pMore a,.pScope a,.pActual a,.rkShort button,.la4>summary,.ge-ref button,.ge-tabs button,.cal19head label,.f18bar button svg){
+  color:var(--teal)
+ }
+ .kdDark body :is(.gActions a,.gActions button,.pMetrics,.wxScroll td,.wxScroll th){border-color:var(--line)}
+ .kdDark body :is(.gActions .primary,.breaks3 .on,#feedNav [aria-pressed=true],.wxScroll thead td.sel3){background:#076e72;color:white}
+ .kdDark body :is(.camWx3,.kdhr-primary>div,.ge-region button span,.ge-region button[aria-pressed=true] span){background:var(--control);color:var(--ink)}
+ .kdDark body :is(.gArrival dt,.gViz,.wxPick span,.wxScroll small,.cNotes,.pControls label,.pMetrics small,.pScope,.pSources,.viKey,.la4>summary span,.camHead3,.rHint,.ge-hoursnote,.breaks3 button:not(.on) small){color:var(--gray)}
+ .kdDark .wxScroll td[style*="#"]{color:#092634}
+ .kdDark body:not(.kdLanding) :is(.gToday,.slPanel,.gSurf) .slWater:is(.sl-uncertain,.sl-warning,.sl-advisory,.sl-rain){color:var(--amber)}
+ .kdDark body:not(.kdLanding) :is(.gToday,.slPanel,.gSurf) .slWater.sl-closure{color:var(--coral)}
+ .kdDark body :is(.quick,.rBar,.kdhr-tabs,.wkActions) .on{color:var(--teal)}
+ .kdDark body .n19tile[href="#rescue"] svg:first-child{color:var(--coral)}
+
+
+ .kdDark #flowPlot:not(:empty){background:var(--panel);border-color:var(--line)}
+ .kdDark body :is(.velocity .nowV,.ge-ref .ge-filterhours,.wkWeek button[aria-pressed=true],.rkDays button[aria-pressed=true]){
+  background:#173a49;color:var(--ink);border-color:var(--teal)
+ }
+ .kdDark body .ge-ref .ge-filterhours[aria-pressed=true]{background:#076e72;color:white}
+ .kdDark body .velocity span{background:var(--bg)}
+ .kdDark body :is(#camWeather3 small,#flowPlot small,#rkWeek:not(:empty)){color:var(--gray)}
+ .kdDark body :is(.kdhr-line,.rkDays b){color:var(--ink);border-color:var(--line)}
+ .kdDark body #app .rkCard .rkWarn :is(summary,p){color:inherit}
+ .kdDark body :is(.links3 .alert3 b,.links3 .alert3 svg,.camHigh){color:var(--amber)}
+}

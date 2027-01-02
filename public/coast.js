@@ -207,7 +207,7 @@ document.addEventListener('click',e=>{const d=e.target.closest('button')?.datase
 let stopBreakFlow,surfFlowRefresh,surfForecast;
 function mountBreakFlow(m,overlay,spot){
  const el=m.getContainer(),btn=$('.sfFlowBtn'),canvas=L.DomUtil.create('canvas','flowCanvas',el);
- const brush=flowPainter(el,m,overlay,canvas);
+ const brush=flowPainter(el,m,overlay,canvas,paint);
  let active=true,moving=false,enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  let frameId,last=0,fieldData=null,reading='',latest=0,turn=0;
  surfForecast=null;
@@ -252,11 +252,12 @@ function mountBreakFlow(m,overlay,spot){
   paint();redraw()
  }
  btn.onclick=()=>{if(!fieldData){refresh(true);return}enabled=!enabled;redraw()};
- overlay.on('load',paint);
+ paint();
  m.on('movestart',()=>{moving=true;canvas.style.visibility='hidden'}).on('moveend resize',()=>{moving=false;paint();canvas.style.visibility='visible'});
  const check=()=>{if(!document.hidden&&(Date.now()-latest>=600000||!currentCoverage(fieldData,spot)))refresh(true)};
+ window.addEventListener('online',check);
  const timer=setInterval(check,90000);document.addEventListener('visibilitychange',check);
- stopBreakFlow=()=>{active=false;clearInterval(timer);cancelAnimationFrame(frameId);document.removeEventListener('visibilitychange',check);surfForecast=null;stopBreakFlow=surfFlowRefresh=null};
+ stopBreakFlow=()=>{active=false;brush.remove();window.removeEventListener('online',check);clearInterval(timer);cancelAnimationFrame(frameId);document.removeEventListener('visibilitychange',check);surfForecast=null;stopBreakFlow=surfFlowRefresh=null};
  surfFlowRefresh=refresh;refresh()
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-sf-info]'))radarHelp()})

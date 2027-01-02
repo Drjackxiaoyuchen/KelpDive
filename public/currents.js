@@ -32,7 +32,7 @@ const mapPlaces=[
  [33.767,-118.19,'Long Beach'],[33.835,-117.915,'Anaheim'],[33.69,-117.82,'Irvine'],[33.65,-117.994,'Huntington Beach'],[33.617,-117.901,'Newport Beach'],[33.567,-117.783,'Laguna Beach'],[33.467,-117.688,'Dana Point'],[33.424,-117.603,'San Clemente'],[33.34,-118.34,'SANTA CATALINA'],[33.996,-118.44,'Santa Monica'],[33.82,-118.36,'Redondo Beach'],[33.164,-117.324,'Carlsbad'],[33.212,-117.368,'Oceanside'],[33.038,-117.262,'Encinitas'],[32.87,-117.22,'La Jolla'],[32.742,-117.146,'San Diego'],[33.905,-117.52,'Corona'],[33.29,-117.32,'Camp Pendleton'],[33.53,-117.25,'Temecula'],[33.602,-117.89,'Balboa'],[33.746,-117.857,'Santa Ana'],[33.796,-118.11,'Seal Beach'],[33.76,-118.32,'San Pedro'],[33.77,-117.39,'Lake Elsinore'],[33.127,-118.515,'SAN CLEMENTE ISLAND']
 ];
 function radarHelp(){
- show('如何读洋流图',`<p>${link('https://hfradar.ndbc.noaa.gov/','NOAA NDBC 高频雷达')} · 西海岸约 6 km 网格，代表上层约 2.4 m 水体。每小时一帧，发布时间有延迟。最新观测超过 4 小时即停用。</p>
+ show('如何读洋流图',`<p translate="no">${bi('优先显示近 4 小时内距所选地点 18 公里内有数据的最近一帧。若无，则查 40 公里内的区域数据。请确认时间和格点距离。','Uses the latest frame in the past 4 hours with a reading within 18 km, then checks regional coverage within 40 km. Check the time and grid distance.')}</p><p>${link('https://hfradar.ndbc.noaa.gov/','NOAA NDBC 高频雷达')} · 西海岸约 6 km 网格，代表上层约 2.4 m 水体。每小时一帧，发布时间有延迟。最新观测超过 4 小时即停用。</p>
  <h4>观测不足时</h4><p>雷达最新有效场超过 4 小时或无法获取时，改用 © ${link('https://open-meteo.com/en/docs/marine-weather-api','Open-Meteo / Météo-France SMOC')} 的约 8 km 模型。地图注明模型与有效时间，发布时刻未知。两类数据不会混合。</p><p>${bi('雷达在所选地点附近缺测时也会尝试模型。服务器没有可用数据时，浏览器直接查询固定海域网格，不发送个人定位。','If radar coverage is missing near your site, we try the model. If the server lacks data, your browser requests a fixed ocean grid without sending your GPS position.')}</p><h4>方向与速度</h4><p>点击海面选择附近的有效格点。最近有效格点可能随时次改变，回放时请留意采样位置。读数直接取格点的东西和南北分量，箭头指水流的去向。流线用相邻有效点在局部插值，颜色表示节数，动画加速仅为展示。空白表示缺测或没有覆盖，不能当作静水。</p>
  <h4>近岸限制</h4><p>这不是入水路线或漂移轨迹。岸边离岸流、潮道、底流及岩礁附近流况可能完全不同。请同时查看区域碎浪和离岸流预报。</p>
  <h4>地图与隐私</h4><p>${link('https://github.com/tilezen/joerd/blob/master/docs/data-sources.md','Mapzen Terrain Tiles')} · 地形与海底高程仅供辨位，不作航海图。浏览器定位需主动授权，坐标仅在本页内存使用。默认用 Laguna Hills 的市区参考点。</p>`)
@@ -41,34 +41,57 @@ function currentCoverage(data,target){
  const last=data?.frames?.at(-1);
  return !!last?.points?.length&&isFresh(last.time,4)&&last.points.some(p=>kmBetween(target,{lat:p[0],lon:p[1]})<=40)
 }
-async function readRadar(force=false,target=site){
- if(!force&&Date.now()-lastRadarCheck<600000&&currentCoverage(radar,target))return radar;
- if(radarJob){
-  const running=await radarJob;
-  if(currentCoverage(running,target)||!running||running.kind==='model')return running
+// A fresh regional frame can have a large gap off Laguna. Prefer the newest
+// locally covered observation within the same four-hour validity limit.
+function areaFlow(data,target){
+ if(!Array.isArray(data?.frames)||!['observation','model'].includes(data.kind)||
+    !(data.dLat>0&&data.dLon>0&&data.km>0))return null;
+ const frames=data.frames.filter(f=>isFresh(f?.time,16)&&Date.parse(f.time)<=Date.now()&&Array.isArray(f.points)&&f.points.length&&
+  f.points.every(p=>Array.isArray(p)&&p.length===4&&p.every(Number.isFinite)));
+ let edge=-1;
+ for(let i=frames.length-1;i>=0;i--){
+  const f=frames[i];
+  if(!isFresh(f.time,4))continue;
+  const near=radius=>f.points.some(p=>kmBetween(target,{lat:p[0],lon:p[1]})<=radius);
+  if(near(18)){edge=i;break}
+  if(edge===-1&&near(40))edge=i
  }
- if(!radarJob)radarJob=(async()=>{
-  let data=null;
+ if(edge===-1)return null;
+ return {...data,frames:frames.slice(0,edge+1),localFrame:edge<frames.length-1}
+}
+async function requestFlow(){
+ // The origin may run two successive radar lookups and a model fallback.
+ for(let attempt=0;attempt<2;attempt++){
   try{
-   const res=await fetch('/api/currents',{cache:'no-store',signal:AbortSignal.timeout(10500)});
-   if(res.ok)data=await res.json()
+   const res=await fetch('/api/currents',{cache:'no-store',signal:AbortSignal.timeout(attempt?3900:14500)});
+   if(res.ok)return await res.json();
+   if(res.status<500&&res.status!==408)break
   }catch{}
-  if(!currentCoverage(data,target)){
-   // A regional HF feed may be fresh far from the selected cove.
-   // Never blend a measurement with a modeled vector.
-   try{
-    const model=await import('./ocean-grid.mjs');
-    const alt=await model.directModel(target);
-    if(currentCoverage(alt,target))data=alt
-   }catch{}
-  }
-  if(currentCoverage(data,target)){
-   radar=data;lastRadarCheck=Date.now();return radar
-  }
-  if(currentCoverage(radar,target))return {...radar,cached:true};
-  return data?.frames?.at(-1)?.points?.length&&isFresh(data.frames.at(-1).time,4)?data:null
- })().finally(()=>radarJob=null);
- return radarJob
+  if(attempt||navigator.onLine===false)break;
+  await new Promise(resolve=>setTimeout(resolve,650))
+ }
+ return null
+}
+async function readRadar(force=false,target=site){
+ if(!force&&Date.now()-lastRadarCheck<600000){
+  const hit=areaFlow(radar,target);
+  if(hit)return hit
+ }
+ // Share only the regional request. A switch to another coast during the
+ // download must use its own coverage decision and correct model tile.
+ if(!radarJob)radarJob=requestFlow().then(data=>{
+  if(data?.frames?.length){radar=data;lastRadarCheck=Date.now()}
+  return data
+ }).finally(()=>radarJob=null);
+ const previous=radar;
+ const result=areaFlow(await radarJob,target);
+ if(result)return result;
+ const available=areaFlow(previous,target);
+ if(available)return {...available,cached:true};
+ try{
+  const model=await import('./ocean-grid.mjs');
+  return areaFlow(await model.directModel(target),target)
+ }catch{return null}
 }
 function initOcean(){
  const stage=$('#oceanStage'),el=$('#oceanMap');
@@ -113,11 +136,11 @@ function initOcean(){
  function drawTime(){
   if(!r)return;
   const fr=r.frames[frameNo],max=r.frames.length-1;
-  $('#radarTime').innerHTML=`<div class="playing"><button title="${timer?'暂停历史回放':'播放历史流场'}" data-map="time" class="play">${icon(timer?'pause':'play',17)}</button><div><strong>${date(fr.time)} &nbsp;${clock(fr.time)} PT</strong><small>${r.cached?'缓存 · ':''}${r.kind==='model'?'模型有效时间':frameNo===max?'最新观测':'历史回放'} · ${r.kind==='model'?'SMOC':'NOAA'}</small></div></div>
+  $('#radarTime').innerHTML=`<div class="playing"><button title="${timer?'暂停历史回放':'播放历史流场'}" data-map="time" class="play">${icon(timer?'pause':'play',17)}</button><div><strong>${date(fr.time)} &nbsp;${clock(fr.time)} PT</strong><small>${r.cached?'缓存 · ':''}${r.kind==='model'?'模型有效时间':frameNo===max?(r.localFrame?bi('本区观测','Local obs.'):'最新观测'):'历史回放'} · ${r.kind==='model'?'SMOC':'NOAA'}</small></div></div>
   <div class="scrub"><input aria-label="洋流时间" type="range" min="0" max="${max}" value="${frameNo}" style="--progress:${max?frameNo/max*100:100}%"><div>${r.frames.map((f,i)=>i===max||i%3===0&&max-i>1?`<button data-frame="${i}" style="left:${max?100*i/max:0}%">${clock(f.time)}</button>`:'').join('')}</div></div>
   <div class="scaleFlow"><div>流速 · kn <button title="流线动画开关" data-map="animate">${icon(animating?'pause':'play',14)}</button></div><i></i><small><span>0</span><span>0.5</span><span>1</span><span>1.5+</span></small></div>`;
   const bar=$('#radarTime input');
-  bar.oninput=()=>{if(timer){clearInterval(timer);timer=null}frameNo=+bar.value;setFrame(false);bar.style.setProperty('--progress',frameNo/max*100+'%');let f=r.frames[frameNo];$('.playing strong').textContent=date(f.time)+' '+clock(f.time)+' PT';$('.playing small').textContent=(r.cached?'缓存 · ':'')+(r.kind==='model'?'模型有效时间':frameNo===max?'最新观测':'历史回放')+' · '+(r.kind==='model'?'SMOC':'NOAA');$('.play').innerHTML=icon('play',17)};
+  bar.oninput=()=>{if(timer){clearInterval(timer);timer=null}frameNo=+bar.value;setFrame(false);bar.style.setProperty('--progress',frameNo/max*100+'%');let f=r.frames[frameNo];$('.playing strong').textContent=date(f.time)+' '+clock(f.time)+' PT';$('.playing small').textContent=(r.cached?'缓存 · ':'')+(r.kind==='model'?'模型有效时间':frameNo===max?(r.localFrame?bi('本区观测','Local obs.'):'最新观测'):'历史回放')+' · '+(r.kind==='model'?'SMOC':'NOAA');$('.play').innerHTML=icon('play',17)};
   bar.onchange=()=>{drawTime();$('#radarTime input').focus({preventScroll:true})}
  }
  function readPoint(){
@@ -140,7 +163,7 @@ function initOcean(){
   if(!r)return;
   if(controls)drawTime();readPoint();rebuild()
  }
- const painter=flowPainter(el,ocean,overlay,canvas);
+ const painter=flowPainter(el,ocean,overlay,canvas,rebuild);
  function rebuild(){if(!stopped)painter.rebuild(layers.flow?r:null,frameNo)}
  function tick(t){if(stopped)return;if(t-last>=32){if(running&&animating&&layers.flow)painter.advance(Math.min(.05,(t-last)/1000));last=t}raf=requestAnimationFrame(tick)}
  function toggleTimer(){if(timer){clearInterval(timer);timer=null}else{const next=()=>{frameNo=(frameNo+1)%r.frames.length;setFrame()};timer=setInterval(next,1500);next()}drawTime()}
@@ -157,7 +180,7 @@ function initOcean(){
     const id=btn.dataset.layer;
     btn.setAttribute('aria-pressed',String(layers[id]&&!(layers.water&&['sites','posts'].includes(id))))
    }
-   drawSites();if(r)setFrame()
+   drawSites();if(r&&l==='flow')setFrame()
   }
   if(d.frame){if(timer)toggleTimer();frameNo=+d.frame;setFrame()}
   if(k==='time'&&r)toggleTimer();if(k==='animate'){animating=!animating;drawTime()}
@@ -168,47 +191,119 @@ function initOcean(){
   if(k==='expand'){stage.classList.toggle('wide');ocean.invalidateSize();base()}
  }
  function escMap(e){if(e.key==='Escape'&&stage.classList.contains('wide')){stage.classList.remove('wide');ocean.invalidateSize()}}
+ let mapCheck=0,lookup=0;
  async function fetchMap(force){
+  const request=++lookup;
   if(!r&&force)$('#reading').textContent=bi('正在重新获取洋流…','Checking surface currents…');
-  let fresh=await readRadar(force);if(stopped)return;
+  let fresh=await readRadar(force);if(stopped||request!==lookup)return;
+  mapCheck=Date.now();
   if(timer)toggleTimer();
   r=fresh;frameNo=r?r.frames.length-1:-1;
   if(r)setFrame();else{currentHistory(null);rebuild();radMark.clearLayers();$('#reading').innerHTML='近 4 小时洋流数据不可用';$('#radarTime').innerHTML='<button data-map="retry">重新获取洋流</button><button data-map="info">查看来源</button>'}
  }
- drawSites();overlay.on('load',rebuild);
+ drawSites();rebuild();
  ocean.on('movestart',()=>{running=false;canvas.style.visibility='hidden'}).on('moveend',()=>{if(stopped)return;running=true;drawSites();rebuild();canvas.style.visibility='visible'});
  ocean.on('click',e=>{sample={lat:e.latlng.lat,lon:e.latlng.lng};readPoint()});
  stage.addEventListener('click',control);document.addEventListener('keydown',escMap);
  raf=requestAnimationFrame(tick);fetchMap(false);
- const wake=()=>{if(!document.hidden&&(!r||!isFresh(r.frames.at(-1)?.time,4)||Date.now()-lastRadarCheck>=600000))fetchMap(true)};
+ const wake=()=>{if(!document.hidden&&(!r||!isFresh(r.frames.at(-1)?.time,4)||Date.now()-mapCheck>=600000))fetchMap(true)};
+ window.addEventListener('online',wake);
  const id=setInterval(wake,60000);document.addEventListener('visibilitychange',wake);
- field={drawSites,remove(){stopped=true;window.kdWater21?.leave();clearInterval(timer);clearInterval(id);document.removeEventListener('visibilitychange',wake);document.removeEventListener('keydown',escMap);cancelAnimationFrame(raf);ocean.remove()}}
+ field={drawSites,remove(){stopped=true;window.removeEventListener('online',wake);painter.remove();window.kdWater21?.leave();clearInterval(timer);clearInterval(id);document.removeEventListener('visibilitychange',wake);document.removeEventListener('keydown',escMap);cancelAnimationFrame(raf);ocean.remove()}}
 }
 
-function flowPainter(el,ocean,overlay,canvas){
+// Compact water intervals use exactly the same projected bounds as bight.png.
+// The data file has no velocity values. A relief outage cannot invent a flow.
+let waterRows22,waterJob22;
+function loadWaterRows(){
+ if(!waterJob22)waterJob22=fetch('assets/water-rows22.json',{signal:AbortSignal.timeout(6000)})
+  .then(r=>r.ok?r.json():null).then(rows=>{
+   if(rows?.length===2816&&rows.every(row=>Array.isArray(row)&&!(row.length%2)&&
+     row.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=3072&&(!i||x>row[i-1]))))waterRows22=rows
+  }).catch(()=>{}).finally(()=>waterJob22=null);
+ return waterJob22
+}
+function flowBackdrop(el,ocean,overlay,paint){
+ const coast=L.DomUtil.create('canvas','flowCoast',el);
+ coast.style.cssText='display:none;position:absolute;inset:0;z-index:202;pointer-events:none';
+ let timer,retries=0,active=true;
+ const loaded=()=>{coast.style.display='none';paint()};
+ function retry(){
+  if(!active||retries>=2)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>overlay.setUrl('assets/bight.png?retry='+ ++retries),retries?2300:350)
+ }
+ overlay.on('error',retry).on('load',loaded);
+ function loadMask(){
+  if(!waterRows22)loadWaterRows().then(()=>{if(active&&waterRows22)paint()})
+ }
+ function online(){
+  loadMask();
+  if(!overlay.getElement()?.naturalWidth){retries=0;retry()}
+ }
+ window.addEventListener('online',online);
+ loadMask();
+ function mask(w,h,n,m){
+  const bounds=overlay.getBounds(),a=ocean.latLngToContainerPoint(bounds.getNorthWest()),b=ocean.latLngToContainerPoint(bounds.getSouthEast());
+  const image=overlay.getElement(),ready=image?.complete&&image.naturalWidth>0;
+  if(!waterRows22){
+   if(!ready)return null;
+   const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+   ctx.canvas.width=n;ctx.canvas.height=m;
+   ctx.drawImage(image,a.x/5,a.y/5,(b.x-a.x)/5,(b.y-a.y)/5);
+   const rgba=ctx.getImageData(0,0,n,m).data;
+   return Uint8Array.from({length:n*m},(_,i)=>rgba[4*i+3]&&rgba[4*i]<26?1:0)
+  }
+  const sx=(b.x-a.x)/3072,sy=(b.y-a.y)/2816;
+  if(!ready){
+   coast.width=w;coast.height=h;coast.style.display='block';
+   const ctx=coast.getContext('2d');
+   ctx.fillStyle='#253e52';ctx.fillRect(0,0,w,h);ctx.fillStyle='#0a3652';
+   for(let y=0;y<h;y++){
+    const row=waterRows22[Math.floor((y-a.y)/sy)];
+    if(row)for(let i=0;i<row.length;i+=2)ctx.fillRect(a.x+row[i]*sx,y,(row[i+1]-row[i])*sx,1)
+   }
+  }
+  const field=new Uint8Array(n*m);
+  for(let y=0;y<m;y++){
+   const row=waterRows22[Math.floor(((y+.5)*5-a.y)/sy)];
+   if(!row)continue;
+   let i=0;
+   for(let x=0;x<n;x++){
+    const col=((x+.5)*5-a.x)/sx;
+    while(i<row.length&&col>=row[i])i++;
+    field[y*n+x]=i%2
+   }
+  }
+  return field
+ }
+ function remove(){
+  active=false;window.removeEventListener('online',online);clearTimeout(timer);overlay.off('error',retry).off('load',loaded);coast.remove()
+ }
+ return {mask,remove}
+}
+
+function flowPainter(el,ocean,overlay,canvas,paint){
+ const backdrop=flowBackdrop(el,ocean,overlay,paint);
  const g=canvas.getContext('2d');
  let view=null,particles=[];
  const col=['#509dde','#5abcff','#33e5ee','#3ff7cf','#a6f9a0','#ffdb65','#ff9664'];
  function rebuild(r,frameNo){
   let w=el.clientWidth,h=el.clientHeight,dpr=Math.min(devicePixelRatio,2);if(!w||!h)return;
   canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';g.setTransform(dpr,0,0,dpr,0,0);
-  view=null;particles=[];if(!r)return;
+  view=null;particles=[];
+  const step=5,n=Math.ceil(w/step),m=Math.ceil(h/step);
+  const mask=backdrop.mask(w,h,n,m);
+  if(!r||!mask)return;
   const fr=r.frames[frameNo],P=fr.points,lat=P[0][0],lon=P[0][1],key=(i,j)=>i*128+j,points=new Map;
   for(const p of P)points.set(key(Math.round((p[0]-lat)/r.dLat),Math.round((p[1]-lon)/r.dLon)),p);
-  const step=5,n=Math.ceil(w/step),m=Math.ceil(h/step),field=new Array(n*m),valid=[];
-  let mask=null;
-  if(overlay.getElement()?.naturalWidth){
-   const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});ctx.canvas.width=n;ctx.canvas.height=m;const bounds=overlay.getBounds(),a=ocean.latLngToContainerPoint(bounds.getNorthWest()),b=ocean.latLngToContainerPoint(bounds.getSouthEast());
-   ctx.drawImage(overlay.getElement(),a.x/step,a.y/step,(b.x-a.x)/step,(b.y-a.y)/step);
-   mask=ctx.getImageData(0,0,n,m).data;
-  }
-  if(!mask)return;
+  const field=new Array(n*m),valid=[];
   const xAxis=Array.from({length:n},(_,j)=>(ocean.containerPointToLatLng([(j+.5)*step,0]).lng-lon)/r.dLon);
   for(let i=0;i<m;i++){
    const y=(ocean.containerPointToLatLng([0,(i+.5)*step]).lat-lat)/r.dLat,iy=Math.floor(y);
    for(let j=0;j<n;j++){
     const x=xAxis[j],ix=Math.floor(x),idx=i*n+j;
-    if(!mask[4*idx+3]||mask[4*idx]>=26)continue;
+    if(!mask[idx])continue;
     let u=0,v=0,sum=0,closest=2;
     for(let a=iy;a<=iy+1;a++)for(let b=ix;b<=ix+1;b++){
      let p=points.get(key(a,b));if(!p)continue;
@@ -243,5 +338,5 @@ function flowPainter(el,ocean,overlay,canvas){
   g.lineWidth=1.18;g.lineCap='round';g.globalAlpha=.85;
   paths.forEach((path,i)=>{g.strokeStyle=col[i];g.stroke(path)});g.globalAlpha=1;
  }
- return {advance,rebuild}
+ return {advance,rebuild,remove:backdrop.remove}
 }
